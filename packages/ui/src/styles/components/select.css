@@ -4,7 +4,7 @@
   cursor: pointer;
 
   &[data-placeholder] .cairn-SelectValue {
-    color: var(--cairn-color-text-muted);
+    color: var(--cairn-color-text-subtle);
   }
 }
 

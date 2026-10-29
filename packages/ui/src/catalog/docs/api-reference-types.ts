@@ -7,7 +7,7 @@ export type ApiProperty = Readonly<{
 }>;
 
 export type ApiEntry = Readonly<{
-  entry: "@cairn/ui" | "@cairn/ui/editor";
+  entry: "@cairn/ui";
   props: readonly ApiProperty[];
 }>;
 

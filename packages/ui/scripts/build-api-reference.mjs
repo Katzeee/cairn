@@ -78,7 +78,6 @@ function describe(signature, fallback) {
 
 for (const [file, entry] of [
   ["index.ts", "@cairn/ui"],
-  ["editor.ts", "@cairn/ui/editor"],
 ]) {
   const index = program.getSourceFile(resolve(root, "src", file));
   const module = index && checker.getSymbolAtLocation(index);
@@ -99,7 +98,7 @@ for (const [file, entry] of [
   }
 }
 
-const output = `// Generated from the public UI and editor entries.\nimport type { ApiReference } from "../docs/api-reference-types.js";\nexport const apiReference: ApiReference = ${JSON.stringify(reference, null, 2)};\n`;
+const output = `// Generated from the public UI entry.\nimport type { ApiReference } from "../docs/api-reference-types.js";\nexport const apiReference: ApiReference = ${JSON.stringify(reference, null, 2)};\n`;
 await mkdir(resolve(root, "src/catalog/generated"), { recursive: true });
 const path = resolve(root, "src/catalog/generated/api.ts");
 if ((await readFile(path, "utf8").catch(() => "")) !== output) await writeFile(path, output);

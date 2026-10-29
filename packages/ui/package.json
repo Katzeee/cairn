@@ -8,10 +8,6 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./editor": {
-      "types": "./dist/editor.d.ts",
-      "import": "./dist/editor.js"
-    },
     "./catalog": {
       "types": "./dist/catalog/index.d.ts",
       "import": "./dist/catalog/index.js"
@@ -37,12 +33,6 @@
   "dependencies": {
     "@base-ui/react": "^1.7.0",
     "@cairn/design-tokens": "file:../design-tokens",
-    "@tiptap/core": "^3.31.1",
-    "@tiptap/extension-document": "^3.31.1",
-    "@tiptap/extension-paragraph": "^3.31.1",
-    "@tiptap/extension-text": "^3.31.1",
-    "@tiptap/pm": "^3.31.1",
-    "@tiptap/react": "^3.31.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.39.0",
     "refractor": "5.0.0"

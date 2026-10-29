@@ -19,7 +19,7 @@
   border-radius: var(--cairn-radius-control);
   appearance: none;
   background: var(--button-background);
-  box-shadow: var(--cairn-button-shadow);
+  box-shadow: var(--cairn-elevation-control);
   color: var(--button-color);
   font-size: var(--button-font-size);
   font-weight: var(--button-weight);
@@ -54,10 +54,10 @@
 
   &[data-variant="primary"] {
     --button-weight: var(--cairn-weight-medium);
-    --button-background: var(--cairn-button-primary-background);
+    --button-background: var(--cairn-color-primary);
     --button-color: var(--cairn-color-on-primary);
     &:hover {
-      --button-background: var(--cairn-button-primary-hover-background);
+      --button-background: var(--cairn-color-primary-hover);
     }
   }
 

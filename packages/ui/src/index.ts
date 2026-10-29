@@ -1,5 +1,5 @@
 export { CairnTheme, type CairnAppearance, type CairnThemeProps } from "./components/cairn-theme.js";
-export type { ActionPriority, ControlSize, TextRole, TextTone, Tone, Weight } from "./components/internal/variants.js";
+export type { ActionPriority, ControlSize, Hue, TextRole, TextTone, Tone, Weight } from "./components/internal/variants.js";
 
 export {
   Box,

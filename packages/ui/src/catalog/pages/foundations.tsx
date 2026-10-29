@@ -1,4 +1,4 @@
-import { contract, textRoles, themeNames, themes, tones, type CairnThemeName } from "@cairn/design-tokens";
+import { contract, hues, textRoles, themeNames, themes, tones, type CairnThemeName } from "@cairn/design-tokens";
 import type { CSSProperties, ReactNode } from "react";
 
 import { Badge } from "../../components/badge.js";
@@ -13,7 +13,10 @@ type TokenName = keyof (typeof themes)[CairnThemeName]["tokens"];
 
 // eslint-disable-next-line cairn/no-raw-visual-values -- the foundation pages display color tokens by name
 const variable = (name: string) => ({ "--swatch": `var(--${name})` }) as CSSProperties;
-const token = (theme: CairnThemeName, name: TokenName) => themes[theme].tokens[name];
+const token = (theme: CairnThemeName, name: TokenName): string => {
+  const value: string | readonly string[] = themes[theme].tokens[name];
+  return typeof value === "string" ? value : value.join(" / ");
+};
 const colorValue = (value: string | readonly string[]) => [value].flat().join(" / ");
 const definingColors = ["canvas", "navigation", "text", "primary", "link", "hover", "selected", "focus-ring"] as const;
 const groupTokens = (group: keyof typeof contract.themeTokenGroups) =>
@@ -166,6 +169,15 @@ export function ThemesPage() {
             </span>
             <span className="cairn-CatalogNavCardMeta">Accent, neutral, and status colors for tinted components.</span>
           </div>
+          <div className="cairn-CatalogNavCard">
+            <span className="cairn-CatalogNavCardTitle">
+              Hues{" "}
+              <span className="cairn-CatalogMuted">
+                · {hues.length} × {Object.keys(contract.hueRoles).length}
+              </span>
+            </span>
+            <span className="cairn-CatalogNavCardMeta">Colors without meaning that tell categories apart.</span>
+          </div>
           {Object.entries(contract.themeTokenGroups).map(([id, group]) => (
             <div className="cairn-CatalogNavCard" key={id}>
               <span className="cairn-CatalogNavCardTitle">
@@ -246,9 +258,52 @@ export function ColorPage({ theme }: ThemeProps) {
           </table>
         </div>
       </CatalogSection>
+      <CatalogSection
+        description={
+          <>
+            Hues tell categories apart, such as labels or authors, and carry no meaning of their own. Every hue exposes
+            the same roles, read as <code>--cairn-hue-&lt;hue&gt;-&lt;role&gt;</code>.
+          </>
+        }
+        title="Hue roles"
+      >
+        <div className="cairn-CatalogTableViewport" tabIndex={0}>
+          <table className="cairn-CatalogTable cairn-CatalogToneTable">
+            <thead>
+              <tr>
+                <th scope="col">Hue</th>
+                {hueRoleNames.map((role) => (
+                  <th key={role} scope="col" title={contract.hueRoles[role]}>
+                    {role}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {hues.map((hue) => (
+                <tr key={hue}>
+                  <th scope="row">{hue}</th>
+                  {hueRoleNames.map((role) => (
+                    <td key={role}>
+                      <span
+                        aria-label={`--cairn-hue-${hue}-${role}`}
+                        className="cairn-CatalogSwatch"
+                        role="img"
+                        style={variable(`cairn-hue-${hue}-${role}`)}
+                      />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </CatalogSection>
     </>
   );
 }
+
+const hueRoleNames = Object.keys(contract.hueRoles) as (keyof typeof contract.hueRoles)[];
 
 const sample = "The quick brown fox jumps over the lazy dog.";
 const chineseSample = "天地玄黄，宇宙洪荒。日月盈昃，辰宿列张。";

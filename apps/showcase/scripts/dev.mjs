@@ -28,7 +28,6 @@ const generators = {
 // without rebuilding them. `npm run build` still bundles the catalog through the public entries.
 const entries = {
   "@cairn/ui": join(ui, "src/index.ts"),
-  "@cairn/ui/editor": join(ui, "src/editor.ts"),
   "@cairn/ui/catalog": join(ui, "src/catalog/index.ts"),
   "@cairn/ui/styles.css": join(ui, "src/styles.css"),
   "@cairn/ui/catalog.css": join(ui, "src/catalog/styles.css"),

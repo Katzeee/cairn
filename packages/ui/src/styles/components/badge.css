@@ -13,6 +13,12 @@
   line-height: var(--cairn-text-caption-line-height);
   white-space: nowrap;
 
+  &[data-hue] {
+    border-color: var(--cairn-hue-border);
+    background-color: var(--cairn-hue-subtle);
+    color: var(--cairn-hue-text);
+  }
+
   &[data-tone="neutral"] {
     border-color: var(--cairn-color-border);
     background-color: var(--cairn-color-surface);

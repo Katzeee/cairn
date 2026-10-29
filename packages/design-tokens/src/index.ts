@@ -5,6 +5,8 @@ export {
   themeNames,
   themes,
   tones,
+  hues,
+  type CairnHue,
   type CairnTextRole,
   type CairnThemeName,
   type CairnTone,

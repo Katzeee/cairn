@@ -16,7 +16,8 @@ export const colorTokenGroups = {
   }),
   content: group("Text and borders", "Text levels, links, and boundaries.", {
     text: "Primary text.",
-    "text-muted": "Supporting text, placeholders, and idle icons.",
+    "text-muted": "Supporting text such as descriptions and labels.",
+    "text-subtle": "Placeholders, keyboard hints, and idle icons.",
     "text-disabled": "Text of unavailable content.",
     "on-inverse": "Text on inverted surfaces.",
     link: "Inline links and their underline.",
@@ -34,9 +35,7 @@ export const colorTokenGroups = {
     },
   ),
   focus: group("Focus and selection", "Keyboard focus, selection frames, and selected text.", {
-    "focus-ring": "Keyboard focus outlines and frames around selected editor content.",
-    "focus-halo": "The soft ring around a focused text control.",
-    "focus-border": "Border of a focused text control.",
+    "focus-ring": "Color of the keyboard focus ring.",
     selection: "Selected text.",
   }),
   primary: group("Primary action", "The one most important action in a view.", {
@@ -68,6 +67,16 @@ export const toneRoles = {
   text: "Tinted text with accessible contrast on the page.",
 };
 
+// Read as --cairn-hue-<hue>-<role>. Hues tell categories apart, such as labels or authors, and carry
+// no meaning of their own; tones carry state.
+export const hues = ["red", "orange", "yellow", "green", "teal", "blue", "violet", "pink"];
+export const hueRoles = {
+  subtle: "Tinted backgrounds of labels.",
+  border: "Borders of tinted labels.",
+  text: "Text on a tinted background or the page.",
+  solid: "Small filled marks, such as dots.",
+};
+
 export const textRoles = ["caption", "label", "body", "body-large", "document", "title-small", "title", "page-title", "display"];
 
 export const themeTokenGroups = {
@@ -81,6 +90,8 @@ export const themeTokenGroups = {
     "weight-semibold": "Headings and emphasis.",
     "weight-bold": "Strong emphasis.",
     "heading-letter-spacing": "Tracking applied to headings.",
+    "text-code-size": "Font size of code blocks and monospaced text areas.",
+    "text-code-line-height": "Line height of code blocks and monospaced text areas.",
     ...Object.fromEntries(
       textRoles.flatMap((role) => [
         [`text-${role}-size`, `Font size of the ${role} role.`],
@@ -104,17 +115,25 @@ export const themeTokenGroups = {
     "radius-pill": "Badges, switches, and progress tracks.",
     "border-width": "Hairline borders.",
   }),
-  control: group("Controls", "Heights and horizontal padding of the three control sizes and of rows in menus and lists.", {
+  control: group("Controls", "Heights and horizontal padding of the three control sizes, icon sizes, and rows in menus and lists.", {
     "control-height-sm": "Compact controls.",
     "control-height-md": "Default controls.",
     "control-height-lg": "Prominent controls.",
     "control-padding-sm": "Inline padding of compact controls.",
     "control-padding-md": "Inline padding of default controls.",
     "control-padding-lg": "Inline padding of prominent controls.",
+    "icon-size-xs": "Extra small icons.",
+    "icon-size-sm": "Small icons.",
+    "icon-size-md": "Default icons.",
+    "icon-size-lg": "Large icons.",
     "item-height": "Single-line rows in menus, select lists, suggestion lists, and lists.",
     "item-padding-inline": "Inline padding of those rows, their group labels, and empty messages.",
-    "focus-ring-width": "Width of the keyboard focus outline.",
-    "focus-ring-offset": "Gap between a control and its focus outline.",
+    "focus-outline": "Outline of every focused element; a theme that draws focus with a shadow keeps a transparent outline, which forced colors reveal.",
+    "focus-outline-offset": "Gap between a focused element and its outline.",
+    "focus-outline-invalid": "Outline of a focused invalid control.",
+    "focus-shadow": "Shadow of every focused element, in place of its own shadow.",
+    "focus-shadow-invalid": "Shadow drawn around a focused invalid control.",
+    "focus-shadow-inset": "Shadow drawn inside a focused element whose scrolling container would clip one drawn around it, such as a tab.",
     "disabled-opacity": "Opacity of unavailable controls.",
   }),
   elevation: group("Elevation", "Shadows by layer. A theme may keep stationary layers flat.", {
@@ -139,23 +158,26 @@ export const themeTokens = Object.values(themeTokenGroups).flatMap((entry) => Ob
 // Component tokens for decisions that differ between themes in one component. Every theme assigns
 // every one, often by naming the semantic token it shares.
 export const componentTokens = {
-  "button-primary-background": "Primary button fill; may be a gradient.",
-  "button-primary-hover-background": "Hovered primary button fill.",
-  "button-shadow": "Shadow of every button.",
   "button-secondary-background": "Secondary button fill.",
   "button-secondary-hover-background": "Hovered secondary button fill.",
-  "card-background": "Card fill.",
-  "card-shadow": "Card shadow.",
-  "card-border-color": "Card border color.",
+  "callout-neutral-background": "Fill of a neutral callout.",
+  "callout-radius": "Corner radius of a callout.",
+  "card-padding-sm": "Padding of a small card.",
+  "card-padding-md": "Padding of a default card.",
+  "card-padding-lg": "Padding of a large card.",
+  "choice-background": "Fill of an unchecked checkbox or radio.",
+  "choice-hover-border-color": "Border of a hovered unchecked checkbox or radio.",
   "empty-state-icon-background": "Fill behind an empty state's icon.",
   "empty-state-icon-color": "Color of an empty state's icon.",
   "input-background": "Fill of text fields, text areas, selects, and comboboxes.",
   "input-border-color": "Border of those editable controls at rest.",
+  "input-focus-border-color": "Border of a focused editable control.",
   "input-shadow": "Shadow of editable controls.",
-  "overlay-background": "Fill of menus, popovers, dialogs, and toasts.",
   "popup-destructive-highlight-background": "Fill of a highlighted destructive menu item.",
   "popup-destructive-highlight-text": "Text of a highlighted destructive menu item.",
   "popup-separator-inset": "Inline inset of menu separators from the panel edge.",
+  "radio-checked-background": "Fill of a checked radio behind its dot.",
+  "radio-dot-color": "Color of a checked radio's dot.",
   "segmented-control-inset": "Gap between a segmented control's track and its segments, and between segments.",
   "segmented-control-thumb-background": "Fill of the selected segment.",
   "segmented-control-thumb-shadow": "Shadow or ring of the selected segment.",
@@ -163,10 +185,21 @@ export const componentTokens = {
   "switch-height": "Height of a switch track.",
   "switch-thumb-background": "Fill of the switch thumb.",
   "switch-thumb-shadow": "Shadow of the switch thumb.",
+  "switch-track-background": "Fill of an unchecked switch track.",
+  "switch-track-hover-background": "Fill of a hovered unchecked switch track.",
+  "toast-title-font": "Font shorthand of a toast's title.",
+  "tooltip-font": "Font shorthand of tooltip text.",
   "title-bar-title-color": "Color of the window title.",
   "title-bar-title-weight": "Font weight of the window title.",
-  "tooltip-text-size": "Tooltip font size.",
-  "tooltip-text-line-height": "Tooltip line height.",
+};
+
+// Read as --cairn-<component>-form. A component that draws more than one form lists them here, and a
+// theme picks one; the component's stylesheet draws each. The first form is the default.
+export const componentForms = {
+  tabs: {
+    underline: "An accent line under the selected tab.",
+    pill: "The selected tab on a filled background.",
+  },
 };
 
 // Layout constants with the same value in every theme.

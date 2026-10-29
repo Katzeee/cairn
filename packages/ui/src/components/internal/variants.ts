@@ -1,7 +1,8 @@
-import type { CairnTextRole, CairnTone } from "@cairn/design-tokens";
+import type { CairnHue, CairnTextRole, CairnTone } from "@cairn/design-tokens";
 
 export type ControlSize = "sm" | "md" | "lg";
 export type Tone = CairnTone;
+export type Hue = CairnHue;
 export type TextRole = CairnTextRole;
 export type TextTone = "default" | "muted" | Exclude<Tone, "neutral">;
 // An action's importance among its peers. Each component presents it in its own way: a page bar

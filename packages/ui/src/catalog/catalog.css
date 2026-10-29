@@ -418,8 +418,9 @@
   tab-size: 2;
 
   &:focus-visible {
-    outline: var(--cairn-focus-ring-width) solid var(--cairn-color-focus-ring);
-    outline-offset: calc(-1 * var(--cairn-focus-ring-width));
+    outline: var(--cairn-focus-outline);
+    outline-offset: calc(-1 * var(--cairn-focus-outline-offset));
+    box-shadow: var(--cairn-focus-shadow-inset);
   }
 }
 
@@ -494,7 +495,9 @@
   background-color: var(--cairn-color-surface);
 
   &:focus-visible {
-    outline: var(--cairn-focus-ring-width) solid var(--cairn-color-focus-ring);
+    outline: var(--cairn-focus-outline);
+    outline-offset: var(--cairn-focus-outline-offset);
+    box-shadow: var(--cairn-focus-shadow);
   }
 }
 
@@ -820,7 +823,9 @@
   outline: none;
 
   &:focus-visible {
-    outline: var(--cairn-focus-ring-width) solid var(--cairn-color-focus-ring);
+    outline: var(--cairn-focus-outline);
+    outline-offset: var(--cairn-focus-outline-offset);
+    box-shadow: var(--cairn-focus-shadow);
   }
 }
 

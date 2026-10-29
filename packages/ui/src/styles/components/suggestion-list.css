@@ -9,7 +9,7 @@
   padding: var(--cairn-space-1);
   border: var(--cairn-border-width) solid var(--cairn-color-border);
   border-radius: var(--cairn-radius-panel);
-  background-color: var(--cairn-overlay-background);
+  background-color: var(--cairn-color-overlay);
   box-shadow: var(--cairn-elevation-popover);
   color: var(--cairn-color-text);
 }

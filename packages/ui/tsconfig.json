@@ -12,7 +12,6 @@
     "noUnusedParameters": true,
     "paths": {
       "@cairn/ui": ["./src/index.ts"],
-      "@cairn/ui/editor": ["./src/editor.ts"]
     }
   },
   "include": ["src"],

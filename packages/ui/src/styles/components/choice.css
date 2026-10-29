@@ -52,7 +52,7 @@
   padding: 0;
   border: var(--cairn-border-width) solid var(--cairn-color-border-strong);
   appearance: none;
-  background-color: var(--cairn-input-background);
+  background-color: var(--cairn-choice-background);
   color: var(--cairn-accent-on-solid);
   cursor: pointer;
   transition-duration: var(--cairn-duration-fast);
@@ -61,6 +61,10 @@
 
   &[data-size="sm"] {
     --choice-size: 16px;
+  }
+
+  &:hover:not([data-checked], [data-indeterminate], [data-disabled]) {
+    border-color: var(--cairn-choice-hover-border-color);
   }
 
   &[data-disabled] {
@@ -95,6 +99,7 @@
 
   &[data-checked] {
     border-color: var(--cairn-accent-solid);
+    background-color: var(--cairn-radio-checked-background);
   }
 }
 
@@ -102,7 +107,7 @@
   width: 50%;
   height: 50%;
   border-radius: var(--cairn-radius-pill);
-  background-color: var(--cairn-accent-solid);
+  background-color: var(--cairn-radio-dot-color);
 
   &[data-unchecked] {
     display: none;
@@ -133,9 +138,13 @@
   padding: var(--switch-inset);
   border: 0;
   border-radius: var(--cairn-radius-pill);
-  background-color: var(--cairn-color-border-strong);
+  background-color: var(--cairn-switch-track-background);
   cursor: pointer;
   transition: background-color var(--cairn-duration-fast) var(--cairn-ease-standard);
+
+  &:hover:not([data-checked], [data-disabled]) {
+    background-color: var(--cairn-switch-track-hover-background);
+  }
 
   &[data-checked] {
     background-color: var(--cairn-accent-solid);

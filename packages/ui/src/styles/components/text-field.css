@@ -19,9 +19,8 @@
   color: var(--cairn-color-text);
   font-size: var(--input-font-size);
   line-height: var(--input-line-height);
-  outline: 0 solid transparent;
   transition-duration: var(--cairn-duration-fast);
-  transition-property: border-color, outline-color, background-color;
+  transition-property: border-color, box-shadow, background-color;
   transition-timing-function: var(--cairn-ease-standard);
   cursor: text;
 
@@ -45,14 +44,17 @@
 
   &:focus-within,
   &[data-popup-open] {
-    --input-border: var(--cairn-color-focus-border);
-    outline: var(--cairn-focus-ring-width) solid var(--cairn-color-focus-halo);
+    --input-border: var(--cairn-input-focus-border-color);
+    outline: var(--cairn-focus-outline);
+    outline-offset: var(--cairn-focus-outline-offset);
+    box-shadow: var(--cairn-focus-shadow);
   }
 
   &[data-invalid] {
     --input-border: var(--cairn-danger-solid);
     &:focus-within {
-      outline-color: var(--cairn-danger-subtle-active);
+      outline: var(--cairn-focus-outline-invalid);
+      box-shadow: var(--cairn-focus-shadow-invalid);
     }
   }
 
@@ -81,7 +83,7 @@
   outline: none;
 
   &::placeholder {
-    color: var(--cairn-color-text-muted);
+    color: var(--cairn-color-text-subtle);
     opacity: 1;
   }
 
@@ -95,7 +97,7 @@
   flex-shrink: 0;
   align-items: center;
   gap: var(--cairn-space-2);
-  color: var(--cairn-color-text-muted);
+  color: var(--cairn-color-text-subtle);
 
   &[data-side="left"] {
     order: -1;
@@ -112,13 +114,13 @@
 
   &[data-monospaced] {
     font-family: var(--cairn-font-code);
-    font-size: var(--cairn-text-caption-size);
-    line-height: 1.6;
+    font-size: var(--cairn-text-code-size);
+    line-height: var(--cairn-text-code-line-height);
     tab-size: 4;
   }
 
   &::placeholder {
-    color: var(--cairn-color-text-muted);
+    color: var(--cairn-color-text-subtle);
     opacity: 1;
   }
 
@@ -134,19 +136,17 @@
     background-color: var(--cairn-tone-subtle-hover);
     box-shadow: none;
     color: var(--cairn-tone-text);
-  }
-
-  &:focus-within {
-    --input-border: var(--cairn-tone-solid);
-    outline-color: var(--cairn-tone-border-strong);
+    &:focus-within {
+      box-shadow: var(--cairn-focus-shadow);
+    }
+    &[data-invalid]:focus-within {
+      box-shadow: var(--cairn-focus-shadow-invalid);
+    }
   }
 
   &[data-invalid] {
     --input-border: var(--cairn-danger-solid);
     border-color: var(--input-border);
-    &:focus-within {
-      outline-color: var(--cairn-danger-border-strong);
-    }
   }
 
   &[data-readonly],

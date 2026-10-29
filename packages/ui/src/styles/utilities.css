@@ -1,6 +1,7 @@
 .cairn-Focusable:focus-visible {
-  outline: var(--cairn-focus-ring-width) solid var(--cairn-color-focus-ring);
-  outline-offset: var(--cairn-focus-ring-offset);
+  outline: var(--cairn-focus-outline);
+  outline-offset: var(--cairn-focus-outline-offset);
+  box-shadow: var(--cairn-focus-shadow);
 }
 
 .cairn-Truncate {

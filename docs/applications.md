@@ -20,8 +20,6 @@ export function App() {
 
 For an application-wide appearance choice, wrap the application once in `CairnTheme`. Its `appearance` prop accepts `inherit`, `light`, or `dark`; `inherit` follows the system preference. Every color token resolves through `light-dark()`, so portaled overlays follow the same appearance.
 
-The Outline and Node Editor components live in the separate `@cairn/ui/editor` entry. An application that imports only `@cairn/ui` never bundles the editor or its dependencies.
-
 ## Find a component
 
 The catalog is the reference for every component: run `npm run showcase` in this repository. Each page shows the component's examples beside their source and an API table generated from the public types. An example is written as application code and imports only public entries, so it is the starting point for the same view in an application.
@@ -49,7 +47,7 @@ import { Badge, Button, Flex } from "@cairn/ui";
 
 Build a page of settings or of a record's properties from `List.Section` groups stacked in a column's `gap`. Each `List.Item` is one row: `trailing` holds a value, a status, or the row's own action, `control` holds the select or switch the row labels, and `href` or `onClick` makes the whole row lead onward. A section's `description` explains the group or the consequence of its action. Show code and output with `Code block`, which keeps lines as written and scrolls sideways.
 
-Choose feedback by how long it lasts and what it describes. `Status` shows the ongoing state of a process or service, such as a connection, and keeps its place while the state lasts. `Badge` labels content, such as a record's review state. `Callout` explains a condition, with any `Callout.Action` steps that resolve it, where the condition applies: in the content of the page or pane it affects, or in `AppShell.Banner` for a condition of the whole application, such as a lost connection. The banner region stays above every page, clear of the page bars and the navigation, while the application renders a callout in it, and the callout there spans the content's top edge; several stack. `toast` announces that something just happened and then leaves, so it never carries a state the user must still see.
+Choose feedback by how long it lasts and what it describes. `Status` shows the ongoing state of a process or service, such as a connection, and keeps its place while the state lasts. `Badge` labels content: give it a `tone` for a state, such as a record's review state, or a `hue` for a category, such as the application a record belongs to. `Callout` explains a condition, with any `Callout.Action` steps that resolve it, where the condition applies: in the content of the page or pane it affects, or in `AppShell.Banner` for a condition of the whole application, such as a lost connection. The banner region stays above every page, clear of the page bars and the navigation, while the application renders a callout in it, and the callout there spans the content's top edge; several stack. `toast` announces that something just happened and then leaves, so it never carries a state the user must still see.
 
 Regions that scroll, such as the main area of an `AppShell` with `scroll="panes"` or the panes of a `ListDetail`, scroll themselves under an overlay scrollbar, so their content keeps its width as it grows.
 
@@ -61,7 +59,7 @@ Cairn delivers every style through its stylesheets and injects no inline style o
 
 ## Check an application
 
-Run `@cairn/lint` in the application. Its ESLint config rejects imports of Base UI, Tiptap, and Cairn's internal paths, raw color and absolute length literals, and variables other than `--cairn-*`. Its Stylelint config requires `--cairn-*` semantic tokens for colors and lengths and rejects selectors that target Cairn internals. An exception is disabled per line with a reason after `--`, and a disable that no longer suppresses anything is itself an error.
+Run `@cairn/lint` in the application. Its ESLint config rejects imports of Base UI and Cairn's internal paths, raw color and absolute length literals, and variables other than `--cairn-*`. Its Stylelint config requires `--cairn-*` semantic tokens for colors and lengths and rejects selectors that target Cairn internals. An exception is disabled per line with a reason after `--`, and a disable that no longer suppresses anything is itself an error.
 
 ```js
 // eslint.config.mjs

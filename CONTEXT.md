@@ -84,7 +84,11 @@ _Avoid_: Placement, emphasis, variant, for this importance.
 The ongoing state of a process or service, such as a connection, shown for as long as the state lasts.
 
 **Badge**:
-A label attached to content, such as a record's review state.
+A label attached to content, colored by a tone for its state, such as a record's review state, or by a hue for its category, such as the application it belongs to.
+
+**Hue**:
+A color without meaning that tells categories apart, such as labels or authors.
+_Avoid_: Tone, which carries state; color, which names any token.
 
 **Destination badge**:
 A count shown on a destination, such as unread messages or connected devices.

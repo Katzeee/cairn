@@ -41,6 +41,5 @@
 @import "./styles/components/list.css" layer(cairn.components);
 @import "./styles/components/list-detail.css" layer(cairn.components);
 @import "./styles/components/page.css" layer(cairn.components);
-@import "./styles/components/editor.css" layer(cairn.components);
 
 @import "./styles/utilities.css" layer(cairn.utilities);

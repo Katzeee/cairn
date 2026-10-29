@@ -10,8 +10,8 @@ const sourceRoot = join(repositoryRoot, "packages/ui/src");
 const boundaries = [
   {
     entry: "index.ts",
-    forbiddenFiles: [/^components\/node-editor\//u, /^catalog\//u],
-    forbiddenPackages: [/^@tiptap\//u, /^@tauri-apps\//u, /^electron$/u, /^@cairn\/host-/u],
+    forbiddenFiles: [/^catalog\//u],
+    forbiddenPackages: [/^@tauri-apps\//u, /^electron$/u, /^@cairn\/host-/u],
   },
 ];
 

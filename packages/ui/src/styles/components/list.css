@@ -148,10 +148,10 @@
   overflow: hidden;
   margin: 0;
   padding: 0;
-  border: var(--cairn-border-width) solid var(--cairn-card-border-color);
+  border: var(--cairn-border-width) solid var(--cairn-color-border);
   border-radius: var(--cairn-radius-card);
-  background-color: var(--cairn-card-background);
-  box-shadow: var(--cairn-card-shadow);
+  background-color: var(--cairn-color-surface);
+  box-shadow: var(--cairn-elevation-card);
   list-style: none;
 
   &:empty {
@@ -206,6 +206,6 @@
   }
 
   & .cairn-ListItemAction > .cairn-Icon:last-child {
-    color: var(--cairn-color-text-muted);
+    color: var(--cairn-color-text-subtle);
   }
 }

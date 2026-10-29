@@ -27,6 +27,29 @@ export function scales({ background, gray, ...seeds }) {
   };
 }
 
+// Radix step 9 of each hue, shared by both appearances; a theme may pass its own seeds.
+export const hueSeeds = {
+  red: ["#E5484D", "#E5484D"],
+  orange: ["#F76B15", "#F76B15"],
+  yellow: ["#FFE629", "#FFE629"],
+  green: ["#30A46C", "#30A46C"],
+  teal: ["#12A594", "#12A594"],
+  blue: ["#0090FF", "#0090FF"],
+  violet: ["#6E56CF", "#6E56CF"],
+  pink: ["#D6409F", "#D6409F"],
+};
+
+// Binds every hue role to a step of each hue's scale against the theme's own background and gray.
+export function hueColors({ background, gray, seeds = hueSeeds }) {
+  const generated = scales({ background, gray, ...seeds });
+  return Object.fromEntries(
+    Object.keys(seeds).map((hue) => {
+      const read = generated[hue];
+      return [hue, { subtle: read("a3"), border: read("a6"), text: read("11"), solid: read("9") }];
+    }),
+  );
+}
+
 const radixToneSteps = {
   solid: "9",
   "solid-hover": "10",

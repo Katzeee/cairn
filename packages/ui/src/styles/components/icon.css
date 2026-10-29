@@ -4,15 +4,15 @@
   height: var(--icon-size);
 
   &[data-size="xs"] {
-    --icon-size: 14px;
+    --icon-size: var(--cairn-icon-size-xs);
   }
   &[data-size="sm"] {
-    --icon-size: 16px;
+    --icon-size: var(--cairn-icon-size-sm);
   }
   &[data-size="md"] {
-    --icon-size: 20px;
+    --icon-size: var(--cairn-icon-size-md);
   }
   &[data-size="lg"] {
-    --icon-size: 24px;
+    --icon-size: var(--cairn-icon-size-lg);
   }
 }

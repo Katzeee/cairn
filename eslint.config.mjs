@@ -27,22 +27,7 @@ export default tseslint.config(
       "no-restricted-imports": [
         "error",
         {
-          patterns: [{ group: ["**/node-editor/**", "**/catalog/**"], message: "Suggestion lists own their navigation and rendering." }],
-        },
-      ],
-    },
-  },
-  {
-    files: ["packages/ui/src/components/node-editor/**/*.{ts,tsx}"],
-    ignores: ["packages/ui/src/components/node-editor/foundation.ts"],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            { group: ["**/catalog/**"], message: "The catalog depends on the editor, not the reverse." },
-            { group: ["../*", "../../*"], message: "The editor reaches the rest of Cairn only through ./foundation.js." },
-          ],
+          patterns: [{ group: ["**/catalog/**"], message: "Suggestion lists own their navigation and rendering." }],
         },
       ],
     },

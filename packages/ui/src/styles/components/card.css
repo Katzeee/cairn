@@ -1,20 +1,20 @@
 .cairn-Card {
   min-width: 0;
   padding: var(--card-padding);
-  border: var(--cairn-border-width) solid var(--cairn-card-border-color);
+  border: var(--cairn-border-width) solid var(--cairn-color-border);
   border-radius: var(--cairn-radius-card);
-  background-color: var(--cairn-card-background);
-  box-shadow: var(--cairn-card-shadow);
+  background-color: var(--cairn-color-surface);
+  box-shadow: var(--cairn-elevation-card);
   color: var(--cairn-color-text);
 
   &[data-size="sm"] {
-    --card-padding: var(--cairn-space-4);
+    --card-padding: var(--cairn-card-padding-sm);
   }
   &[data-size="md"] {
-    --card-padding: var(--cairn-space-5);
+    --card-padding: var(--cairn-card-padding-md);
   }
   &[data-size="lg"] {
-    --card-padding: var(--cairn-space-6);
+    --card-padding: var(--cairn-card-padding-lg);
   }
 
   &[data-variant="muted"] {
@@ -41,8 +41,9 @@
   }
 
   &:has(.cairn-CardLink:focus-visible) {
-    outline: var(--cairn-focus-ring-width) solid var(--cairn-color-focus-ring);
-    outline-offset: var(--cairn-focus-ring-offset);
+    outline: var(--cairn-focus-outline);
+    outline-offset: var(--cairn-focus-outline-offset);
+    box-shadow: var(--cairn-focus-shadow);
   }
 
   & :is(a[href], button, input, select, textarea, [tabindex]):not(.cairn-CardLink) {

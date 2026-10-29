@@ -80,7 +80,6 @@ export const appConfig = {
       {
         patterns: [
           { group: ["@base-ui/*", "@base-ui/**"], message: "Use the Cairn component instead of its Base UI primitive." },
-          { group: ["@tiptap/*", "@tiptap/**"], message: "Editor behavior comes from @cairn/ui/editor." },
           {
             group: ["@cairn/*/src/**", "@cairn/*/dist/**", "**/cairn/packages/**"],
             message: "Import Cairn through its package entries.",

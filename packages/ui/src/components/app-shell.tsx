@@ -111,6 +111,19 @@ function Root({ children, scroll = "page", windowChrome, titleBar }: AppShellRoo
   const [navigation, registerNavigation] = useState<NavigationState>();
   const [overlayRequested, setOverlayRequested] = useState(false);
   const [bannerHeight, setBannerHeight] = useState(0);
+  const windowActive = useWindowActive();
+
+  // A shell with window chrome is a desktop window, so it marks the document, popups included,
+  // while the window is in the background; a theme may dim its accent there.
+  const desktopWindow = windowChrome !== undefined;
+  useEffect(() => {
+    if (!desktopWindow) return;
+    const element = document.documentElement;
+    element.dataset.windowActive = String(windowActive);
+    return () => {
+      delete element.dataset.windowActive;
+    };
+  }, [desktopWindow, windowActive]);
 
   useLayoutEffect(() => {
     const element = root.current;

@@ -5,8 +5,7 @@
   background-color: var(--cairn-color-inverse);
   box-shadow: var(--cairn-elevation-tooltip);
   color: var(--cairn-color-on-inverse);
-  font-size: var(--cairn-tooltip-text-size);
-  line-height: var(--cairn-tooltip-text-line-height);
+  font: var(--cairn-tooltip-font);
   transform-origin: var(--transform-origin, center);
   transition-duration: var(--cairn-duration-fast);
   transition-property: opacity, scale;

@@ -24,11 +24,10 @@ async function stylelintWarnings(code) {
 
 test("applications cannot reach Cairn primitives or internals", async () => {
   assert.deepEqual(await eslintMessages('import { Menu } from "@base-ui/react/menu";\n'), ["no-restricted-imports"]);
-  assert.deepEqual(await eslintMessages('import "@tiptap/core";\n'), ["no-restricted-imports"]);
   assert.deepEqual(await eslintMessages('import { Button } from "@cairn/ui/dist/components/button.js";\n'), [
     "no-restricted-imports",
   ]);
-  assert.deepEqual(await eslintMessages('import { Button } from "@cairn/ui";\nimport { OutlineTree } from "@cairn/ui/editor";\n'), []);
+  assert.deepEqual(await eslintMessages('import { Button } from "@cairn/ui";\n'), []);
 });
 
 test("disable directives need a reason and must stay necessary", async () => {

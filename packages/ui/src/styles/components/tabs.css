@@ -4,8 +4,11 @@
   min-width: 0;
 }
 
+/* The theme picks the form through --cairn-tabs-form: underline marks the selected tab with an accent
+   line under it, pill sets it on a filled tab. The indicator follows the selected tab in both. */
 .cairn-TabsList {
   position: relative;
+  isolation: isolate;
   display: flex;
   gap: var(--cairn-space-1);
   overflow-x: auto;
@@ -14,6 +17,8 @@
 }
 
 .cairn-TabsTrigger {
+  position: relative;
+  z-index: 1;
   flex-shrink: 0;
   margin: 0;
   padding: var(--cairn-space-2) var(--cairn-space-3);
@@ -26,16 +31,20 @@
   font-weight: var(--cairn-weight-control);
   line-height: var(--cairn-text-label-line-height);
   cursor: pointer;
-  transition: color var(--cairn-duration-fast) var(--cairn-ease-standard);
+  transition-duration: var(--cairn-duration-fast);
+  transition-property: color, background-color;
+  transition-timing-function: var(--cairn-ease-standard);
 
   &:hover,
-  &[data-selected] {
+  &[data-active] {
     color: var(--cairn-color-text);
   }
 
+  /* The list scrolls and clips what extends past it, so focus draws inside the tab. */
   &:focus-visible {
-    outline: var(--cairn-focus-ring-width) solid var(--cairn-color-focus-ring);
-    outline-offset: calc(-1 * var(--cairn-focus-ring-width));
+    outline: var(--cairn-focus-outline);
+    outline-offset: calc(-1 * var(--cairn-focus-outline-offset));
+    box-shadow: var(--cairn-focus-shadow-inset);
   }
 
   &[data-disabled] {
@@ -57,12 +66,39 @@
   transition-timing-function: var(--cairn-ease-standard);
 }
 
+@container style(--cairn-tabs-form: pill) {
+  .cairn-TabsList {
+    border-bottom-color: transparent;
+  }
+
+  .cairn-TabsTrigger {
+    padding-block: calc((var(--cairn-control-height-md) - var(--cairn-text-body-line-height)) / 2);
+    border-radius: var(--cairn-radius-control);
+    font-size: var(--cairn-text-body-size);
+    font-weight: var(--cairn-weight-medium);
+    line-height: var(--cairn-text-body-line-height);
+
+    &:hover:not([data-active], [data-disabled]) {
+      background-color: var(--cairn-color-hover);
+    }
+  }
+
+  .cairn-TabsIndicator {
+    bottom: 0;
+    height: 100%;
+    border-radius: var(--cairn-radius-control);
+    background-color: var(--cairn-color-hover);
+  }
+}
+
 .cairn-TabsContent {
   padding-top: var(--cairn-space-4);
   outline: none;
 
   &:focus-visible {
     border-radius: var(--cairn-radius-control);
-    outline: var(--cairn-focus-ring-width) solid var(--cairn-color-focus-ring);
+    outline: var(--cairn-focus-outline);
+    outline-offset: var(--cairn-focus-outline-offset);
+    box-shadow: var(--cairn-focus-shadow);
   }
 }

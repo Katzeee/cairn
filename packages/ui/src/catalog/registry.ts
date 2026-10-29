@@ -1,4 +1,4 @@
-import { House, Layers, LayoutTemplate, ListTree, Palette, Settings, Shapes, SunMoon, Type } from "lucide-react";
+import { House, Layers, LayoutTemplate, Palette, Settings, Shapes, SunMoon, Type } from "lucide-react";
 
 import type { IconGlyph } from "../components/icon.js";
 import type { DeviceSet } from "./docs/devices.js";
@@ -6,7 +6,7 @@ import type { DeviceSet } from "./docs/devices.js";
 // Every public component has one entry. `examples` name files under ./examples; each file is
 // both the rendered preview and the code shown beside it.
 type ComponentEntry = Readonly<{
-  group: "layout" | "typography" | "components" | "editor" | "utilities";
+  group: "layout" | "typography" | "components" | "utilities";
   description: string;
   exports: readonly string[];
   examples: readonly ExampleEntry[];
@@ -67,7 +67,7 @@ export const components = {
 
   Button: entry("components", "Actions ranked by emphasis, in three sizes.", ["Button"], ["button/variants", "button/sizes", "button/states"]),
   IconButton: entry("components", "An icon-only action with an accessible name.", ["IconButton"], ["icon-button/variants"]),
-  Badge: entry("components", "Compact labels and tags on content, such as a record's review state.", ["Badge"], ["badge/tones", "badge/sizes"]),
+  Badge: entry("components", "Compact labels and tags on content, colored by state or by category.", ["Badge"], ["badge/tones", "badge/hues", "badge/sizes"]),
   Status: entry("components", "The ongoing state of a process or service, such as a connection.", ["Status"], ["status/tones"]),
   Callout: entry("components", "Feedback composed from an icon, title, text, and actions; in AppShell.Banner it spans the content's top edge.", ["Callout"], ["callout/tones", responsive("callout/actions")]),
   List: entry(
@@ -80,7 +80,7 @@ export const components = {
     "components",
     "A surface for grouped content. A card with a link opens it from anywhere on the card; media meets its edges.",
     ["Card"],
-    ["card/variants", "card/composition", "card/media", responsive("card/link")],
+    ["card/variants", "card/composition", responsive("card/link")],
   ),
   Image: entry("components", "A picture at a held aspect ratio, cropped or whole, with placeholders while it loads, fails, or is missing.", ["Image"], ["image/states", "image/fit", "image/refresh"]),
   Separator: entry("components", "A quiet boundary between content.", ["Separator"], ["separator/orientation"]),
@@ -88,10 +88,10 @@ export const components = {
   EmptyState: entry("components", "Stand in for a region's missing content, explain why, and offer the next action.", ["EmptyState"], ["empty-state/first-run"]),
   Progress: entry("components", "Progress of measurable and ongoing work.", ["Progress"], ["progress/states"]),
   Spinner: entry("components", "Feedback for short, unmeasurable waits.", ["Spinner"], ["spinner/sizes", "spinner/loading"]),
-  Skeleton: entry("components", "Hold the geometry of known content while it loads.", ["Skeleton"], ["skeleton/card", "skeleton/list"]),
+  Skeleton: entry("components", "Hold the geometry of known content while it loads.", ["Skeleton"], ["skeleton/card"]),
   Field: entry("components", "Connect a label, description, and validation message to a control.", ["Field", "FieldLabel", "FieldDescription", "FieldError"], ["field/validation"]),
   TextField: entry("components", "Single-line text input with optional slots.", ["TextField"], ["text-field/sizes", "text-field/slots", "text-field/states"]),
-  TextArea: entry("components", "Multiline text input.", ["TextArea"], ["text-area/comment", "text-area/sizes", "text-area/variants", "text-area/code", "text-area/resize", "text-area/states"]),
+  TextArea: entry("components", "Multiline text input.", ["TextArea"], ["text-area/sizes", "text-area/variants", "text-area/code", "text-area/resize", "text-area/states"]),
   Checkbox: entry("components", "Independent choices, with optional labels and descriptions.", ["Checkbox"], ["checkbox/states"]),
   RadioGroup: entry("components", "Choose exactly one option from a visible set.", ["RadioGroup"], ["radio-group/plans"]),
   Switch: entry("components", "A setting that applies immediately.", ["Switch"], ["switch/settings"]),
@@ -109,11 +109,6 @@ export const components = {
   Toast: entry("components", "Transient notifications with optional actions.", ["ToastProvider", "toast"], ["toast/tones"]),
   SuggestionList: entry("components", "Keyboard-driven completion for host-owned search.", ["SuggestionList", "useSuggestionList"], ["suggestion-list/picker"]),
 
-  OutlineTree: entry("editor", "Hierarchical content with selection, inline editing, and host-owned commands.", ["OutlineTree", "OutlineBullet", "OutlineBulletDot", "OutlineRowProgress"], ["outline-tree/node-outline"]),
-  NodeEditor: entry("editor", "Coordinate editable regions around host-owned data.", ["NodeEditor"], ["node-heading/document", "node-table/rows"]),
-  NodeHeading: entry("editor", "An editable document heading within a NodeEditor.", ["NodeHeading"], ["node-heading/document"]),
-  NodeTable: entry("editor", "Host-owned columns and rows with a composable footer.", ["NodeTable", "OutlineEmptyChild"], ["node-table/rows"]),
-  OutlineInlineContent: entry("editor", "Structured inline content outside an editable region.", ["OutlineInlineContent"], ["outline-inline-content/static"]),
 
   CairnTheme: entry("utilities", "Choose system, light, or dark appearance for the application.", ["CairnTheme"], ["cairn-theme/appearance"]),
   LegalPage: entry("utilities", "Bundled font attribution and license text.", ["LegalPage"], ["legal-page/embedded"]),
@@ -154,7 +149,6 @@ const groups = [
   { id: "layout", title: "Layout", icon: LayoutTemplate },
   { id: "typography", title: "Typography", icon: Type },
   { id: "components", title: "Components", icon: Layers },
-  { id: "editor", title: "Editor", icon: ListTree },
   { id: "utilities", title: "Utilities", icon: Settings },
 ] as const;
 

@@ -21,7 +21,7 @@
   padding: var(--cairn-space-3) var(--cairn-space-4);
   border: var(--cairn-border-width) solid var(--cairn-color-border);
   border-radius: var(--cairn-radius-dialog);
-  background-color: var(--cairn-overlay-background);
+  background-color: var(--cairn-color-overlay);
   box-shadow: var(--cairn-elevation-toast);
   color: var(--cairn-color-text);
   pointer-events: auto;
@@ -81,9 +81,7 @@
 
 .cairn-ToastTitle {
   margin: 0;
-  font-size: var(--cairn-text-label-size);
-  font-weight: var(--cairn-weight-semibold);
-  line-height: var(--cairn-text-label-line-height);
+  font: var(--cairn-toast-title-font);
 }
 
 .cairn-ToastDescription {

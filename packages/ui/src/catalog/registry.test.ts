@@ -4,7 +4,6 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import * as editor from "../editor.js";
 import * as ui from "../index.js";
 import { components } from "./registry.js";
 
@@ -24,7 +23,7 @@ const registered = Object.values(components).flatMap((entry) => entry.examples.m
 describe("catalog registry", () => {
   it("documents every public component", () => {
     const documented = new Set(Object.values(components).flatMap((entry) => entry.exports));
-    const exported = [...Object.keys(ui), ...Object.keys(editor)].filter((name) => /^[A-Z]/.test(name));
+    const exported = Object.keys(ui).filter((name) => /^[A-Z]/.test(name));
     expect(exported.filter((name) => !documented.has(name))).toEqual([]);
   });
 
@@ -34,7 +33,7 @@ describe("catalog registry", () => {
   });
 
   it("shows examples that import only what an application can import", () => {
-    const allowed = /^(react|lucide-react|@cairn\/ui|@cairn\/ui\/editor|\.\.\/\.\.\/outline-demo\/.+)$/;
+    const allowed = /^(react|lucide-react|@cairn\/ui)$/;
     for (const [id, source] of examples) {
       const imports = [...source.matchAll(/from "([^"]+)"/g)].map((match) => match[1]!);
       expect(imports.filter((specifier) => !allowed.test(specifier)), id).toEqual([]);

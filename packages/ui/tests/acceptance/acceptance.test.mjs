@@ -2,3 +2,4 @@
 // each behavioral guarantee independently.
 import "./app-shell.acceptance.mjs";
 import "./card-image.acceptance.mjs";
+import "./page-structure.acceptance.mjs";

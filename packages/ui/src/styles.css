@@ -31,6 +31,7 @@
 @import "./styles/components/tooltip.css" layer(cairn.components);
 @import "./styles/components/toast.css" layer(cairn.components);
 @import "./styles/components/tabs.css" layer(cairn.components);
+@import "./styles/components/tab-nav.css" layer(cairn.components);
 @import "./styles/components/navigation.css" layer(cairn.components);
 @import "./styles/components/suggestion-list.css" layer(cairn.components);
 
@@ -39,7 +40,10 @@
 @import "./styles/components/page-bar.css" layer(cairn.components);
 @import "./styles/components/segmented-control.css" layer(cairn.components);
 @import "./styles/components/list.css" layer(cairn.components);
+@import "./styles/components/resize-handle.css" layer(cairn.components);
 @import "./styles/components/list-detail.css" layer(cairn.components);
+@import "./styles/components/inspector.css" layer(cairn.components);
+@import "./styles/components/legal-page.css" layer(cairn.components);
 @import "./styles/components/page.css" layer(cairn.components);
 
 @import "./styles/utilities.css" layer(cairn.utilities);

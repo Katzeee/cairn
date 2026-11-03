@@ -10,7 +10,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { ArrowLeft, Ellipsis } from "lucide-react";
+import { ArrowLeft, Ellipsis, Search as SearchGlyph } from "lucide-react";
 
 import { WindowChrome } from "./app-shell.js";
 import { Button, IconButton } from "./button.js";
@@ -18,6 +18,10 @@ import { DropdownMenu } from "./dropdown-menu.js";
 import { Icon, type IconGlyph } from "./icon.js";
 import { useWindowActive } from "./internal/window-active.js";
 import { PaneBack } from "./list-detail.js";
+import { usePage } from "./page.js";
+import { TabNav, type TabNavRootProps } from "./tab-nav.js";
+import { Tabs, type TabsListProps } from "./tabs.js";
+import { TextField } from "./text-field.js";
 import { Tooltip } from "./tooltip.js";
 import type { ActionPriority } from "./internal/variants.js";
 
@@ -130,6 +134,7 @@ const byDeclaration = (a: ActionEntry, b: ActionEntry) =>
   a.marker.compareDocumentPosition(b.marker) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
 
 function Root({ children }: Readonly<{ children: ReactNode }>) {
+  usePage("PageBar.Root");
   const bar = useRef<HTMLElement>(null);
   const ruler = useRef<HTMLDivElement>(null);
   const scrolled = useScrolledUnder(bar);
@@ -176,6 +181,8 @@ function Root({ children }: Readonly<{ children: ReactNode }>) {
     const end = box.right - (parseFloat(style.paddingRight) || 0);
     const back = element.querySelector<HTMLElement>(":scope > .cairn-PageBarBack");
     const leading = back === null ? 0 : back.getBoundingClientRect().right - start + gap;
+    const search = element.querySelector<HTMLElement>(":scope > .cairn-PageBarSearch");
+    const searching = search === null ? 0 : search.getBoundingClientRect().width + gap;
     const texts = element.querySelectorAll<HTMLElement>(":scope > :is(.cairn-PageBarTitle, .cairn-PageBarSubtitle)");
     // The title stretches across its column, so measure the text it holds rather than the element.
     const range = document.createRange();
@@ -193,7 +200,7 @@ function Root({ children }: Readonly<{ children: ReactNode }>) {
       }),
     );
     const more = measure.querySelector<HTMLElement>("[data-more]")?.getBoundingClientRect().width ?? 0;
-    const next = arrange(latest.current, widths, more, parseFloat(getComputedStyle(measure).columnGap) || 0, end - start - leading - heading - gap);
+    const next = arrange(latest.current, widths, more, parseFloat(getComputedStyle(measure).columnGap) || 0, end - start - leading - heading - searching - gap);
     setArrangement((current) =>
       current?.compact === next.compact && current.shown.join() === next.shown.join() ? current : next,
     );
@@ -286,6 +293,100 @@ function Subtitle({ children }: Readonly<{ children: ReactNode }>) {
   return <p className="cairn-PageBarSubtitle">{children}</p>;
 }
 
+// The page's sibling pages, or the views it switches between, ride in the bar's last row, so they
+// share its surface and stay with it while the page scrolls.
+function PageBarTabNav(props: TabNavRootProps) {
+  usePageBar("TabNav");
+  return (
+    <div className="cairn-PageBarTabs">
+      <TabNav.Root {...props} />
+    </div>
+  );
+}
+
+// The tab list of a Tabs.Root that wraps the page, whose panels sit in the page's content.
+function TabList(props: TabsListProps) {
+  usePageBar("TabList");
+  return (
+    <div className="cairn-PageBarTabs">
+      <Tabs.List {...props} />
+    </div>
+  );
+}
+
+export type PageBarSearchProps = Readonly<{
+  // Names the field and the button that opens it where the bar is narrow.
+  label: string;
+  placeholder?: string;
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+}>;
+
+// Searches the page. Where the bar has room the field sits between the title and the actions; where
+// it does not, a button opens the field across the bar until the user leaves it empty or presses
+// Escape, which also clears it.
+function Search({ label, placeholder, value, defaultValue, onValueChange }: PageBarSearchProps) {
+  usePageBar("Search");
+  const region = useRef<HTMLDivElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
+  const returnFocus = useRef(false);
+  // Focus moves once the field or the button it trades places with is on screen.
+  useEffect(() => {
+    const input = region.current?.querySelector("input");
+    if (open) input?.focus();
+    else if (returnFocus.current) {
+      toggle.current?.focus();
+      // A wide bar has no visible toggle: keep its focused field open across a later resize.
+      if (document.activeElement === input) setOpen(true);
+    }
+    returnFocus.current = false;
+  }, [open]);
+  const close = (refocus: boolean) => {
+    returnFocus.current = refocus;
+    setOpen(false);
+  };
+  return (
+    <div className="cairn-PageBarSearch" data-open={open} ref={region} role="search">
+      <span className="cairn-PageBarSearchToggle">
+        <Tooltip content={label}>
+          <IconButton aria-label={label} onClick={() => setOpen(true)} ref={toggle} size="sm" variant="ghost">
+            <Icon glyph={SearchGlyph} size="sm" />
+          </IconButton>
+        </Tooltip>
+      </span>
+      <span className="cairn-PageBarSearchField">
+        <TextField.Root
+          aria-label={label}
+          defaultValue={defaultValue}
+          onBlur={(event) => {
+            if (event.currentTarget.value === "") close(false);
+          }}
+          onChange={(event) => onValueChange?.(event.currentTarget.value)}
+          onFocus={() => setOpen(true)}
+          onKeyDown={(event) => {
+            // Escape clears the search and, where the field was opened over the bar, closes it.
+            if (event.key !== "Escape") return;
+            event.preventDefault();
+            if (value === undefined) event.currentTarget.value = "";
+            onValueChange?.("");
+            if (open) close(true);
+          }}
+          placeholder={placeholder}
+          size="sm"
+          type="search"
+          value={value}
+        >
+          <TextField.Slot>
+            <Icon glyph={SearchGlyph} size="sm" />
+          </TextField.Slot>
+        </TextField.Root>
+      </span>
+    </div>
+  );
+}
+
 export type PageBarActionProps = Readonly<{
   label: string;
   // The icon shows in the bar and the label in More, so every action carries both.
@@ -311,4 +412,4 @@ function Action({ label, icon, onSelect, priority = "default", disabled = false 
   return <span hidden ref={marker} />;
 }
 
-export const PageBar = { Root, Back, Title, Subtitle, Action };
+export const PageBar = { Root, Back, Title, Subtitle, Search, Action, TabNav: PageBarTabNav, TabList };

@@ -1,0 +1,93 @@
+/* Content and its inspector fill the region they are given and scroll on their own. Where the region
+   is expanded the inspector sits at the trailing edge; otherwise it rises over the content as a sheet. */
+.cairn-Inspector {
+  --inspector-width: 300px;
+
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+
+  /* In a scroll region, such as AppShell.Main with scroll="panes", the region's viewport is known. */
+  .cairn-ScrollRegionContent > & {
+    height: 100cqb;
+  }
+
+  &[data-beside="true"] {
+    grid-template-columns: minmax(0, 1fr) var(--inspector-width);
+  }
+}
+
+.cairn-InspectorMain,
+.cairn-InspectorDock {
+  min-width: 0;
+  min-height: 0;
+  background-color: var(--cairn-color-canvas);
+}
+
+.cairn-InspectorPortal {
+  display: contents;
+}
+
+.cairn-InspectorPanel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-left: var(--cairn-border-width) solid var(--cairn-color-border);
+  outline: none;
+}
+
+.cairn-InspectorContent {
+  flex: 1;
+  min-height: 0;
+}
+
+/* The handle straddles the inspector's leading edge. */
+.cairn-InspectorEdge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+
+  & > .cairn-ResizeHandle {
+    left: calc(var(--cairn-space-2) / -2);
+  }
+}
+
+.cairn-InspectorSheet {
+  position: fixed;
+  z-index: var(--cairn-layer-popup);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  height: 70dvh;
+  overflow-y: auto;
+  padding-bottom: var(--cairn-safe-area-bottom);
+  border-top: var(--cairn-border-width) solid var(--cairn-color-border);
+  border-radius: var(--cairn-radius-dialog) var(--cairn-radius-dialog) 0 0;
+  background-color: var(--cairn-color-overlay);
+  box-shadow: var(--cairn-elevation-dialog);
+  color: var(--cairn-color-text);
+  outline: none;
+  transition: translate var(--cairn-duration-panel) var(--cairn-ease-standard);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    translate: 0 100%;
+  }
+
+  /* The pages inside keep the sheet's surface. */
+  & .cairn-PageBar {
+    background-color: var(--cairn-color-overlay);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cairn-InspectorSheet {
+    transition: none;
+  }
+}

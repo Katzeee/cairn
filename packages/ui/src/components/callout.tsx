@@ -1,22 +1,17 @@
-import { createContext, useContext, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { Button } from "./button.js";
 import { Icon as Glyph, type IconGlyph } from "./icon.js";
 import type { ElementProps } from "./internal/element-props.js";
 import type { ActionPriority, Tone } from "./internal/variants.js";
 
-// Given by AppShell.Banner: a callout there spans the content's top edge instead of sitting in a view.
-export const BannerPlacement = createContext(false);
-
 export type CalloutRootProps = ElementProps<"div"> & Readonly<{ tone?: Tone }>;
 
 function Root({ tone = "neutral", role, children, ...props }: CalloutRootProps) {
-  const banner = useContext(BannerPlacement);
   return (
     <div
       {...props}
       className="cairn-Callout"
-      data-placement={banner ? "banner" : "view"}
       data-tone={tone}
       role={role ?? (tone === "danger" ? "alert" : "status")}
     >

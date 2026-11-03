@@ -1,0 +1,36 @@
+/* The edge between two panes: a hit area wider than the hairline it draws, which strengthens on hover
+   and while dragging. The region positions it over the edge. */
+.cairn-ResizeHandle {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  width: var(--cairn-space-2);
+  cursor: col-resize;
+  touch-action: none;
+
+  &::after {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(50% - var(--cairn-border-width));
+    width: calc(var(--cairn-border-width) * 2);
+    background-color: transparent;
+    content: "";
+    transition: background-color var(--cairn-duration-fast) var(--cairn-ease-standard);
+  }
+
+  &:hover::after,
+  &[data-dragging]::after {
+    background-color: var(--cairn-color-border-strong);
+  }
+
+  /* Focus marks the edge itself; the transparent outline still shows where colors are forced. */
+  &:focus-visible {
+    outline: 2px solid transparent;
+
+    &::after {
+      background-color: var(--cairn-color-focus-ring);
+    }
+  }
+}

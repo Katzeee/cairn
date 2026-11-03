@@ -1,0 +1,34 @@
+.cairn-LegalSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cairn-space-2);
+}
+
+.cairn-LegalSectionTitle {
+  margin: 0;
+  font-size: var(--cairn-text-title-small-size);
+  font-weight: var(--cairn-weight-semibold);
+  line-height: var(--cairn-text-title-small-line-height);
+}
+
+.cairn-LegalAttribution {
+  margin: 0 0 var(--cairn-space-2);
+  color: var(--cairn-color-text-muted);
+  font-size: var(--cairn-text-label-size);
+  line-height: var(--cairn-text-label-line-height);
+}
+
+.cairn-LegalLicense {
+  max-height: 60vh;
+  margin: 0;
+  overflow: auto;
+  padding: var(--cairn-space-5);
+  border: var(--cairn-border-width) solid var(--cairn-color-border);
+  border-radius: var(--cairn-radius-panel);
+  background-color: var(--cairn-color-surface);
+  color: var(--cairn-color-text-muted);
+  font-family: var(--cairn-font-code);
+  font-size: var(--cairn-text-code-size);
+  line-height: var(--cairn-text-code-line-height);
+  white-space: pre-wrap;
+}

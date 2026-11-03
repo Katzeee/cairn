@@ -77,9 +77,9 @@
     --cairn-app-shell-bar-height: var(--cairn-titlebar-height);
 
     padding-block: 0;
-    padding-right: calc(var(--cairn-titlebar-inset-right) + var(--cairn-space-5));
+    padding-right: max(var(--cairn-page-gutter), calc(var(--cairn-titlebar-inset-right) + var(--cairn-space-5)));
     padding-left: max(
-      var(--cairn-space-5),
+      var(--cairn-page-gutter),
       calc(var(--app-shell-chrome-leading) + var(--cairn-space-4) - var(--app-shell-column))
     );
   }
@@ -93,7 +93,6 @@
   grid-template:
     "titlebar titlebar" auto
     "header header" auto
-    "navigation banner" auto
     "navigation main" 1fr
     "bottom bottom" auto
     / var(--app-shell-column) minmax(0, 1fr);
@@ -326,29 +325,6 @@
   justify-content: center;
   min-width: 16px;
   height: 16px;
-}
-
-/* Banner: a region across the top of the content, above every page. Under window chrome each page's
-   bar is the window's top row, so the banner sits just below it and the bars keep its height clear. */
-.cairn-AppShellBanner {
-  position: sticky;
-  z-index: calc(var(--cairn-layer-sticky) + 1);
-  top: var(--cairn-app-shell-sticky-top);
-  display: flex;
-  grid-area: banner;
-  flex-direction: column;
-  min-width: 0;
-
-  .cairn-AppShell[data-window-chrome] & {
-    top: var(--cairn-titlebar-height);
-    grid-area: main;
-    align-self: start;
-    margin-top: var(--cairn-titlebar-height);
-  }
-}
-
-.cairn-AppShell[data-window-chrome] .cairn-PageBar {
-  margin-bottom: var(--cairn-app-shell-banner-height, 0px);
 }
 
 /* The overlay's scrim and scroll lock. The header and title bar stay above it. */

@@ -20,24 +20,6 @@
     background-color: var(--cairn-callout-neutral-background);
     color: var(--cairn-color-text);
   }
-
-  /* In AppShell.Banner: a strip across the content's top edge, over which the content scrolls, so it
-     is opaque; its inset matches the page bars'. */
-  &[data-placement="banner"] {
-    align-items: center;
-    padding: var(--cairn-space-2) var(--cairn-space-5);
-    border-width: 0 0 var(--cairn-border-width);
-    border-radius: 0;
-    background-color: var(--cairn-color-canvas);
-    background-image: linear-gradient(var(--cairn-tone-subtle), var(--cairn-tone-subtle));
-    font-size: var(--cairn-text-label-size);
-    line-height: var(--cairn-text-label-line-height);
-
-    &[data-tone="neutral"] {
-      background-color: var(--cairn-color-surface);
-      background-image: none;
-    }
-  }
 }
 
 .cairn-CalloutIcon {

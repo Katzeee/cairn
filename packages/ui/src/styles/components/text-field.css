@@ -87,6 +87,11 @@
     opacity: 1;
   }
 
+  /* A search field clears with Escape; the engine's own clear button would ignore the theme. */
+  &::-webkit-search-cancel-button {
+    appearance: none;
+  }
+
   &:disabled {
     cursor: not-allowed;
   }

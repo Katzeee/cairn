@@ -229,6 +229,12 @@
     background-color: var(--cairn-color-surface);
   }
 
+  /* An example with a page bar is a page, so it sits on the canvas edge to edge, as in an application. */
+  &[data-viewport]:has(.cairn-PageBar) {
+    padding: 0;
+    background-color: var(--cairn-color-canvas);
+  }
+
   &[data-viewport="screen"] {
     height: 100dvh;
     padding: 0;

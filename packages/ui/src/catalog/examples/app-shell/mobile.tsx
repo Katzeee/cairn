@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Compass, House, MessagesSquare, Settings } from "lucide-react";
-import { AppShell, Box, PageBar, Text, type IconGlyph } from "@cairn/ui";
+import { AppShell, type IconGlyph, Page, PageBar, Text } from "@cairn/ui";
 
 const destinations: readonly (readonly [id: string, label: string, icon: IconGlyph, badge?: number])[] = [
   ["home", "Home", House],
@@ -15,12 +15,14 @@ export default function AppShellMobile() {
   return (
     <AppShell.Root scroll="panes">
       <AppShell.Main>
-        <PageBar.Root>
-          <PageBar.Title>{title}</PageBar.Title>
-        </PageBar.Root>
-        <Box p="5">
-          <Text as="p" tone="muted">A few destinations sit along the bottom edge of a compact shell, beside the content as a rail when it is wider or too short to spare the row, and in a sidebar once it is expanded.</Text>
-        </Box>
+        <Page.Root>
+          <PageBar.Root>
+            <PageBar.Title>{title}</PageBar.Title>
+          </PageBar.Root>
+          <Page.Content>
+            <Text as="p" tone="muted">A few destinations sit along the bottom edge of a compact shell, beside the content as a rail when it is wider or too short to spare the row, and in a sidebar once it is expanded.</Text>
+          </Page.Content>
+        </Page.Root>
       </AppShell.Main>
       <AppShell.Navigation>
         {destinations.map(([id, label, icon, badge]) => (

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pencil, Search } from "lucide-react";
-import { AppShell, Box, Flex, Icon, IconButton, PageBar, Text, Tooltip, toast } from "@cairn/ui";
+import { AppShell, Flex, Icon, IconButton, Page, PageBar, Text, toast, Tooltip } from "@cairn/ui";
 
 const groups: readonly { label: string; pages: readonly (readonly [id: string, label: string])[] }[] = [
   { label: "Get started", pages: [["introduction", "Introduction"], ["installation", "Installation"]] },
@@ -44,15 +44,17 @@ export default function AppShellWeb() {
         ))}
       </AppShell.Navigation>
       <AppShell.Main>
-        <PageBar.Root>
-          <PageBar.Title>{title}</PageBar.Title>
-          <PageBar.Action icon={Pencil} label="Edit on GitHub" onSelect={() => toast({ title: "Opening the source" })} />
-        </PageBar.Root>
-        <Box p="5">
-          <Text as="p" tone="muted">
-            The sidebar stays in place while it fits. Below 840 pixels a menu button in the header opens it above the page.
-          </Text>
-        </Box>
+        <Page.Root>
+          <PageBar.Root>
+            <PageBar.Title>{title}</PageBar.Title>
+            <PageBar.Action icon={Pencil} label="Edit on GitHub" onSelect={() => toast({ title: "Opening the source" })} />
+          </PageBar.Root>
+          <Page.Content>
+            <Text as="p" tone="muted">
+              The sidebar stays in place while it fits. Below 840 pixels a menu button in the header opens it above the page.
+            </Text>
+          </Page.Content>
+        </Page.Root>
       </AppShell.Main>
     </AppShell.Root>
   );

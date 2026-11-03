@@ -8,14 +8,12 @@ import {
   useMemo,
   useRef,
   useState,
-  type CSSProperties,
   type ReactNode,
   type RefObject,
 } from "react";
 import { Menu, PanelLeft } from "lucide-react";
 
 import { IconButton } from "./button.js";
-import { BannerPlacement } from "./callout.js";
 import { Icon, type IconGlyph } from "./icon.js";
 import type { ElementProps } from "./internal/element-props.js";
 import { ScrollRegion } from "./internal/scroll-region.js";
@@ -73,7 +71,6 @@ type ShellState = Readonly<{
   toggle: RefObject<HTMLButtonElement | null>;
   mainId: string;
   scroll: "page" | "panes";
-  setBannerHeight: (height: number) => void;
 }>;
 
 const ShellContext = createContext<ShellState | null>(null);
@@ -110,7 +107,6 @@ function Root({ children, scroll = "page", windowChrome, titleBar }: AppShellRoo
   const [heightTier, setHeightTier] = useState<HeightTier>("expanded");
   const [navigation, registerNavigation] = useState<NavigationState>();
   const [overlayRequested, setOverlayRequested] = useState(false);
-  const [bannerHeight, setBannerHeight] = useState(0);
   const windowActive = useWindowActive();
 
   // A shell with window chrome is a desktop window, so it marks the document, popups included,
@@ -196,7 +192,6 @@ function Root({ children, scroll = "page", windowChrome, titleBar }: AppShellRoo
         toggle,
         mainId,
         scroll,
-        setBannerHeight,
       }}
     >
       <div
@@ -215,7 +210,6 @@ function Root({ children, scroll = "page", windowChrome, titleBar }: AppShellRoo
           }
         }}
         ref={root}
-        style={bannerHeight === 0 ? undefined : ({ "--cairn-app-shell-banner-height": `${bannerHeight}px` } as CSSProperties)}
       >
         {/* Focus moves by script, so hash routers never read the link as navigation. */}
         <a
@@ -272,32 +266,6 @@ function Main(props: ElementProps<"main", "id">) {
     <ScrollRegion render={<main {...rest} className="cairn-AppShellMain" inert={shell.overlayOpen} />} viewportId={shell.mainId}>
       {children}
     </ScrollRegion>
-  );
-}
-
-export type AppShellBannerProps = Readonly<{ children: ReactNode }>;
-
-// The region for conditions of the whole application, such as a lost connection: it stays above every
-// page while the application renders something in it. A Callout here takes the banner's presentation;
-// several stack. A condition of one page or pane is a Callout in that page's content.
-function Banner({ children }: AppShellBannerProps) {
-  const { overlayOpen, setBannerHeight } = useShell("Banner");
-  const element = useRef<HTMLDivElement>(null);
-  // Under window chrome the banner sits below the page bars, which keep its height clear.
-  useLayoutEffect(() => {
-    const banner = element.current;
-    if (banner === null) return;
-    const observer = new ResizeObserver(() => setBannerHeight(banner.offsetHeight));
-    observer.observe(banner);
-    return () => {
-      observer.disconnect();
-      setBannerHeight(0);
-    };
-  }, [setBannerHeight]);
-  return (
-    <div className="cairn-AppShellBanner" inert={overlayOpen} ref={element}>
-      <BannerPlacement.Provider value={true}>{children}</BannerPlacement.Provider>
-    </div>
   );
 }
 
@@ -563,7 +531,6 @@ function NavAction({ icon, decoration, badge, children, onClick, ...props }: App
 export const AppShell = {
   Root,
   Header,
-  Banner,
   Main,
   Navigation,
   NavHeader,

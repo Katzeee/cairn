@@ -7,10 +7,12 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type ReactNode,
   type RefObject,
 } from "react";
 
+import { ResizeHandle, usePaneWidth, type PaneWidth, type ResizableProps } from "./internal/resize-handle.js";
 import { ScrollRegion } from "./internal/scroll-region.js";
 import { widthTierFor } from "./internal/width-tier.js";
 
@@ -45,7 +47,10 @@ export const PaneBack = createContext<Readonly<{ label: string; onSelect: () => 
 // open it.
 export const ListPane = createContext<Readonly<{ layout: Layout; showDetail: () => void }> | null>(null);
 
-export type ListDetailRootProps = Readonly<{
+const listWidth: PaneWidth = { initial: 320, min: 240, max: 480 };
+
+export type ListDetailRootProps = ResizableProps &
+  Readonly<{
   children: ReactNode;
   // The pane the user is working in. Where both panes fit it changes nothing on screen; where only
   // one fits, it is the one shown. Rows of a List inside ListDetail.List open the detail themselves.
@@ -56,13 +61,14 @@ export type ListDetailRootProps = Readonly<{
 
 // The panes scroll themselves, so the root fills a region of known height, such as AppShell.Main
 // with scroll="panes".
-function Root({ children, pane: controlledPane, defaultPane = "list", onPaneChange }: ListDetailRootProps) {
+function Root({ children, pane: controlledPane, defaultPane = "list", onPaneChange, resizable = false, ...sizing }: ListDetailRootProps) {
   const root = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const detail = useRef<HTMLDivElement>(null);
   const focusedPane = useRef<ListDetailPane>(null);
   const opener = useRef<HTMLElement>(null);
   const [layout, setLayout] = useState<Layout>("split");
+  const { width, resize } = usePaneWidth(listWidth, sizing);
   const [uncontrolledPane, setUncontrolledPane] = useState(defaultPane);
   const [listLabel, registerListLabel] = useState<string>();
   const pane = controlledPane ?? uncontrolledPane;
@@ -127,8 +133,14 @@ function Root({ children, pane: controlledPane, defaultPane = "list", onPaneChan
           if (event.relatedTarget !== null && !root.current?.contains(event.relatedTarget)) focusedPane.current = null;
         }}
         ref={root}
+        style={layout === "split" ? ({ "--list-detail-list-width": `${width}px` } as CSSProperties) : undefined}
       >
         {children}
+        {resizable && layout === "split" ? (
+          <span className="cairn-ListDetailEdge" style={{ left: width }}>
+            <ResizeHandle edge="start" label="Resize list" range={listWidth} region={root} resize={resize} width={width} />
+          </span>
+        ) : null}
       </div>
     </ListDetailContext.Provider>
   );

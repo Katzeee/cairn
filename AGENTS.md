@@ -2,6 +2,8 @@
 
 Cairn is the shared visual and interaction layer for the React applications built with it. Make reusable UI decisions here so those applications keep one recognizable style, and let each product's character come from its theme. Keep domain models, routing, and persistence in the applications; components receive host data and report user intent through their public contracts. `@cairn/ui` never imports Electron, Tauri, or other host APIs. A package under `packages/hosts/` connects one host's window chrome to Cairn's contracts, such as the title bar tokens and drag region, and prefers the host's own or an established plugin's behavior to reimplementing it.
 
+Cairn and the applications built with it are one team's code, so every decision aims at the cleanest design rather than at compatibility with what exists. When a better structure breaks a public contract, change the contract, migrate every application in the same change, and delete what the old design left behind. Build on what current mainstream engines support, and address a host that falls short when it actually does.
+
 [Develop Cairn](docs/development.md) describes the workspace, the token layers, the catalog, and the checks. [Build an application with Cairn](docs/applications.md) is the contract applications rely on.
 
 ## Layers

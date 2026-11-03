@@ -19,7 +19,6 @@ export {
 } from "./components/layout.js";
 export {
   AppShell,
-  type AppShellBannerProps,
   type AppShellDragRegion,
   type AppShellNavActionProps,
   type AppShellNavGroupProps,
@@ -27,7 +26,8 @@ export {
   type AppShellNavItemProps,
   type AppShellRootProps,
 } from "./components/app-shell.js";
-export { PageBar, type PageBarActionProps } from "./components/page-bar.js";
+export { Page, type PageRootProps, type PageWidth } from "./components/page.js";
+export { PageBar, type PageBarActionProps, type PageBarSearchProps } from "./components/page-bar.js";
 export {
   ListDetail,
   type ListDetailDetailProps,
@@ -35,6 +35,7 @@ export {
   type ListDetailPane,
   type ListDetailRootProps,
 } from "./components/list-detail.js";
+export { Inspector, type InspectorMainProps, type InspectorPanelProps, type InspectorRootProps } from "./components/inspector.js";
 export { List, type ListItemProps, type ListRootProps } from "./components/list.js";
 export { TitleBar } from "./components/title-bar.js";
 
@@ -83,6 +84,7 @@ export {
   type SegmentedControlItemProps,
   type SegmentedControlRootProps,
 } from "./components/segmented-control.js";
+export { TabNav, type TabNavLinkProps, type TabNavRootProps } from "./components/tab-nav.js";
 export { Tabs, type TabsContentProps, type TabsListProps, type TabsRootProps, type TabsTriggerProps } from "./components/tabs.js";
 export { TextArea, type TextAreaProps } from "./components/text-area.js";
 export { TextField, type TextFieldRootProps, type TextFieldSlotProps } from "./components/text-field.js";
@@ -101,4 +103,4 @@ export {
   type SuggestionKeyBinding,
 } from "./components/suggestion-list/suggestion-navigation.js";
 
-export { LegalPage } from "./components/legal-page.js";
+export { LegalPage, type LegalPageProps } from "./components/legal-page.js";

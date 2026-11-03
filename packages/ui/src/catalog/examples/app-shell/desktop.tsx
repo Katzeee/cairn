@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AppWindow, History, ListTree, Plus, RefreshCw, Settings } from "lucide-react";
-import { AppShell, Box, PageBar, Status, Text, toast, type IconGlyph } from "@cairn/ui";
+import { AppShell, type IconGlyph, Page, PageBar, Status, Text, toast } from "@cairn/ui";
 
 type Page = readonly [id: string, label: string, icon: IconGlyph, count?: number];
 
@@ -50,16 +50,18 @@ export default function AppShellDesktop() {
         </AppShell.NavFooter>
       </AppShell.Navigation>
       <AppShell.Main>
-        <PageBar.Root>
-          <PageBar.Title>{title}</PageBar.Title>
-          <PageBar.Action icon={RefreshCw} label="Refresh" onSelect={() => toast({ title: "Refreshed" })} />
-          <PageBar.Action icon={Plus} label="New workflow" onSelect={() => toast({ title: "New workflow" })} priority="primary" />
-        </PageBar.Root>
-        <Box p="5">
-          <Text as="p" tone="muted">
-            The window's top row holds the sidebar toggle and this page's bar. Hiding the sidebar gives this pane the full width; a narrow window shows the destinations as a rail.
-          </Text>
-        </Box>
+        <Page.Root>
+          <PageBar.Root>
+            <PageBar.Title>{title}</PageBar.Title>
+            <PageBar.Action icon={RefreshCw} label="Refresh" onSelect={() => toast({ title: "Refreshed" })} />
+            <PageBar.Action icon={Plus} label="New workflow" onSelect={() => toast({ title: "New workflow" })} priority="primary" />
+          </PageBar.Root>
+          <Page.Content>
+            <Text as="p" tone="muted">
+              The window's top row holds the sidebar toggle and this page's bar. Hiding the sidebar gives this pane the full width; a narrow window shows the destinations as a rail.
+            </Text>
+          </Page.Content>
+        </Page.Root>
       </AppShell.Main>
     </AppShell.Root>
   );

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Archive, Copy, NotebookText, Plus, Trash2 } from "lucide-react";
-import { AppShell, Box, List, ListDetail, PageBar, Text, toast, type ListDetailPane } from "@cairn/ui";
+import { AppShell, List, ListDetail, Page, PageBar, Text, toast, type ListDetailPane } from "@cairn/ui";
 
 const notes = [
   { id: "roadmap", title: "Roadmap", edited: "Today", body: "Adaptive layouts first, then the host adapters." },
@@ -25,29 +25,33 @@ export default function ListDetailDesktop() {
         </AppShell.NavGroup>
       </AppShell.Navigation>
       <AppShell.Main>
-        <ListDetail.Root onPaneChange={setPane} pane={pane}>
+        <ListDetail.Root onPaneChange={setPane} pane={pane} resizable>
           <ListDetail.List label="Notes">
-            <PageBar.Root>
-              <PageBar.Title>Notes</PageBar.Title>
-              <PageBar.Action icon={Plus} label="New note" onSelect={() => toast({ title: "New note" })} priority="primary" />
-            </PageBar.Root>
-            <List.Root>
-              {notes.map(({ id, title, edited }) => (
-                <List.Item description={edited} key={id} onClick={() => setSelected(id)} selected={id === selected}>
-                  {title}
-                </List.Item>
-              ))}
-            </List.Root>
+            <Page.Root>
+              <PageBar.Root>
+                <PageBar.Title>Notes</PageBar.Title>
+                <PageBar.Action icon={Plus} label="New note" onSelect={() => toast({ title: "New note" })} priority="primary" />
+              </PageBar.Root>
+              <List.Root>
+                {notes.map(({ id, title, edited }) => (
+                  <List.Item description={edited} key={id} onClick={() => setSelected(id)} selected={id === selected}>
+                    {title}
+                  </List.Item>
+                ))}
+              </List.Root>
+            </Page.Root>
           </ListDetail.List>
           <ListDetail.Detail label="Note">
-            <PageBar.Root>
-              <PageBar.Title>{note.title}</PageBar.Title>
-              <PageBar.Action icon={Copy} label="Duplicate" onSelect={() => toast({ title: "Duplicated" })} />
-              <PageBar.Action icon={Trash2} label="Delete" onSelect={() => toast({ title: "Deleted" })} priority="secondary" />
-            </PageBar.Root>
-            <Box p="5">
-              <Text as="p">{note.body}</Text>
-            </Box>
+            <Page.Root width="reading">
+              <PageBar.Root>
+                <PageBar.Title>{note.title}</PageBar.Title>
+                <PageBar.Action icon={Copy} label="Duplicate" onSelect={() => toast({ title: "Duplicated" })} />
+                <PageBar.Action icon={Trash2} label="Delete" onSelect={() => toast({ title: "Deleted" })} priority="secondary" />
+              </PageBar.Root>
+              <Page.Content>
+                <Text as="p">{note.body}</Text>
+              </Page.Content>
+            </Page.Root>
           </ListDetail.Detail>
         </ListDetail.Root>
       </AppShell.Main>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
-import { AppShell, Box, EmptyState, List, ListDetail, PageBar, Text, toast, type ListDetailPane } from "@cairn/ui";
+import { AppShell, EmptyState, List, ListDetail, Page, PageBar, Text, toast, type ListDetailPane } from "@cairn/ui";
 
 const threads = [
   { id: "launch", title: "Launch checklist", from: "Mira", date: "Sep 28", body: "Final review is scheduled for Thursday." },
@@ -18,37 +18,41 @@ export default function ListDetailInbox() {
       <AppShell.Main>
         <ListDetail.Root onPaneChange={setPane} pane={pane}>
           <ListDetail.List label="Inbox">
-            <PageBar.Root>
-              <PageBar.Title>Inbox</PageBar.Title>
-              <PageBar.Action icon={Pencil} label="New message" onSelect={() => toast({ title: "New message" })} priority="primary" />
-            </PageBar.Root>
-            <List.Root>
-              {threads.map(({ id, title, from, date }) => (
-                <List.Item description={from} key={id} onClick={() => setSelected(id)} selected={id === selected} trailing={date}>
-                  {title}
-                </List.Item>
-              ))}
-            </List.Root>
+            <Page.Root>
+              <PageBar.Root>
+                <PageBar.Title>Inbox</PageBar.Title>
+                <PageBar.Action icon={Pencil} label="New message" onSelect={() => toast({ title: "New message" })} priority="primary" />
+              </PageBar.Root>
+              <List.Root>
+                {threads.map(({ id, title, from, date }) => (
+                  <List.Item description={from} key={id} onClick={() => setSelected(id)} selected={id === selected} trailing={date}>
+                    {title}
+                  </List.Item>
+                ))}
+              </List.Root>
+            </Page.Root>
           </ListDetail.List>
           <ListDetail.Detail label="Message">
             {thread === undefined ? (
-              <Box p="5">
-                <EmptyState>
-                  <EmptyState.Title>No message selected</EmptyState.Title>
-                  <EmptyState.Description>Choose a message from the inbox to read it here.</EmptyState.Description>
-                </EmptyState>
-              </Box>
+              <Page.Root>
+                <Page.Content>
+                  <EmptyState>
+                    <EmptyState.Title>No message selected</EmptyState.Title>
+                    <EmptyState.Description>Choose a message from the inbox to read it here.</EmptyState.Description>
+                  </EmptyState>
+                </Page.Content>
+              </Page.Root>
             ) : (
-              <>
+              <Page.Root width="reading">
                 <PageBar.Root>
                   <PageBar.Title>{thread.title}</PageBar.Title>
                   <PageBar.Subtitle>{thread.from}</PageBar.Subtitle>
                   <PageBar.Action icon={Trash2} label="Delete" onSelect={() => toast({ title: "Deleted" })} />
                 </PageBar.Root>
-                <Box p="5">
+                <Page.Content>
                   <Text as="p">{thread.body}</Text>
-                </Box>
-              </>
+                </Page.Content>
+              </Page.Root>
             )}
           </ListDetail.Detail>
         </ListDetail.Root>

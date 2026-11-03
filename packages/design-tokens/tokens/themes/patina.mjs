@@ -153,6 +153,8 @@ export default {
     "switch-track-hover-background": "light-dark(rgb(0 0 0 / 0.35), rgb(255 255 255 / 0.2))",
     "toast-title-font": "var(--cairn-weight-regular) var(--cairn-text-body-size) / var(--cairn-text-body-line-height) var(--cairn-font-interface)",
     "tooltip-font": "var(--cairn-weight-regular) var(--cairn-text-label-size) / var(--cairn-text-label-line-height) var(--cairn-font-interface)",
+    "tab-nav-font": "var(--cairn-weight-regular) var(--cairn-text-body-size) / var(--cairn-text-body-line-height) var(--cairn-font-interface)",
+    "tab-nav-indicator-color": "var(--cairn-color-text)",
     "title-bar-title-color": "var(--cairn-color-text-muted)",
     "title-bar-title-weight": "var(--cairn-weight-regular)",
   },

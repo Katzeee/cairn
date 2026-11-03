@@ -43,19 +43,31 @@ export const components = {
     "layout",
     "Header, navigation, and main regions. The navigation docks as a sidebar where it fits; narrower, a few destinations form a bar and more open as a drawer.",
     ["AppShell"],
-    [screen("app-shell/web"), screen("app-shell/mobile", "mobile"), screen("app-shell/desktop", "desktop"), screen("app-shell/banner", "desktop")],
+    [screen("app-shell/web"), screen("app-shell/mobile", "mobile"), screen("app-shell/desktop", "desktop")],
+  ),
+  Page: entry(
+    "layout",
+    "One destination's bar and content on a column whose width the page names and whose gutter and rhythm the theme sets.",
+    ["Page"],
+    [responsive("page/settings")],
   ),
   PageBar: entry(
     "layout",
-    "The bar at the top of each page: back, title, and the page's actions; actions that do not fit move into More.",
+    "The bar at the top of each page: back, title, search, the page's actions, and its tabs; actions that do not fit move into More.",
     ["PageBar"],
-    [responsive("page-bar/actions")],
+    [responsive("page-bar/actions"), responsive("page-bar/views")],
   ),
   ListDetail: entry(
     "layout",
-    "A list beside the detail of its selected item where the region is expanded; one at a time, with a way back, where it is not.",
+    "A list beside the detail of its selected item where the region is expanded, with an edge the user may drag; one at a time, with a way back, where it is not.",
     ["ListDetail"],
     [screen("list-detail/inbox"), screen("list-detail/desktop", "desktop")],
+  ),
+  Inspector: entry(
+    "layout",
+    "Secondary information about the content, such as the selected item's properties: beside it where the region is expanded, as a sheet over it where not.",
+    ["Inspector"],
+    [screen("inspector/properties")],
   ),
   TitleBar: entry("layout", "Window title bar content for desktop hosts, kept clear of the system window controls.", ["TitleBar"], [screen("title-bar/desktop", "desktop")]),
 
@@ -69,7 +81,7 @@ export const components = {
   IconButton: entry("components", "An icon-only action with an accessible name.", ["IconButton"], ["icon-button/variants"]),
   Badge: entry("components", "Compact labels and tags on content, colored by state or by category.", ["Badge"], ["badge/tones", "badge/hues", "badge/sizes"]),
   Status: entry("components", "The ongoing state of a process or service, such as a connection.", ["Status"], ["status/tones"]),
-  Callout: entry("components", "Feedback composed from an icon, title, text, and actions; in AppShell.Banner it spans the content's top edge.", ["Callout"], ["callout/tones", responsive("callout/actions")]),
+  Callout: entry("components", "Feedback composed from an icon, title, text, and actions.", ["Callout"], ["callout/tones", responsive("callout/actions")]),
   List: entry(
     "components",
     "Rows that open, state, or label a control. Sections group rows on one surface, such as settings or the properties of a record; beside a detail the chosen row is marked.",
@@ -98,6 +110,7 @@ export const components = {
   Select: entry("components", "Choose from a fixed set of options.", ["Select"], ["select/groups"]),
   Combobox: entry("components", "Filter a set of options by typing.", ["Combobox"], ["combobox/filter"]),
   Tabs: entry("components", "Peer views within one subject.", ["Tabs"], ["tabs/views"]),
+  TabNav: entry("components", "Links to the sibling pages of one subject, such as a record's overview and settings.", ["TabNav"], [responsive("tab-nav/pages")]),
   SegmentedControl: entry("components", "Choose one of a few options that stay visible side by side.", ["SegmentedControl"], ["segmented-control/views"]),
   Breadcrumbs: entry("components", "The ancestors of the current location.", ["Breadcrumbs"], ["breadcrumbs/trail"]),
   DropdownMenu: entry("components", "Actions and choices behind a trigger.", ["DropdownMenu"], ["dropdown-menu/actions"]),
@@ -111,7 +124,7 @@ export const components = {
 
 
   CairnTheme: entry("utilities", "Choose system, light, or dark appearance for the application.", ["CairnTheme"], ["cairn-theme/appearance"]),
-  LegalPage: entry("utilities", "Bundled font attribution and license text.", ["LegalPage"], ["legal-page/embedded"]),
+  LegalPage: entry("utilities", "The attribution and license text of the bundled fonts, as a page of the application.", ["LegalPage"], [responsive("legal-page/licenses")]),
 } as const satisfies Readonly<Record<string, ComponentEntry>>;
 
 export type ComponentId = keyof typeof components;

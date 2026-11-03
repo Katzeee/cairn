@@ -99,11 +99,11 @@ export const themeTokenGroups = {
       ]),
     ),
   }),
-  space: group(
-    "Space",
-    "The nine-step spacing scale used by layout gaps and padding.",
-    Object.fromEntries(Array.from({ length: 9 }, (_, index) => [`space-${index + 1}`, `Space step ${index + 1}.`])),
-  ),
+  space: group("Space", "The nine-step spacing scale used by layout gaps and padding, and the page's gutter and rhythm.", {
+    ...Object.fromEntries(Array.from({ length: 9 }, (_, index) => [`space-${index + 1}`, `Space step ${index + 1}.`])),
+    "page-inset": "The least distance between a page's column and the edges of its region.",
+    "page-gap": "Space between a page's blocks, and around them.",
+  }),
   shape: group("Shape", "Corner radii by role and the hairline border width.", {
     "radius-selection": "Editor selection frames.",
     "radius-indicator": "Checkboxes, keyboard keys, and inline code.",
@@ -189,6 +189,8 @@ export const componentTokens = {
   "switch-track-hover-background": "Fill of a hovered unchecked switch track.",
   "toast-title-font": "Font shorthand of a toast's title.",
   "tooltip-font": "Font shorthand of tooltip text.",
+  "tab-nav-font": "Font shorthand of a tab navigation link.",
+  "tab-nav-indicator-color": "Line under the current page in a tab navigation.",
   "title-bar-title-color": "Color of the window title.",
   "title-bar-title-weight": "Font weight of the window title.",
 };

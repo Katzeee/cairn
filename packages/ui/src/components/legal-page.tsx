@@ -1,49 +1,39 @@
 import { fontNotices } from "@cairn/design-tokens";
-import { ArrowLeft } from "lucide-react";
 
-import { Icon } from "./icon.js";
-import { Link } from "./link.js";
+import { Page } from "./page.js";
+import { PageBar } from "./page-bar.js";
 
-export function LegalPage({
-  backHref = "#/",
-  backLabel = "Return to application",
-  embedded = false,
-}: Readonly<{ backHref?: string; backLabel?: string; embedded?: boolean }>) {
-  const Container = embedded ? "div" : "main";
+export type LegalPageProps = Readonly<{
+  // The step back to where the user came from, such as the settings page.
+  backLabel?: string;
+  onBack?: () => void;
+}>;
+
+const notices = [
+  { title: "HarmonyOS Sans Fonts License Agreement", notice: fontNotices.harmonyOsSans },
+  { title: "Public Sans Open Font License", notice: fontNotices.publicSans },
+  { title: "JetBrains Mono Open Font License", notice: fontNotices.jetBrainsMono },
+];
+
+// The attribution and license text of the fonts Cairn bundles, as a page of the application.
+export function LegalPage({ backLabel = "Back", onBack }: LegalPageProps) {
   return (
-    <Container className="cairn-LegalPage">
-      <header className="cairn-LegalHeader">
-        {embedded ? null : (
-          <span className="cairn-LegalBack">
-            <Link href={backHref} underline="hover">
-              <Icon glyph={ArrowLeft} size="xs" /> {backLabel}
-            </Link>
-          </span>
-        )}
-        <p className="cairn-LegalEyebrow">Legal & acknowledgements</p>
-        <h1 className="cairn-LegalTitle">Typography licenses</h1>
-        <strong className="cairn-LegalAttribution">{fontNotices.harmonyOsSans.attribution}</strong>
-      </header>
-      <section className="cairn-LegalSection">
-        <h2 className="cairn-LegalSectionTitle">HarmonyOS Sans Fonts License Agreement</h2>
-        <pre className="cairn-LegalLicense cairn-Focusable" tabIndex={0}>
-          {fontNotices.harmonyOsSans.license}
-        </pre>
-      </section>
-      <section className="cairn-LegalSection">
-        <h2 className="cairn-LegalSectionTitle">Public Sans Open Font License</h2>
-        <strong className="cairn-LegalAttribution">{fontNotices.publicSans.attribution}</strong>
-        <pre className="cairn-LegalLicense cairn-Focusable" tabIndex={0}>
-          {fontNotices.publicSans.license}
-        </pre>
-      </section>
-      <section className="cairn-LegalSection">
-        <h2 className="cairn-LegalSectionTitle">JetBrains Mono Open Font License</h2>
-        <strong className="cairn-LegalAttribution">{fontNotices.jetBrainsMono.attribution}</strong>
-        <pre className="cairn-LegalLicense cairn-Focusable" tabIndex={0}>
-          {fontNotices.jetBrainsMono.license}
-        </pre>
-      </section>
-    </Container>
+    <Page.Root width="reading">
+      <PageBar.Root>
+        {onBack === undefined ? null : <PageBar.Back label={backLabel} onSelect={onBack} />}
+        <PageBar.Title>Licenses</PageBar.Title>
+      </PageBar.Root>
+      <Page.Content>
+        {notices.map(({ title, notice }) => (
+          <section className="cairn-LegalSection" key={title}>
+            <h2 className="cairn-LegalSectionTitle">{title}</h2>
+            <p className="cairn-LegalAttribution">{notice.attribution}</p>
+            <pre className="cairn-LegalLicense cairn-Focusable" tabIndex={0}>
+              {notice.license}
+            </pre>
+          </section>
+        ))}
+      </Page.Content>
+    </Page.Root>
   );
 }

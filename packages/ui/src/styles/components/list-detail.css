@@ -3,6 +3,7 @@
 .cairn-ListDetail {
   --list-detail-list-width: 20rem;
 
+  position: relative;
   display: grid;
   height: 100%;
   min-height: 0;
@@ -69,16 +70,28 @@
    only the one at the trailing edge clears those on the right. */
 .cairn-AppShell[data-window-chrome] .cairn-ListDetail[data-layout="split"] {
   & > .cairn-ListDetailList .cairn-PageBar {
-    padding-right: var(--cairn-space-5);
+    padding-right: var(--cairn-page-gutter);
   }
 
   & > .cairn-ListDetailDetail .cairn-PageBar {
-    padding-left: var(--cairn-space-5);
+    padding-left: var(--cairn-page-gutter);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .cairn-ListDetail[data-layout="stack"][data-animate] > :is(.cairn-ListDetailList, .cairn-ListDetailDetail) {
     transition: none;
+  }
+}
+
+/* The handle straddles the edge between the panes. */
+.cairn-ListDetailEdge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+
+  & > .cairn-ResizeHandle {
+    left: calc(var(--cairn-space-2) / -2);
   }
 }

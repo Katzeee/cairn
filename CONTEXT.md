@@ -54,15 +54,27 @@ _Avoid_: Tab bar, bottom tabs.
 **Rail**:
 A navigation bar placed as a narrow column beside the content.
 
+**Page**:
+One destination's content: its page bar, then its blocks, on a column whose width the page names. A pane of a list and detail or an inspector holds a page of its own.
+_Avoid_: Screen, view, for the destination's content.
+
 **Page bar**:
-The row at the top of a page or pane that holds its title, back step, and actions.
+The row at the top of a page that holds its back step, title, search, actions, and tabs.
 _Avoid_: Navigation bar, title bar, header.
 
 **Tabs**:
 Peer views of one subject within a page, switched in place.
 _Avoid_: Tab bar, for top-level destinations.
 
+**Tab navigation**:
+Links to the sibling pages of one subject, each its own address, such as a record's overview and settings.
+_Avoid_: Tabs, for links that change the page; navigation, which means the application's destinations.
+
 ### Content
+
+**Inspector**:
+Secondary information about the content, such as the selected item's properties, beside it where there is room and over it as a sheet where not.
+_Avoid_: Panel, which names the surface of menus and popovers; sidebar, which holds destinations.
 
 **Row**:
 One entry of a list: a title with an optional description, and at its trailing edge a value, a status, an action of its own, or the control it labels. A row that opens something acts as a whole.
@@ -94,12 +106,8 @@ _Avoid_: Tone, which carries state; color, which names any token.
 A count shown on a destination, such as unread messages or connected devices.
 _Avoid_: Trailing text, notification dot.
 
-**Banner**:
-The region across the top of the content, above every page, that holds callouts about conditions of the whole application, such as a lost connection.
-_Avoid_: Banner for the message itself; alert bar, notification bar.
-
 **Callout**:
-A message about a condition, with the steps that resolve it, shown where the condition applies: in a view, or in the banner.
+A message about a condition, with the steps that resolve it, shown as the first block of the page it affects.
 _Avoid_: Alert, notice, banner.
 
 **Toast**:

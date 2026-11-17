@@ -20,9 +20,10 @@
   }
 }
 
+/* Destinations are rows, drawn with the same geometry as the rows of menus and lists. */
 .cairn-NavItem {
   gap: var(--cairn-space-2);
-  padding: calc(var(--cairn-space-1) * 1.5) calc(var(--cairn-space-1) * 2.5);
+  padding: calc((var(--cairn-item-height) - var(--cairn-text-label-line-height)) / 2) var(--cairn-item-padding-inline);
   font-size: var(--cairn-text-label-size);
   font-weight: var(--cairn-weight-control);
   line-height: var(--cairn-text-label-line-height);
@@ -35,15 +36,13 @@
   }
 }
 
+/* A group's label takes a row's height, so the group reads as a run of rows under a quiet heading. */
 .cairn-NavSectionLabel {
-  margin: 0 0 var(--cairn-space-2);
-  padding-inline: calc(var(--cairn-space-1) * 2.5);
-  color: var(--cairn-color-text-muted);
+  margin: 0;
+  padding: calc((var(--cairn-item-height) - var(--cairn-text-caption-line-height)) / 2) var(--cairn-item-padding-inline);
+  color: var(--cairn-color-text-subtle);
   font-size: var(--cairn-text-caption-size);
-  font-weight: var(--cairn-weight-semibold);
   line-height: var(--cairn-text-caption-line-height);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 
 .cairn-Breadcrumbs ol {

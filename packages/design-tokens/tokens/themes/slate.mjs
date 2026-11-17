@@ -29,6 +29,7 @@ export default {
     "space-9": unit(16),
     "page-inset": unit(6),
     "page-gap": unit(6),
+    "sidebar-width": "252px",
     "radius-selection": "2px",
     "radius-indicator": "2px",
     "radius-control": "4px",

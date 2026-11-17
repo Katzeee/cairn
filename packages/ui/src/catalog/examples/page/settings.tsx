@@ -5,7 +5,7 @@ export default function PageSettings() {
   const [theme, setTheme] = useState("system");
   return (
     <Page.Root width="reading">
-      <PageBar.Root>
+      <PageBar.Root titleDisplay="large">
         <PageBar.Title>Settings</PageBar.Title>
       </PageBar.Root>
       <Page.Content>

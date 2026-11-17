@@ -16,7 +16,7 @@ export default function AppShellMobile() {
     <AppShell.Root scroll="panes">
       <AppShell.Main>
         <Page.Root>
-          <PageBar.Root>
+          <PageBar.Root titleDisplay="large">
             <PageBar.Title>{title}</PageBar.Title>
           </PageBar.Root>
           <Page.Content>

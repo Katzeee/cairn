@@ -59,7 +59,7 @@ One destination's content: its page bar, then its blocks, on a column whose widt
 _Avoid_: Screen, view, for the destination's content.
 
 **Page bar**:
-The row at the top of a page that holds its back step, title, search, actions, and tabs.
+The top of a page: a row that holds its back step, title, search, and actions, and below it the tabs. A large title stands below the row and passes under it as the page scrolls.
 _Avoid_: Navigation bar, title bar, header.
 
 **Tabs**:

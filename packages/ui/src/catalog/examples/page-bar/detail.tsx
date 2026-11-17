@@ -1,7 +1,7 @@
 import { Copy, Pencil, Share2, Trash2 } from "lucide-react";
 import { Card, Page, PageBar, Text, toast } from "@cairn/ui";
 
-export default function PageBarActions() {
+export default function PageBarDetail() {
   const notify = (title: string) => () => toast({ title });
   return (
     <Page.Root>

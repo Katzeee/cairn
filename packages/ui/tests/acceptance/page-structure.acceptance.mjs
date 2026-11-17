@@ -12,7 +12,7 @@ async function openExample(page, id, width) {
 
 acceptanceTest("A page bar's search keeps editing across width changes and clears on Escape with focus back on its button", async (page) => {
   // The field and its button trade places, so focus can only return once the button is on screen again.
-  await openExample(page, "page-bar/views", 420);
+  await openExample(page, "page-bar/section", 420);
   const toggle = page.locator(".cairn-PageBarSearchToggle button");
   await toggle.click();
   const field = page.getByRole("searchbox", { name: "Search skills" });

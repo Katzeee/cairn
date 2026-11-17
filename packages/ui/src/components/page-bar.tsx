@@ -62,19 +62,51 @@ function scrollParent(element: HTMLElement): HTMLElement | Window {
   return window;
 }
 
-// The bar rests flush with the page and gains its divider once content scrolls beneath it.
-function useScrolledUnder(bar: RefObject<HTMLElement | null>) {
+// The bar rests flush with the page and gains its divider once content scrolls beneath it. A large
+// title scrolls under the bar's row, and the row gains the divider once the title has passed it.
+function useScrolledUnder(bar: RefObject<HTMLElement | null>, large: boolean) {
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const element = bar.current;
     if (element === null) return;
     const scroller = scrollParent(element);
-    const update = () => setScrolled((scroller instanceof Window ? scroller.scrollY : scroller.scrollTop) > 0);
+    const update = () => {
+      if (!large) {
+        setScrolled((scroller instanceof Window ? scroller.scrollY : scroller.scrollTop) > 0);
+        return;
+      }
+      const title = element.querySelector(":scope > .cairn-PageBarTitle");
+      const row = element.querySelector(":scope > .cairn-PageBarInlineTitle");
+      setScrolled(title !== null && row !== null && title.getBoundingClientRect().bottom <= row.getBoundingClientRect().bottom);
+    };
     update();
     scroller.addEventListener("scroll", update, { passive: true });
     return () => scroller.removeEventListener("scroll", update);
-  }, [bar]);
+  }, [bar, large]);
   return scrolled;
+}
+
+// Where a bar with a large title sticks: everything between its row and its tabs, or its end,
+// scrolls away, and the row and the tabs stay. The row's backdrop sticks where the bar would.
+function useStickyTop(bar: RefObject<HTMLElement | null>, large: boolean) {
+  const [top, setTop] = useState<number>();
+  useLayoutEffect(() => {
+    const element = bar.current;
+    if (element === null || !large) return;
+    const measure = () => {
+      const style = getComputedStyle(element);
+      const row = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.gridTemplateRows) || 0);
+      const tabs = element.querySelector<HTMLElement>(":scope > .cairn-PageBarTabs");
+      const end = tabs === null ? element.clientHeight - (parseFloat(style.paddingBottom) || 0) : tabs.offsetTop;
+      const distance = Math.max(0, end - row);
+      setTop((parseFloat(getComputedStyle(element, "::before").top) || 0) - distance);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [bar, large]);
+  return large ? top : undefined;
 }
 
 type Widths = ReadonlyMap<string, Readonly<{ full: number; compact: number }>>;
@@ -133,11 +165,24 @@ function ActionButton({ action, compact, measuring = false }: Readonly<{ action:
 const byDeclaration = (a: ActionEntry, b: ActionEntry) =>
   a.marker.compareDocumentPosition(b.marker) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
 
-function Root({ children }: Readonly<{ children: ReactNode }>) {
+export type PageBarTitleDisplay = "large" | "inline";
+
+export type PageBarRootProps = Readonly<{
+  children: ReactNode;
+  // Inline keeps the title in the bar's row. Large sets it in the content below the row, for a page
+  // that opens a section of the application; as the page scrolls, it passes under the row, which
+  // then shows the title inline.
+  titleDisplay?: PageBarTitleDisplay;
+}>;
+
+function Root({ children, titleDisplay = "inline" }: PageBarRootProps) {
   usePage("PageBar.Root");
   const bar = useRef<HTMLElement>(null);
   const ruler = useRef<HTMLDivElement>(null);
-  const scrolled = useScrolledUnder(bar);
+  const inlineTitle = useRef<HTMLSpanElement>(null);
+  const large = titleDisplay === "large";
+  const scrolled = useScrolledUnder(bar, large);
+  const stickyTop = useStickyTop(bar, large);
   const [entries, setEntries] = useState<ReadonlyMap<string, ActionEntry>>(new Map());
   const [arrangement, setArrangement] = useState<Arrangement>();
   // A stacked detail pane offers its way back unless the page declares its own.
@@ -183,7 +228,8 @@ function Root({ children }: Readonly<{ children: ReactNode }>) {
     const leading = back === null ? 0 : back.getBoundingClientRect().right - start + gap;
     const search = element.querySelector<HTMLElement>(":scope > .cairn-PageBarSearch");
     const searching = search === null ? 0 : search.getBoundingClientRect().width + gap;
-    const texts = element.querySelectorAll<HTMLElement>(":scope > :is(.cairn-PageBarTitle, .cairn-PageBarSubtitle)");
+    // A large title has a row of its own; its inline copy gives way to the actions.
+    const texts = element.dataset.titleDisplay === "large" ? [] : element.querySelectorAll<HTMLElement>(":scope > :is(.cairn-PageBarTitle, .cairn-PageBarSubtitle)");
     // The title stretches across its column, so measure the text it holds rather than the element.
     const range = document.createRange();
     const heading = Math.max(
@@ -207,6 +253,11 @@ function Root({ children }: Readonly<{ children: ReactNode }>) {
   }, []);
 
   useLayoutEffect(update);
+  // The row repeats a large title as text, which assistive technology already reads from the heading.
+  useLayoutEffect(() => {
+    if (inlineTitle.current === null) return;
+    inlineTitle.current.textContent = bar.current?.querySelector(":scope > .cairn-PageBarTitle")?.textContent ?? "";
+  });
   useLayoutEffect(() => {
     const element = bar.current;
     if (element === null) return;
@@ -225,10 +276,13 @@ function Root({ children }: Readonly<{ children: ReactNode }>) {
         {...dragRegion}
         className="cairn-PageBar"
         data-scrolled={scrolled}
+        data-title-display={titleDisplay}
         data-window-active={dragRegion === null ? undefined : windowActive}
         data-window-drag-region={dragRegion === null ? undefined : ""}
         ref={bar}
+        style={stickyTop === undefined ? undefined : { top: stickyTop }}
       >
+        {large ? <span aria-hidden className="cairn-PageBarInlineTitle" ref={inlineTitle} /> : null}
         {paneBack === null || declaredBacks > 0 ? null : <BackButton label={paneBack.label} onSelect={paneBack.onSelect} />}
         {children}
         {actions.length === 0 ? null : (

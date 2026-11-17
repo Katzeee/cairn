@@ -28,7 +28,7 @@ export default function ListDetailDesktop() {
         <ListDetail.Root onPaneChange={setPane} pane={pane} resizable>
           <ListDetail.List label="Notes">
             <Page.Root>
-              <PageBar.Root>
+              <PageBar.Root titleDisplay="large">
                 <PageBar.Title>Notes</PageBar.Title>
                 <PageBar.Action icon={Plus} label="New note" onSelect={() => toast({ title: "New note" })} priority="primary" />
               </PageBar.Root>

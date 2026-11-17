@@ -99,10 +99,11 @@ export const themeTokenGroups = {
       ]),
     ),
   }),
-  space: group("Space", "The nine-step spacing scale used by layout gaps and padding, and the page's gutter and rhythm.", {
+  space: group("Space", "The nine-step spacing scale used by layout gaps and padding, the page's gutter and rhythm, and the sidebar's width.", {
     ...Object.fromEntries(Array.from({ length: 9 }, (_, index) => [`space-${index + 1}`, `Space step ${index + 1}.`])),
     "page-inset": "The least distance between a page's column and the edges of its region.",
     "page-gap": "Space between a page's blocks, and around them.",
+    "sidebar-width": "Width of the app shell's sidebar, and of its navigation drawer.",
   }),
   shape: group("Shape", "Corner radii by role and the hairline border width.", {
     "radius-selection": "Editor selection frames.",
@@ -126,7 +127,7 @@ export const themeTokenGroups = {
     "icon-size-sm": "Small icons.",
     "icon-size-md": "Default icons.",
     "icon-size-lg": "Large icons.",
-    "item-height": "Single-line rows in menus, select lists, suggestion lists, and lists.",
+    "item-height": "Single-line rows in menus, select lists, suggestion lists, lists, and navigation.",
     "item-padding-inline": "Inline padding of those rows, their group labels, and empty messages.",
     "focus-outline": "Outline of every focused element; a theme that draws focus with a shadow keeps a transparent outline, which forced colors reveal.",
     "focus-outline-offset": "Gap between a focused element and its outline.",
@@ -190,6 +191,8 @@ export const componentTokens = {
   "toast-title-font": "Font shorthand of a toast's title.",
   "tooltip-font": "Font shorthand of tooltip text.",
   "tab-nav-font": "Font shorthand of a tab navigation link.",
+  "page-bar-title-font": "Font shorthand of a page bar's inline title.",
+  "page-bar-large-title-font": "Font shorthand of a page bar's large title.",
   "tab-nav-indicator-color": "Line under the current page in a tab navigation.",
   "title-bar-title-color": "Color of the window title.",
   "title-bar-title-weight": "Font weight of the window title.",
@@ -207,7 +210,6 @@ export const componentForms = {
 // Layout constants with the same value in every theme.
 export const sharedTokens = {
   "control-hit-target": "48px",
-  "sidebar-width": "252px",
   "content-width-reading": "720px",
   "content-width-document": "800px",
   "content-width-standard": "1120px",

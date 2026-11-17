@@ -27,7 +27,13 @@ export {
   type AppShellRootProps,
 } from "./components/app-shell.js";
 export { Page, type PageRootProps, type PageWidth } from "./components/page.js";
-export { PageBar, type PageBarActionProps, type PageBarSearchProps } from "./components/page-bar.js";
+export {
+  PageBar,
+  type PageBarActionProps,
+  type PageBarRootProps,
+  type PageBarSearchProps,
+  type PageBarTitleDisplay,
+} from "./components/page-bar.js";
 export {
   ListDetail,
   type ListDetailDetailProps,

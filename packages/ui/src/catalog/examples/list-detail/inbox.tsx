@@ -19,7 +19,7 @@ export default function ListDetailInbox() {
         <ListDetail.Root onPaneChange={setPane} pane={pane}>
           <ListDetail.List label="Inbox">
             <Page.Root>
-              <PageBar.Root>
+              <PageBar.Root titleDisplay="large">
                 <PageBar.Title>Inbox</PageBar.Title>
                 <PageBar.Action icon={Pencil} label="New message" onSelect={() => toast({ title: "New message" })} priority="primary" />
               </PageBar.Root>

@@ -9,7 +9,7 @@ const skills = [
   { name: "Clean up namespaces", owner: "shared" },
 ];
 
-export default function PageBarViews() {
+export default function PageBarSection() {
   const [query, setQuery] = useState("");
   const shown = (owner: string) =>
     skills.filter((skill) => skill.owner === owner && skill.name.toLowerCase().includes(query.toLowerCase()));
@@ -17,7 +17,7 @@ export default function PageBarViews() {
     // The tabs' panels live in the page's content, so Tabs.Root wraps the whole page.
     <Tabs.Root defaultValue="yours">
       <Page.Root>
-        <PageBar.Root>
+        <PageBar.Root titleDisplay="large">
           <PageBar.Title>Skills</PageBar.Title>
           <PageBar.Search label="Search skills" onValueChange={setQuery} placeholder="Search skills" value={query} />
           <PageBar.Action icon={Plus} label="New skill" onSelect={() => toast({ title: "New skill" })} priority="primary" />

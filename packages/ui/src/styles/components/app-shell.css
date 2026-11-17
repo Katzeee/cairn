@@ -24,7 +24,7 @@
   &[data-window-chrome] {
     --app-shell-overlay-top: var(--cairn-titlebar-height);
     --app-shell-toggle-start: max(
-      calc(var(--cairn-space-4) + var(--cairn-space-1) * 2.5 - (var(--cairn-control-height-sm) - 16px) / 2),
+      calc(var(--cairn-space-2) + var(--cairn-item-padding-inline) - (var(--cairn-control-height-sm) - 16px) / 2),
       calc(var(--cairn-titlebar-inset-left) + var(--cairn-space-2))
     );
     --app-shell-chrome-leading: var(--cairn-titlebar-inset-left);
@@ -73,15 +73,13 @@
     padding-top: calc(var(--cairn-titlebar-height) + var(--cairn-space-3));
   }
 
+  /* A page bar's row is the window's top row: it takes the title bar's height and keeps clear of
+     the toggle and the window controls. */
   & .cairn-PageBar {
     --cairn-app-shell-bar-height: var(--cairn-titlebar-height);
-
-    padding-block: 0;
-    padding-right: max(var(--cairn-page-gutter), calc(var(--cairn-titlebar-inset-right) + var(--cairn-space-5)));
-    padding-left: max(
-      var(--cairn-page-gutter),
-      calc(var(--app-shell-chrome-leading) + var(--cairn-space-4) - var(--app-shell-column))
-    );
+    --cairn-app-shell-bar-padding-block: 0px;
+    --cairn-app-shell-bar-start: calc(var(--app-shell-chrome-leading) + var(--cairn-space-4) - var(--app-shell-column));
+    --cairn-app-shell-bar-end: calc(var(--cairn-titlebar-inset-right) + var(--cairn-space-5));
   }
 }
 
@@ -147,14 +145,15 @@
   padding: var(--cairn-space-2) var(--cairn-space-3);
   border-radius: var(--cairn-radius-control);
   background-color: var(--cairn-color-overlay);
-  box-shadow: var(--cairn-elevation-popover);
   color: var(--cairn-color-text);
   font-size: var(--cairn-text-label-size);
   font-weight: var(--cairn-weight-medium);
   text-decoration: none;
   translate: 0 calc(-100% - var(--cairn-space-4));
 
+  /* The shadow comes with the link, so none of it shows above the window's top edge. */
   &:focus-visible {
+    box-shadow: var(--cairn-elevation-popover);
     translate: none;
   }
 }
@@ -221,12 +220,12 @@
 .cairn-AppShellNavigationContent {
   display: flex;
   flex-direction: column;
-  gap: var(--cairn-space-5);
+  gap: var(--cairn-space-4);
   min-height: 100%;
-  padding: var(--cairn-space-5) var(--cairn-space-4);
+  padding: var(--cairn-space-3) var(--cairn-space-2);
 
   .cairn-AppShellNavigation:is([data-presentation="overlay"], [data-presentation="hidden"]) & {
-    padding-bottom: calc(var(--cairn-space-5) + var(--cairn-safe-area-bottom));
+    padding-bottom: calc(var(--cairn-space-3) + var(--cairn-safe-area-bottom));
   }
 
   & > :is(.cairn-AppShellNavGroup[data-placement="end"], .cairn-AppShellNavFooter) {
@@ -266,14 +265,14 @@
   flex-direction: column;
   gap: var(--cairn-space-2);
   min-width: 0;
-  padding-inline: calc(var(--cairn-space-1) * 2.5);
+  padding-inline: var(--cairn-item-padding-inline);
 }
 
 /* The footer is a strip across the navigation's bottom edge, set apart from the destinations so it
    never reads as one. */
 .cairn-AppShellNavFooter {
-  margin-inline: calc(var(--cairn-space-4) * -1);
-  padding: var(--cairn-space-3) calc(var(--cairn-space-4) + var(--cairn-space-1) * 2.5) 0;
+  margin-inline: calc(var(--cairn-space-2) * -1);
+  padding: var(--cairn-space-3) calc(var(--cairn-space-2) + var(--cairn-item-padding-inline)) 0;
   border-top: var(--cairn-border-width) solid var(--cairn-color-border);
 }
 

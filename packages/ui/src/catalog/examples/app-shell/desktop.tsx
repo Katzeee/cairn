@@ -51,7 +51,7 @@ export default function AppShellDesktop() {
       </AppShell.Navigation>
       <AppShell.Main>
         <Page.Root>
-          <PageBar.Root>
+          <PageBar.Root titleDisplay="large">
             <PageBar.Title>{title}</PageBar.Title>
             <PageBar.Action icon={RefreshCw} label="Refresh" onSelect={() => toast({ title: "Refreshed" })} />
             <PageBar.Action icon={Plus} label="New workflow" onSelect={() => toast({ title: "New workflow" })} priority="primary" />

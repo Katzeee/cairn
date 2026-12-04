@@ -11,8 +11,9 @@ export type LegalPageProps = Readonly<{
 }>;
 
 const notices = [
+  { title: "Inter Open Font License", notice: fontNotices.inter },
+  { title: "Noto Sans SC Open Font License", notice: fontNotices.notoSansSc },
   { title: "HarmonyOS Sans Fonts License Agreement", notice: fontNotices.harmonyOsSans },
-  { title: "Public Sans Open Font License", notice: fontNotices.publicSans },
   { title: "JetBrains Mono Open Font License", notice: fontNotices.jetBrainsMono },
 ];
 

@@ -14,7 +14,7 @@ await build({
   define: { "process.env.NODE_ENV": '"production"' },
   entryPoints: [join(appRoot, "src/index.tsx")],
   format: "iife",
-  loader: { ".ttf": "file" },
+  loader: { ".ttf": "file", ".woff2": "file" },
   logLevel: "info",
   minify: true,
   outdir: output,

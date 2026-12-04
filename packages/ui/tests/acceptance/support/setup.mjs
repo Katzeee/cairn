@@ -27,6 +27,7 @@ export default async function setup() {
         resolveDir: output,
       },
       external: ["./assets/*"],
+      loader: { ".ttf": "file", ".woff2": "file" },
       logLevel: "warning",
       minify: true,
       outfile: join(output, "catalog.css"),

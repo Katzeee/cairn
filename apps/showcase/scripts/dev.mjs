@@ -43,9 +43,11 @@ const sources = {
       const target = theme ? join(tokens, "dist/themes", theme[1]) : entries[path];
       return target ? { path: target } : undefined;
     });
-    // Font URLs name the assets the ui build copies beside its stylesheet.
-    build.onResolve({ filter: /^\.\/assets\// }, ({ path, importer }) =>
-      importer.startsWith(join(ui, "src")) ? { path: join(tokens, path) } : undefined,
+    // Font URLs name the assets the ui build copies beside its stylesheet and theme sheets.
+    build.onResolve({ filter: /^\.\.?\/assets\// }, ({ path, importer }) =>
+      importer.startsWith(join(ui, "src")) || importer.startsWith(join(tokens, "dist"))
+        ? { path: join(tokens, path.replace(/^\.\.?\//, "")) }
+        : undefined,
     );
   },
 };
@@ -113,7 +115,7 @@ const catalog = await context({
   define: { "process.env.NODE_ENV": '"development"' },
   entryPoints: [join(appRoot, "src/index.tsx")],
   format: "iife",
-  loader: { ".ttf": "file" },
+  loader: { ".ttf": "file", ".woff2": "file" },
   logLevel: "info",
   outdir: output,
   platform: "browser",

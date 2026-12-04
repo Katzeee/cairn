@@ -13,11 +13,8 @@ type TokenName = keyof (typeof themes)[CairnThemeName]["tokens"];
 
 // eslint-disable-next-line cairn/no-raw-visual-values -- the foundation pages display color tokens by name
 const variable = (name: string) => ({ "--swatch": `var(--${name})` }) as CSSProperties;
-const token = (theme: CairnThemeName, name: TokenName): string => {
-  const value: string | readonly string[] = themes[theme].tokens[name];
-  return typeof value === "string" ? value : value.join(" / ");
-};
 const colorValue = (value: string | readonly string[]) => [value].flat().join(" / ");
+const token = (theme: CairnThemeName, name: TokenName): string => colorValue(themes[theme].tokens[name]);
 const definingColors = ["canvas", "navigation", "text", "primary", "link", "hover", "selected", "focus-ring"] as const;
 const groupTokens = (group: keyof typeof contract.themeTokenGroups) =>
   Object.entries(contract.themeTokenGroups[group].tokens) as [TokenName, string][];

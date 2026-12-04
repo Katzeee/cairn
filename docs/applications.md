@@ -92,4 +92,4 @@ export { default } from "@cairn/lint/stylelint";
 
 ## Distribute the fonts
 
-Cairn bundles HarmonyOS Sans SC, Public Sans, and JetBrains Mono. An application that distributes them retains their attribution and license text in its legal surface; `LegalPage` renders all three. The [notices](../NOTICE.md) list the sources.
+Cairn bundles Inter, Noto Sans SC, HarmonyOS Sans SC, and JetBrains Mono (each theme stylesheet imports only the font families it uses). An application that distributes them retains their attribution and license text in its legal surface; `LegalPage` renders them. The [notices](../NOTICE.md) list the sources.

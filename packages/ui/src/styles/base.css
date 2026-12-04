@@ -1,20 +1,4 @@
 @font-face {
-  font-family: "HarmonyOS Sans SC";
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: block;
-  src: url("./assets/fonts/HarmonyOS_Sans_SC.ttf") format("truetype");
-}
-
-@font-face {
-  font-family: "Public Sans";
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: block;
-  src: url("./assets/fonts/PublicSans-Variable.ttf") format("truetype");
-}
-
-@font-face {
   font-family: "JetBrains Mono";
   font-style: normal;
   font-weight: 100 800;
@@ -53,6 +37,7 @@ body,
   background-color: var(--cairn-color-canvas);
   color: var(--cairn-color-text);
   font-family: var(--cairn-font-interface);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   font-size: var(--cairn-text-body-size);
   font-weight: var(--cairn-weight-regular);
   line-height: var(--cairn-text-body-line-height);

@@ -40,6 +40,7 @@
 @import "./styles/components/page-bar.css" layer(cairn.components);
 @import "./styles/components/segmented-control.css" layer(cairn.components);
 @import "./styles/components/list.css" layer(cairn.components);
+@import "./styles/components/outline.css" layer(cairn.components);
 @import "./styles/components/resize-handle.css" layer(cairn.components);
 @import "./styles/components/list-detail.css" layer(cairn.components);
 @import "./styles/components/inspector.css" layer(cairn.components);

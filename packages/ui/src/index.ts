@@ -43,6 +43,12 @@ export {
 } from "./components/list-detail.js";
 export { Inspector, type InspectorMainProps, type InspectorPanelProps, type InspectorRootProps } from "./components/inspector.js";
 export { List, type ListItemProps, type ListRootProps } from "./components/list.js";
+export {
+  Outline,
+  type OutlineItemProps,
+  type OutlinePlaceholderProps,
+  type OutlineRootProps,
+} from "./components/outline.js";
 export { TitleBar } from "./components/title-bar.js";
 
 export { Code, Heading, Kbd, Text, type CodeProps, type HeadingProps, type KbdProps, type TextProps } from "./components/typography.js";

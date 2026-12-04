@@ -88,6 +88,12 @@ export const components = {
     ["List"],
     ["list/rows", "list/settings", "list/properties"],
   ),
+  Outline: entry(
+    "components",
+    "A hierarchical document tree with disclosure bullets, clickable indent guides, and a trailing placeholder item.",
+    ["Outline"],
+    ["outline/basic"],
+  ),
   Card: entry(
     "components",
     "A surface for grouped content. A card with a link opens it from anywhere on the card; media meets its edges.",

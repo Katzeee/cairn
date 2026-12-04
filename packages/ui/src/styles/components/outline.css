@@ -1,0 +1,257 @@
+/* Hierarchical outline list: frameless document rows, bullet disclosure states, clickable indent guides,
+   and a trailing placeholder bullet aligned to the same rail. */
+
+.cairn-Outline {
+  --outline-chevron-size: var(--cairn-icon-size-sm);
+  --outline-bullet-size: var(--cairn-icon-size-sm);
+  --outline-dot-size: calc(var(--cairn-space-1) * 1.5);
+  --outline-indent: calc(var(--outline-bullet-size) + var(--cairn-space-2));
+
+  display: flex;
+  flex-direction: column;
+  margin-inline-start: calc(var(--outline-chevron-size) * -1);
+  color: var(--cairn-color-text);
+  font: var(--cairn-weight-regular) var(--cairn-text-body-large-size) / var(--cairn-text-body-large-line-height)
+    var(--cairn-font-interface);
+}
+
+.cairn-OutlineGroup {
+  display: flex;
+  flex-direction: column;
+}
+
+.cairn-OutlineItem {
+  position: relative;
+}
+
+.cairn-OutlineRow {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  padding-block: calc(var(--cairn-space-1) / 2);
+  padding-inline-end: var(--cairn-space-2);
+  border-radius: var(--cairn-radius-item);
+  transition: background-color var(--cairn-duration-fast) var(--cairn-ease-standard);
+
+  .cairn-OutlineItem[data-selected="true"] > & {
+    background-color: var(--cairn-color-selected);
+    color: var(--cairn-color-selected-text);
+  }
+}
+
+.cairn-OutlineChevronSlot,
+.cairn-OutlineBulletSlot {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 1lh;
+}
+
+.cairn-OutlineChevronSlot {
+  width: var(--outline-chevron-size);
+}
+
+.cairn-OutlineBulletSlot {
+  width: var(--outline-bullet-size);
+  margin-inline-end: var(--cairn-space-2);
+}
+
+.cairn-OutlineChevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--outline-chevron-size);
+  height: var(--outline-chevron-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--cairn-radius-indicator);
+  background: transparent;
+  color: var(--cairn-color-text-subtle);
+  opacity: 0;
+  cursor: pointer;
+  transition:
+    opacity var(--cairn-duration-fast) var(--cairn-ease-standard),
+    color var(--cairn-duration-fast) var(--cairn-ease-standard),
+    transform var(--cairn-duration-fast) var(--cairn-ease-standard);
+
+  &:hover {
+    color: var(--cairn-color-text);
+  }
+
+  .cairn-OutlineRow:hover &,
+  .cairn-OutlineRow:focus-within &,
+  &:focus-visible {
+    opacity: 1;
+  }
+
+  .cairn-OutlineItem[data-expanded="true"] > .cairn-OutlineRow & > svg {
+    transform: rotate(90deg);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .cairn-OutlineChevron {
+    opacity: 1;
+  }
+}
+
+.cairn-OutlineBullet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--outline-bullet-size);
+  height: var(--outline-bullet-size);
+  padding: 0;
+  border: var(--cairn-border-width) solid transparent;
+  border-radius: var(--cairn-radius-pill);
+  background: transparent;
+  transition:
+    background-color var(--cairn-duration-fast) var(--cairn-ease-standard),
+    border-color var(--cairn-duration-fast) var(--cairn-ease-standard);
+
+  .cairn-OutlineItem[data-has-children="true"][data-expanded="false"] > .cairn-OutlineRow & {
+    background-color: var(--cairn-color-selected);
+  }
+
+  .cairn-OutlineItem[data-reference="true"] > .cairn-OutlineRow & {
+    border-style: dashed;
+    border-color: var(--cairn-color-text-subtle);
+  }
+}
+
+button.cairn-OutlineBullet {
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--cairn-color-hover);
+  }
+}
+
+.cairn-OutlineDot {
+  width: var(--outline-dot-size);
+  height: var(--outline-dot-size);
+  border-radius: var(--cairn-radius-pill);
+  background-color: var(--cairn-color-text-muted);
+  transition: background-color var(--cairn-duration-fast) var(--cairn-ease-standard);
+
+  .cairn-OutlineItem[data-has-children="true"][data-expanded="false"] > .cairn-OutlineRow &,
+  .cairn-OutlineRow:focus-within & {
+    background-color: var(--cairn-color-text);
+  }
+}
+
+.cairn-OutlineBody {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--cairn-space-2);
+  row-gap: var(--cairn-space-1);
+  min-width: 0;
+}
+
+.cairn-OutlineContent {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cairn-OutlineTrailing {
+  display: inline-flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cairn-space-1);
+}
+
+.cairn-OutlineChildren {
+  position: relative;
+  padding-inline-start: var(--outline-indent);
+}
+
+.cairn-OutlineGuide {
+  position: absolute;
+  inset-block: 0 var(--cairn-space-1);
+  inset-inline-start: calc(var(--outline-chevron-size) + var(--outline-bullet-size) / 2 - var(--cairn-space-1));
+  width: var(--cairn-space-2);
+  padding: 0;
+  border: 0;
+  background: transparent;
+
+  &::after {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 50%;
+    border-inline-start: var(--cairn-border-width) solid var(--cairn-color-border);
+    transform: translateX(-50%);
+    transition: border-color var(--cairn-duration-fast) var(--cairn-ease-standard);
+    content: "";
+  }
+
+  .cairn-OutlineItem[data-reference="true"] > .cairn-OutlineChildren > &::after {
+    border-inline-start-style: dashed;
+  }
+}
+
+button.cairn-OutlineGuide {
+  cursor: pointer;
+
+  &:hover::after {
+    border-inline-start-color: var(--cairn-color-border-strong);
+  }
+}
+
+.cairn-OutlinePlaceholderRow {
+  display: flex;
+}
+
+.cairn-OutlinePlaceholder {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  padding-block: calc(var(--cairn-space-1) / 2);
+  padding-inline: 0 var(--cairn-space-2);
+  border: 0;
+  border-radius: var(--cairn-radius-item);
+  background: transparent;
+  color: var(--cairn-color-text-subtle);
+  font: inherit;
+  text-align: start;
+  cursor: text;
+
+  &:disabled {
+    opacity: var(--cairn-disabled-opacity);
+    cursor: default;
+  }
+}
+
+.cairn-OutlineHollowDot {
+  width: var(--outline-dot-size);
+  height: var(--outline-dot-size);
+  border: var(--cairn-border-width) solid var(--cairn-color-text-subtle);
+  border-radius: var(--cairn-radius-pill);
+  opacity: 0.65;
+  transition:
+    opacity var(--cairn-duration-fast) var(--cairn-ease-standard),
+    border-color var(--cairn-duration-fast) var(--cairn-ease-standard);
+
+  .cairn-OutlinePlaceholder:hover &,
+  .cairn-OutlinePlaceholder:focus-visible & {
+    border-color: var(--cairn-color-text-muted);
+    opacity: 1;
+  }
+}
+
+.cairn-OutlinePlaceholderLabel {
+  color: var(--cairn-color-text-subtle);
+  opacity: 0;
+  transition: opacity var(--cairn-duration-fast) var(--cairn-ease-standard);
+
+  .cairn-OutlinePlaceholderRow:only-child &,
+  .cairn-OutlinePlaceholder:hover &,
+  .cairn-OutlinePlaceholder:focus-visible & {
+    opacity: 1;
+  }
+}

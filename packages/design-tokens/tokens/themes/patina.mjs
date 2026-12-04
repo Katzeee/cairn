@@ -20,10 +20,10 @@ const focusShadow = (tone, glow) =>
 const paper = ["#FFFFFF", "#20201F"];
 
 // Neutral paper with ink actions and a verdigris brand; a conventional blue marks state, links,
-// and focus. Serif long-form text and soft floating layers.
+// and focus. Sans-serif typography throughout and soft floating layers.
 export default {
   label: "Patina",
-  description: "Neutral paper, ink actions, a verdigris brand, and serif reading text for conversational tools.",
+  description: "Neutral paper, ink actions, a verdigris brand, and sans-serif typography for focused tools.",
   inactiveAccent: "neutral",
   colors: {
     canvas: background,
@@ -67,7 +67,7 @@ export default {
     ...forest.tokens,
     "font-interface": '"Public Sans", "HarmonyOS Sans SC", system-ui, sans-serif',
     "font-code": '"JetBrains Mono", SFMono-Regular, Consolas, monospace',
-    "font-document": 'Georgia, "Noto Serif SC", "Source Han Serif SC", "Songti SC", serif',
+    "font-document": '"Public Sans", "HarmonyOS Sans SC", system-ui, sans-serif',
     "weight-regular": ["466", "384"],
     "weight-medium": ["579", "549"],
     "weight-control": ["466", "384"],
@@ -158,7 +158,7 @@ export default {
     "tooltip-font": "var(--cairn-weight-regular) var(--cairn-text-label-size) / var(--cairn-text-label-line-height) var(--cairn-font-interface)",
     "tab-nav-font": "var(--cairn-weight-regular) var(--cairn-text-body-size) / var(--cairn-text-body-line-height) var(--cairn-font-interface)",
     "page-bar-title-font": "var(--cairn-weight-regular) var(--cairn-text-label-size) / var(--cairn-text-label-line-height) var(--cairn-font-interface)",
-    "page-bar-large-title-font": "var(--cairn-weight-regular) var(--cairn-text-page-title-size) / var(--cairn-text-page-title-line-height) var(--cairn-font-document)",
+    "page-bar-large-title-font": "var(--cairn-weight-semibold) var(--cairn-text-page-title-size) / var(--cairn-text-page-title-line-height) var(--cairn-font-interface)",
     "tab-nav-indicator-color": "var(--cairn-color-text)",
     "title-bar-title-color": "var(--cairn-color-text-muted)",
     "title-bar-title-weight": "var(--cairn-weight-regular)",

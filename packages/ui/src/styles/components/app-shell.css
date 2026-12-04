@@ -220,13 +220,13 @@
 }
 
 /* A sidebar's or a drawer's content scrolls with its padding; its end groups and footer sit at the
-   bottom edge. */
+   bottom edge. Locking inline size to the scroll viewport keeps long labels truncating cleanly. */
 .cairn-AppShellNavigationContent {
   display: flex;
   flex-direction: column;
   gap: var(--cairn-space-4);
-  width: 100%;
-  max-width: 100%;
+  inline-size: 100cqi;
+  max-inline-size: 100cqi;
   min-width: 0;
   min-height: 100%;
   padding: var(--cairn-space-3) var(--cairn-space-2);

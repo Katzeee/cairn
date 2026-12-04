@@ -1,0 +1,22 @@
+{
+  "name": "@cairn/host-electron",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./main": {
+      "types": "./main.d.ts",
+      "default": "./main.js"
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@cairn/design-tokens": "file:../../design-tokens"
+  }
+}

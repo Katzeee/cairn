@@ -15,19 +15,33 @@ export type ScrollRegionProps = Readonly<{
   viewportRef?: Ref<HTMLDivElement>;
   // Lays out the scrolled content, which fills at least the viewport.
   contentClassName?: string;
+  // Keeps content locked to the viewport's inline size so rows truncate instead of scrolling sideways.
+  constrainInline?: boolean;
   children: ReactNode;
 }>;
 
-export function ScrollRegion({ render, viewportId, viewportRef, contentClassName, children }: ScrollRegionProps) {
+export function ScrollRegion({
+  render,
+  viewportId,
+  viewportRef,
+  contentClassName,
+  constrainInline = false,
+  children,
+}: ScrollRegionProps) {
   return (
     // base.css hides the native scrollbars, so Base UI injects no style element.
     <CSPProvider disableStyleElements>
       <ScrollArea.Root className="cairn-ScrollRegion" render={render}>
         <ScrollArea.Viewport className="cairn-ScrollRegionViewport" id={viewportId} ref={viewportRef} tabIndex={-1}>
-          <ScrollArea.Content className={cn("cairn-ScrollRegionContent", contentClassName)}>{children}</ScrollArea.Content>
+          <ScrollArea.Content
+            className={cn("cairn-ScrollRegionContent", contentClassName)}
+            style={constrainInline ? { minWidth: 0, width: "100%" } : undefined}
+          >
+            {children}
+          </ScrollArea.Content>
         </ScrollArea.Viewport>
         <Scrollbar orientation="vertical" />
-        <Scrollbar orientation="horizontal" />
+        {constrainInline ? null : <Scrollbar orientation="horizontal" />}
       </ScrollArea.Root>
     </CSPProvider>
   );

@@ -378,7 +378,9 @@ function Navigation({
         {presentation === "bar" ? (
           <div className="cairn-AppShellNavigationContent">{children}</div>
         ) : (
-          <ScrollRegion contentClassName="cairn-AppShellNavigationContent">{children}</ScrollRegion>
+          <ScrollRegion constrainInline contentClassName="cairn-AppShellNavigationContent">
+            {children}
+          </ScrollRegion>
         )}
       </NavigationContext.Provider>
     </nav>

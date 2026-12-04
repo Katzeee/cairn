@@ -27,21 +27,23 @@ export type ElectronWindowOptions =
       titleBarOverlay: ElectronTitleBarOverlay;
     }>;
 
-export type ElectronNativeThemeLike = Readonly<{
-  shouldUseDarkColors: boolean;
-  on: (event: "updated", listener: () => void) => unknown;
-  removeListener?: (event: "updated", listener: () => void) => unknown;
-}>;
+export type ElectronNativeThemeLike = {
+  readonly shouldUseDarkColors: boolean;
+  on(event: "updated", listener: () => void): unknown;
+  removeListener?(event: "updated", listener: () => void): unknown;
+};
 
-export type ElectronBrowserWindowLike = Readonly<{
-  isDestroyed?: () => boolean;
-  isFocused?: () => boolean;
-  setBackgroundColor?: (backgroundColor: string) => void;
-  setTitleBarOverlay?: (options: ElectronTitleBarOverlay) => void;
-  on: (event: "focus" | "blur", listener: () => void) => unknown;
-  once?: (event: "closed", listener: () => void) => unknown;
-  removeListener?: (event: "focus" | "blur", listener: () => void) => unknown;
-}>;
+export type ElectronBrowserWindowLike = {
+  isDestroyed?(): boolean;
+  isFocused?(): boolean;
+  setBackgroundColor?(backgroundColor: string): void;
+  setTitleBarOverlay?(options: ElectronTitleBarOverlay): void;
+  on(event: "focus", listener: () => void): unknown;
+  on(event: "blur", listener: () => void): unknown;
+  once?(event: "closed", listener: () => void): unknown;
+  removeListener?(event: "focus", listener: () => void): unknown;
+  removeListener?(event: "blur", listener: () => void): unknown;
+};
 
 export type BindElectronWindowChromeOptions = Readonly<{
   theme?: CairnThemeName;

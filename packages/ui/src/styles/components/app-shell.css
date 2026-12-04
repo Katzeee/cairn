@@ -212,6 +212,10 @@
 
   & > .cairn-ScrollRegion {
     flex: 1;
+
+    & > .cairn-ScrollRegionViewport {
+      overflow-x: hidden;
+    }
   }
 }
 
@@ -221,8 +225,12 @@
   display: flex;
   flex-direction: column;
   gap: var(--cairn-space-4);
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   min-height: 100%;
   padding: var(--cairn-space-3) var(--cairn-space-2);
+  overflow-x: hidden;
 
   .cairn-AppShellNavigation:is([data-presentation="overlay"], [data-presentation="hidden"]) & {
     padding-bottom: calc(var(--cairn-space-3) + var(--cairn-safe-area-bottom));
@@ -397,27 +405,25 @@
 }
 
 .cairn-AppShellNavRowActions {
-  display: inline-flex;
+  display: none;
   flex: none;
   align-items: center;
   gap: calc(var(--cairn-space-1) / 2);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--cairn-duration-fast) var(--cairn-ease-standard);
 
   .cairn-AppShellNavRow:hover &,
   .cairn-AppShellNavRow:focus-within &,
   &:has([aria-expanded="true"]) {
-    opacity: 1;
-    pointer-events: auto;
+    display: inline-flex;
   }
 }
 
 @media (hover: none), (pointer: coarse) {
-  .cairn-AppShellNavGroupAction,
-  .cairn-AppShellNavRowActions {
+  .cairn-AppShellNavGroupAction {
     opacity: 1;
-    pointer-events: auto;
+  }
+
+  .cairn-AppShellNavRowActions {
+    display: inline-flex;
   }
 }
 

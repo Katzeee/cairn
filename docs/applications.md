@@ -18,7 +18,7 @@ export function App() {
 }
 ```
 
-For an application-wide appearance choice, wrap the application once in `CairnTheme`. Its `appearance` prop accepts `inherit`, `light`, or `dark`; `inherit` follows the system preference. Every color token resolves through `light-dark()`, so portaled overlays follow the same appearance.
+For an application-wide appearance choice and built-in label localization, wrap the application once in `CairnTheme`. Its `appearance` prop accepts `inherit`, `light`, or `dark`; `inherit` follows the system preference. Every color token resolves through `light-dark()`, so portaled overlays follow the same appearance. Its `messages` prop accepts a `Partial<CairnMessages>` dictionary to localize Cairn's built-in accessible labels and defaults (such as sidebar toggles, overflow actions, and outline controls).
 
 ## Find a component
 

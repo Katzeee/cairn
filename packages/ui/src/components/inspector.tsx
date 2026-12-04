@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { useCairnMessages } from "./internal/messages.js";
 import { usePortalContainer } from "./internal/portal-container.js";
 import { ResizeHandle, usePaneWidth, type PaneWidth, type ResizableProps } from "./internal/resize-handle.js";
 import { ScrollRegion } from "./internal/scroll-region.js";
@@ -42,6 +43,7 @@ export type InspectorRootProps = ResizableProps &
 // Content with secondary information about it, such as the properties of the selected item. The
 // inspector fills the region it is given, as ListDetail does, and its two parts scroll on their own.
 function Root({ children, open: controlledOpen, defaultOpen = false, onOpenChange, resizable = false, ...sizing }: InspectorRootProps) {
+  const messages = useCairnMessages();
   const root = useRef<HTMLDivElement>(null);
   const [layout, setLayout] = useState<Layout>("side");
   const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
@@ -78,7 +80,7 @@ function Root({ children, open: controlledOpen, defaultOpen = false, onOpenChang
         {children}
         {resizable && beside ? (
           <span className="cairn-InspectorEdge" style={{ right: width }}>
-            <ResizeHandle edge="end" label="Resize inspector" range={panelWidth} region={root} resize={resize} width={width} />
+            <ResizeHandle edge="end" label={messages.resizeInspector} range={panelWidth} region={root} resize={resize} width={width} />
           </span>
         ) : null}
       </div>

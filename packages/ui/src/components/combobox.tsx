@@ -3,6 +3,7 @@ import { Check, ChevronDown } from "lucide-react";
 import { useRef, type MouseEvent } from "react";
 
 import { Icon } from "./icon.js";
+import { useCairnMessages } from "./internal/messages.js";
 import { usePortalContainer } from "./internal/portal-container.js";
 import type { ControlSize } from "./internal/variants.js";
 
@@ -39,11 +40,13 @@ export function Combobox({
   readOnly,
   invalid,
   placeholder,
-  emptyLabel = "No matches found.",
+  emptyLabel,
   size = "md",
   "aria-label": ariaLabel,
   ...props
 }: ComboboxProps) {
+  const messages = useCairnMessages();
+  const resolvedEmptyLabel = emptyLabel ?? messages.noMatchesFound;
   const selected = (key: string | null | undefined) => items.find((item) => item.value === key) ?? null;
   const input = useRef<HTMLInputElement>(null);
   const { anchorRef, container } = usePortalContainer();
@@ -80,14 +83,14 @@ export function Combobox({
           placeholder={placeholder}
           ref={input}
         />
-        <BaseCombobox.Trigger aria-label="Open options" className="cairn-ComboboxTrigger" tabIndex={-1}>
+        <BaseCombobox.Trigger aria-label={messages.openOptions} className="cairn-ComboboxTrigger" tabIndex={-1}>
           <Icon glyph={ChevronDown} size="sm" />
         </BaseCombobox.Trigger>
       </div>
       <BaseCombobox.Portal container={container}>
         <BaseCombobox.Positioner className="cairn-Positioner" sideOffset={6}>
           <BaseCombobox.Popup className="cairn-Popup" data-list="">
-            <BaseCombobox.Empty className="cairn-PopupEmpty">{emptyLabel}</BaseCombobox.Empty>
+            <BaseCombobox.Empty className="cairn-PopupEmpty">{resolvedEmptyLabel}</BaseCombobox.Empty>
             <BaseCombobox.List>
               {(option: ComboboxOption) => (
                 <BaseCombobox.Item

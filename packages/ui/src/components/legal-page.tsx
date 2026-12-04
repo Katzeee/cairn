@@ -1,5 +1,6 @@
 import { fontNotices } from "@cairn/design-tokens";
 
+import { useCairnMessages } from "./internal/messages.js";
 import { Page } from "./page.js";
 import { PageBar } from "./page-bar.js";
 
@@ -16,12 +17,13 @@ const notices = [
 ];
 
 // The attribution and license text of the fonts Cairn bundles, as a page of the application.
-export function LegalPage({ backLabel = "Back", onBack }: LegalPageProps) {
+export function LegalPage({ backLabel, onBack }: LegalPageProps) {
+  const messages = useCairnMessages();
   return (
     <Page.Root width="reading">
       <PageBar.Root>
-        {onBack === undefined ? null : <PageBar.Back label={backLabel} onSelect={onBack} />}
-        <PageBar.Title>Licenses</PageBar.Title>
+        {onBack === undefined ? null : <PageBar.Back label={backLabel ?? messages.back} onSelect={onBack} />}
+        <PageBar.Title>{messages.licenses}</PageBar.Title>
       </PageBar.Root>
       <Page.Content>
         {notices.map(({ title, notice }) => (

@@ -12,6 +12,7 @@ import {
   type RefObject,
 } from "react";
 
+import { useCairnMessages } from "./internal/messages.js";
 import { ResizeHandle, usePaneWidth, type PaneWidth, type ResizableProps } from "./internal/resize-handle.js";
 import { ScrollRegion } from "./internal/scroll-region.js";
 import { widthTierFor } from "./internal/width-tier.js";
@@ -62,6 +63,7 @@ export type ListDetailRootProps = ResizableProps &
 // The panes scroll themselves, so the root fills a region of known height, such as AppShell.Main
 // with scroll="panes".
 function Root({ children, pane: controlledPane, defaultPane = "list", onPaneChange, resizable = false, ...sizing }: ListDetailRootProps) {
+  const messages = useCairnMessages();
   const root = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const detail = useRef<HTMLDivElement>(null);
@@ -138,7 +140,7 @@ function Root({ children, pane: controlledPane, defaultPane = "list", onPaneChan
         {children}
         {resizable && layout === "split" ? (
           <span className="cairn-ListDetailEdge" style={{ left: width }}>
-            <ResizeHandle edge="start" label="Resize list" range={listWidth} region={root} resize={resize} width={width} />
+            <ResizeHandle edge="start" label={messages.resizeList} range={listWidth} region={root} resize={resize} width={width} />
           </span>
         ) : null}
       </div>
@@ -188,18 +190,22 @@ export type ListDetailDetailProps = Readonly<{
   children: ReactNode;
 }>;
 
-function Detail({ label = "Details", children }: ListDetailDetailProps) {
+function Detail({ label, children }: ListDetailDetailProps) {
+  const messages = useCairnMessages();
   const { layout, pane, showPane, listLabel, detail, focusedPane } = useListDetail("Detail");
   const back = useMemo(
-    () => (layout === "stack" ? { label: listLabel === undefined ? "Back" : `Back to ${listLabel}`, onSelect: () => showPane("list") } : null),
-    [layout, listLabel, showPane],
+    () =>
+      layout === "stack"
+        ? { label: listLabel === undefined ? messages.back : messages.backTo(listLabel), onSelect: () => showPane("list") }
+        : null,
+    [layout, listLabel, messages, showPane],
   );
   const shown = layout === "split" || pane === "detail";
   return (
     <ScrollRegion
       render={
         <section
-          aria-label={label}
+          aria-label={label ?? messages.details}
           className="cairn-ListDetailDetail"
           data-shown={shown}
           inert={!shown}

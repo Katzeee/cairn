@@ -16,6 +16,7 @@ import { Menu, PanelLeft } from "lucide-react";
 import { IconButton } from "./button.js";
 import { Icon, type IconGlyph } from "./icon.js";
 import type { ElementProps } from "./internal/element-props.js";
+import { useCairnMessages } from "./internal/messages.js";
 import { ScrollRegion } from "./internal/scroll-region.js";
 import { useWindowActive } from "./internal/window-active.js";
 import type { ControlSize } from "./internal/variants.js";
@@ -100,6 +101,7 @@ export type AppShellRootProps = Readonly<{
 }>;
 
 function Root({ children, scroll = "page", windowChrome, titleBar }: AppShellRootProps) {
+  const messages = useCairnMessages();
   const root = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const mainId = useId();
@@ -220,7 +222,7 @@ function Root({ children, scroll = "page", windowChrome, titleBar }: AppShellRoo
             document.getElementById(mainId)?.focus();
           }}
         >
-          Skip to content
+          {messages.skipToContent}
         </a>
         <div className="cairn-AppShellFrame" data-column={column}>
           {titleBar === undefined ? null : <div className="cairn-AppShellTitleBar">{titleBar}</div>}
@@ -297,12 +299,14 @@ function useNavigation(part: string) {
 
 function Navigation({
   children,
-  label = "Primary",
+  label,
   collapsible = false,
   open: controlledOpen,
   defaultOpen = true,
   onOpenChange,
 }: AppShellNavigationProps) {
+  const messages = useCairnMessages();
+  const resolvedLabel = label ?? messages.primaryNavigation;
   const { registerNavigation, presentation, toggle } = useShell("Navigation");
   const id = useId();
   const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
@@ -357,7 +361,7 @@ function Navigation({
   const context = useMemo(() => ({ presentation, register }), [presentation, register]);
   return (
     <nav
-      aria-label={label}
+      aria-label={resolvedLabel}
       className="cairn-AppShellNavigation"
       data-presentation={presentation}
       id={id}
@@ -397,12 +401,19 @@ function NavFooter(props: ElementProps<"div">) {
 // its own. A collapsible sidebar's toggle shows or hides it at every width; otherwise it is a menu
 // button that appears only where the destinations take a drawer.
 function NavigationToggle({ size = "md" }: Readonly<{ size?: ControlSize }>) {
+  const messages = useCairnMessages();
   const { navigation, presentation, tier, toggleNavigation, toggle } = useShell("NavigationToggle");
   if (navigation === undefined || presentation === "bar") return null;
   if (presentation === "docked" && !navigation.collapsible) return null;
   const sidebar = tier === "expanded" && navigation.collapsible;
   const shown = presentation === "docked" || presentation === "overlay";
-  const label = sidebar ? (shown ? "Hide sidebar" : "Show sidebar") : shown ? "Close navigation" : "Open navigation";
+  const label = sidebar
+    ? shown
+      ? messages.hideSidebar
+      : messages.showSidebar
+    : shown
+      ? messages.closeNavigation
+      : messages.openNavigation;
   return (
     <Tooltip content={label}>
       <IconButton

@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import { Button, IconButton } from "./button.js";
 import { Icon, type IconGlyph } from "./icon.js";
+import { useCairnMessages } from "./internal/messages.js";
 import { usePortalContainer } from "./internal/portal-container.js";
 import type { Tone } from "./internal/variants.js";
 
@@ -52,6 +53,7 @@ export function ToastProvider({ children }: Readonly<{ children: ReactNode }>) {
 }
 
 function ToastList() {
+  const messages = useCairnMessages();
   const { toasts } = BaseToast.useToastManager<ToastData>();
   return toasts.map((item) => {
     const data = item.data ?? { tone: "neutral" };
@@ -83,7 +85,7 @@ function ToastList() {
           <span className="cairn-ToastClose">
             <BaseToast.Close
               data-ui="toast-close"
-              render={<IconButton aria-label="Dismiss notification" size="sm" variant="ghost" />}
+              render={<IconButton aria-label={messages.dismissNotification} size="sm" variant="ghost" />}
             >
               <Icon glyph={X} size="sm" />
             </BaseToast.Close>

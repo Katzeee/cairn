@@ -1,14 +1,24 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
+
+import {
+  CairnMessagesContext,
+  defaultCairnMessages,
+  useCairnMessages,
+  type CairnMessages,
+} from "./internal/messages.js";
 
 export type CairnAppearance = "inherit" | "light" | "dark";
+export type { CairnMessages };
 
 export type CairnThemeProps = Readonly<{
   appearance?: CairnAppearance;
+  messages?: Partial<CairnMessages>;
   children?: ReactNode;
 }>;
 
 // Appearance lives on the document root so portaled layers resolve the same light-dark() values.
-export function CairnTheme({ appearance = "inherit", children }: CairnThemeProps) {
+export function CairnTheme({ appearance = "inherit", messages, children }: CairnThemeProps) {
+  const inherited = useCairnMessages();
   useEffect(() => {
     const root = document.documentElement;
     const previous = root.dataset.cairnAppearance;
@@ -19,5 +29,9 @@ export function CairnTheme({ appearance = "inherit", children }: CairnThemeProps
       else root.dataset.cairnAppearance = previous;
     };
   }, [appearance]);
-  return <>{children}</>;
+  const merged = useMemo<CairnMessages>(
+    () => (messages === undefined ? inherited : { ...defaultCairnMessages, ...inherited, ...messages }),
+    [inherited, messages],
+  );
+  return <CairnMessagesContext.Provider value={merged}>{children}</CairnMessagesContext.Provider>;
 }

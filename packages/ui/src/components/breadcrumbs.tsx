@@ -2,6 +2,7 @@ import { ChevronRight } from "lucide-react";
 import { Fragment } from "react";
 
 import { Icon } from "./icon.js";
+import { useCairnMessages } from "./internal/messages.js";
 
 export type BreadcrumbItem = Readonly<{
   label: string;
@@ -11,8 +12,9 @@ export type BreadcrumbItem = Readonly<{
 }>;
 
 export function Breadcrumbs({ items }: Readonly<{ items: readonly BreadcrumbItem[] }>) {
+  const messages = useCairnMessages();
   return (
-    <nav aria-label="Breadcrumb" className="cairn-Breadcrumbs">
+    <nav aria-label={messages.breadcrumb} className="cairn-Breadcrumbs">
       <ol>
         {items.map((item, index) => (
           <Fragment key={`${item.label}-${String(index)}`}>

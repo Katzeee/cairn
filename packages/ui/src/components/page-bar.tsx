@@ -16,6 +16,7 @@ import { WindowChrome } from "./app-shell.js";
 import { Button, IconButton } from "./button.js";
 import { DropdownMenu } from "./dropdown-menu.js";
 import { Icon, type IconGlyph } from "./icon.js";
+import { useCairnMessages } from "./internal/messages.js";
 import { useWindowActive } from "./internal/window-active.js";
 import { PaneBack } from "./list-detail.js";
 import { usePage } from "./page.js";
@@ -131,11 +132,13 @@ function arrange(actions: readonly ActionEntry[], widths: Widths, more: number, 
   return { compact: true, shown: ids(shown) };
 }
 
-const moreButton = (
-  <IconButton aria-label="More actions" size="sm" variant="ghost">
-    <Icon glyph={Ellipsis} size="sm" />
-  </IconButton>
-);
+function MoreActionsButton({ label }: Readonly<{ label: string }>) {
+  return (
+    <IconButton aria-label={label} size="sm" variant="ghost">
+      <Icon glyph={Ellipsis} size="sm" />
+    </IconButton>
+  );
+}
 
 function ActionButton({ action, compact, measuring = false }: Readonly<{ action: ActionEntry; compact: boolean; measuring?: boolean }>) {
   const { label, icon, priority, disabled, select } = action;
@@ -177,6 +180,8 @@ export type PageBarRootProps = Readonly<{
 
 function Root({ children, titleDisplay = "inline" }: PageBarRootProps) {
   usePage("PageBar.Root");
+  const messages = useCairnMessages();
+  const moreButton = <MoreActionsButton label={messages.moreActions} />;
   const bar = useRef<HTMLElement>(null);
   const ruler = useRef<HTMLDivElement>(null);
   const inlineTitle = useRef<HTMLSpanElement>(null);

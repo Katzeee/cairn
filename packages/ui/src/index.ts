@@ -24,6 +24,7 @@ export {
   type AppShellNavGroupProps,
   type AppShellNavigationProps,
   type AppShellNavItemProps,
+  type AppShellNavNodeProps,
   type AppShellRootProps,
 } from "./components/app-shell.js";
 export { Page, type PageRootProps, type PageWidth } from "./components/page.js";

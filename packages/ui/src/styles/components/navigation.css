@@ -1,6 +1,7 @@
 .cairn-NavItem {
   display: flex;
   align-items: center;
+  min-height: var(--cairn-item-height);
   border-radius: var(--cairn-radius-item);
   color: var(--cairn-color-text-muted);
   text-decoration: none;
@@ -14,19 +15,21 @@
     color: var(--cairn-color-text);
   }
 
-  &[aria-current="page"] {
+  &[aria-current="page"],
+  &[data-active="true"] {
     background-color: var(--cairn-color-selected);
     color: var(--cairn-color-selected-text);
+    font-weight: var(--cairn-weight-medium);
   }
 }
 
-/* Destinations are rows, drawn with the same geometry as the rows of menus and lists. */
+/* Destinations are rows sized to the theme's item rhythm with readable body-scale labels. */
 .cairn-NavItem {
   gap: var(--cairn-space-2);
-  padding: calc((var(--cairn-item-height) - var(--cairn-text-label-line-height)) / 2) var(--cairn-item-padding-inline);
-  font-size: var(--cairn-text-label-size);
-  font-weight: var(--cairn-weight-control);
-  line-height: var(--cairn-text-label-line-height);
+  padding: calc((var(--cairn-item-height) - var(--cairn-text-body-line-height)) / 2) var(--cairn-item-padding-inline);
+  font-size: var(--cairn-text-body-size);
+  font-weight: var(--cairn-weight-regular);
+  line-height: var(--cairn-text-body-line-height);
 }
 
 /* Stacked rows take the full touch target, so enlarged hit areas never overlap a neighbor. */
@@ -36,12 +39,13 @@
   }
 }
 
-/* A group's label takes a row's height, so the group reads as a run of rows under a quiet heading. */
+/* A group's label sits cleanly above its rows as a quiet heading. */
 .cairn-NavSectionLabel {
   margin: 0;
-  padding: calc((var(--cairn-item-height) - var(--cairn-text-caption-line-height)) / 2) var(--cairn-item-padding-inline);
+  padding: var(--cairn-space-1) var(--cairn-item-padding-inline);
   color: var(--cairn-color-text-subtle);
   font-size: var(--cairn-text-caption-size);
+  font-weight: var(--cairn-weight-medium);
   line-height: var(--cairn-text-caption-line-height);
 }
 

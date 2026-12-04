@@ -11,7 +11,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { Menu, PanelLeft } from "lucide-react";
+import { ChevronDown, ChevronRight, Menu, PanelLeft } from "lucide-react";
 
 import { IconButton } from "./button.js";
 import { Icon, type IconGlyph } from "./icon.js";
@@ -434,42 +434,87 @@ function NavigationToggle({ size = "md" }: Readonly<{ size?: ControlSize }>) {
 export type AppShellNavGroupProps = Readonly<{
   // Names the group where the navigation has room for it.
   label?: string;
+  // Lets the user collapse or expand the group in a sidebar or drawer.
+  collapsible?: boolean;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  // A quiet action on the group header, such as adding an item to the section.
+  action?: ReactNode;
   // Groups at the end sit at the bottom of a sidebar, as settings do, and last in a bar.
   placement?: "start" | "end";
   children: ReactNode;
 }>;
 
-function NavGroup({ label, placement = "start", children }: AppShellNavGroupProps) {
+function NavGroup({
+  label,
+  collapsible = false,
+  open: controlledOpen,
+  defaultOpen = true,
+  onOpenChange,
+  action,
+  placement = "start",
+  children,
+}: AppShellNavGroupProps) {
   useNavigation("NavGroup");
   const id = useId();
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
+  const open = collapsible ? (controlledOpen ?? uncontrolledOpen) : true;
+  const toggle = () => {
+    const next = !open;
+    if (controlledOpen === undefined) setUncontrolledOpen(next);
+    onOpenChange?.(next);
+  };
   return (
     <div
       aria-labelledby={label === undefined ? undefined : id}
       className="cairn-AppShellNavGroup"
+      data-labelled={label === undefined ? undefined : ""}
+      data-open={collapsible ? open : undefined}
       data-placement={placement}
       role={label === undefined ? undefined : "group"}
     >
       {label === undefined ? null : (
-        <div className="cairn-NavSectionLabel cairn-AppShellNavGroupLabel" id={id}>
-          {label}
+        <div className="cairn-AppShellNavGroupHeader">
+          {collapsible ? (
+            <button
+              aria-expanded={open}
+              className="cairn-NavSectionLabel cairn-AppShellNavGroupLabel cairn-AppShellNavGroupToggle cairn-Focusable"
+              id={id}
+              onClick={toggle}
+              type="button"
+            >
+              <span>{label}</span>
+              <span aria-hidden className="cairn-AppShellNavGroupChevron">
+                <Icon glyph={ChevronDown} size="xs" />
+              </span>
+            </button>
+          ) : (
+            <div className="cairn-NavSectionLabel cairn-AppShellNavGroupLabel" id={id}>
+              {label}
+            </div>
+          )}
+          {action == null ? null : <span className="cairn-AppShellNavGroupAction">{action}</span>}
         </div>
       )}
-      <div className="cairn-AppShellNavItems">{children}</div>
+      {open ? <div className="cairn-AppShellNavItems">{children}</div> : null}
     </div>
   );
 }
 
 type NavEntry = Readonly<{
   icon?: IconGlyph;
-  // Takes the icon's place, such as a Status dot.
+  // Takes the icon's place, such as a Status dot or a colored tag mark.
   decoration?: ReactNode;
   // A count at the destination, such as unread messages or connected devices; zero shows nothing.
   // A sidebar shows it after the label, a bar on the icon.
   badge?: number;
+  // Passive trailing content shown in a sidebar, such as a keyboard shortcut hint.
+  trailing?: ReactNode;
   children: ReactNode;
 }>;
 
-function NavEntryContent({ icon, decoration, badge, children }: NavEntry) {
+function NavEntryContent({ icon, decoration, badge, trailing, children }: NavEntry) {
   const { presentation } = useNavigation("NavItem");
   const glyph =
     decoration != null ? (
@@ -481,6 +526,7 @@ function NavEntryContent({ icon, decoration, badge, children }: NavEntry) {
     <>
       {glyph}
       <span className="cairn-AppShellNavLabel">{children}</span>
+      {trailing == null ? null : <span className="cairn-AppShellNavTrailing">{trailing}</span>}
       {badge === undefined || badge <= 0 ? null : (
         <span className="cairn-AppShellNavBadge">{badge > 99 ? "99+" : badge}</span>
       )}
@@ -488,18 +534,18 @@ function NavEntryContent({ icon, decoration, badge, children }: NavEntry) {
   );
 }
 
-function useDestination(entry: NavEntry) {
+function useDestination(entry: Readonly<{ icon?: IconGlyph; decoration?: ReactNode; barEligible?: boolean }>) {
   const { register } = useNavigation("NavItem");
   const key = useId();
-  const icon = entry.icon !== undefined || entry.decoration != null;
+  const icon = entry.barEligible !== false && (entry.icon !== undefined || entry.decoration != null);
   useLayoutEffect(() => register(key, { icon }), [register, key, icon]);
 }
 
 export type AppShellNavItemProps = ElementProps<"a"> & NavEntry & Readonly<{ active?: boolean }>;
 
-function NavItem({ active = false, icon, decoration, badge, children, onClick, ...props }: AppShellNavItemProps) {
+function NavItem({ active = false, icon, decoration, badge, trailing, children, onClick, ...props }: AppShellNavItemProps) {
   const { overlayOpen, closeOverlay } = useShell("NavItem");
-  useDestination({ icon, decoration, children });
+  useDestination({ icon, decoration });
   return (
     <a
       {...props}
@@ -510,32 +556,156 @@ function NavItem({ active = false, icon, decoration, badge, children, onClick, .
         if (overlayOpen) closeOverlay();
       }}
     >
-      <NavEntryContent badge={badge} decoration={decoration} icon={icon}>
+      <NavEntryContent badge={badge} decoration={decoration} icon={icon} trailing={trailing}>
         {children}
       </NavEntryContent>
     </a>
   );
 }
 
-export type AppShellNavActionProps = ElementProps<"button", "type"> & NavEntry;
+export type AppShellNavActionProps = ElementProps<"button", "type"> &
+  NavEntry &
+  Readonly<{
+    active?: boolean;
+    // Contextual row actions revealed on hover or keyboard focus, such as adding or opening a menu.
+    actions?: ReactNode;
+  }>;
 
-function NavAction({ icon, decoration, badge, children, onClick, ...props }: AppShellNavActionProps) {
+function NavAction({
+  active = false,
+  icon,
+  decoration,
+  badge,
+  trailing,
+  actions,
+  children,
+  onClick,
+  ...props
+}: AppShellNavActionProps) {
   const { overlayOpen, closeOverlay } = useShell("NavAction");
-  useDestination({ icon, decoration, children });
-  return (
+  useDestination({ icon, decoration, barEligible: actions == null });
+  const button = (
     <button
       {...props}
-      className="cairn-NavItem cairn-AppShellNavItem cairn-AppShellNavAction cairn-Focusable"
+      aria-current={active ? "page" : undefined}
+      className={
+        actions == null
+          ? "cairn-NavItem cairn-AppShellNavItem cairn-AppShellNavAction cairn-Focusable"
+          : "cairn-AppShellNavRowMain cairn-Focusable"
+      }
       onClick={(event) => {
         onClick?.(event);
         if (overlayOpen) closeOverlay();
       }}
       type="button"
     >
-      <NavEntryContent badge={badge} decoration={decoration} icon={icon}>
+      <NavEntryContent badge={badge} decoration={decoration} icon={icon} trailing={trailing}>
         {children}
       </NavEntryContent>
     </button>
+  );
+  if (actions == null) return button;
+  return (
+    <div className="cairn-NavItem cairn-AppShellNavRow" data-active={active || undefined}>
+      {button}
+      <div className="cairn-AppShellNavRowActions">{actions}</div>
+    </div>
+  );
+}
+
+const NavDepthContext = createContext(0);
+
+export type AppShellNavNodeProps = Readonly<{
+  label: ReactNode;
+  icon?: IconGlyph;
+  decoration?: ReactNode;
+  active?: boolean;
+  hasChildren?: boolean;
+  expanded?: boolean;
+  defaultExpanded?: boolean;
+  onExpandedChange?: (expanded: boolean) => void;
+  expandLabel?: string;
+  collapseLabel?: string;
+  onSelect?: () => void;
+  trailing?: ReactNode;
+  // Contextual row actions revealed on hover or focus, such as creating a child or opening a menu.
+  actions?: ReactNode;
+  // Nested NavNode items shown while expanded.
+  children?: ReactNode;
+}>;
+
+// An expandable hierarchical sidebar node with optional disclosure chevron, inline actions, and
+// automatically indented child nodes.
+function NavNode({
+  label,
+  icon,
+  decoration,
+  active = false,
+  hasChildren = false,
+  expanded: controlledExpanded,
+  defaultExpanded = false,
+  onExpandedChange,
+  expandLabel,
+  collapseLabel,
+  onSelect,
+  trailing,
+  actions,
+  children,
+}: AppShellNavNodeProps) {
+  const messages = useCairnMessages();
+  const { overlayOpen, closeOverlay } = useShell("NavNode");
+  const depth = useContext(NavDepthContext);
+  useDestination({ barEligible: false });
+  const [uncontrolledExpanded, setUncontrolledExpanded] = useState(defaultExpanded);
+  const expanded = controlledExpanded ?? uncontrolledExpanded;
+  const expandable = hasChildren || children != null;
+  const toggleExpanded = () => {
+    const next = !expanded;
+    if (controlledExpanded === undefined) setUncontrolledExpanded(next);
+    onExpandedChange?.(next);
+  };
+  const toggleLabel = expanded
+    ? (collapseLabel ?? messages.outlineCollapse)
+    : (expandLabel ?? messages.outlineExpand);
+  return (
+    <div className="cairn-AppShellNavNode" data-depth={depth} data-expanded={expandable ? expanded : undefined}>
+      <div className="cairn-NavItem cairn-AppShellNavRow" data-active={active || undefined}>
+        <span className="cairn-AppShellNavDisclosureSlot">
+          {expandable ? (
+            <button
+              aria-expanded={expanded}
+              aria-label={toggleLabel}
+              className="cairn-AppShellNavDisclosure cairn-Focusable"
+              onClick={toggleExpanded}
+              type="button"
+            >
+              <Icon glyph={ChevronRight} size="xs" />
+            </button>
+          ) : null}
+        </span>
+        <button
+          aria-current={active ? "page" : undefined}
+          className="cairn-AppShellNavRowMain cairn-Focusable"
+          onClick={() => {
+            onSelect?.();
+            if (overlayOpen) closeOverlay();
+          }}
+          type="button"
+        >
+          <NavEntryContent decoration={decoration} icon={icon} trailing={trailing}>
+            {label}
+          </NavEntryContent>
+        </button>
+        {actions == null ? null : <div className="cairn-AppShellNavRowActions">{actions}</div>}
+      </div>
+      {expanded && children != null ? (
+        <NavDepthContext.Provider value={depth + 1}>
+          <div className="cairn-AppShellNavChildren" role="group">
+            {children}
+          </div>
+        </NavDepthContext.Provider>
+      ) : null}
+    </div>
   );
 }
 
@@ -550,4 +720,5 @@ export const AppShell = {
   NavGroup,
   NavItem,
   NavAction,
+  NavNode,
 };

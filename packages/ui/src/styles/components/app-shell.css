@@ -70,7 +70,7 @@
 
 .cairn-AppShell[data-window-chrome] {
   & .cairn-AppShellNavigation[data-presentation="docked"] .cairn-AppShellNavigationContent {
-    padding-top: calc(var(--cairn-titlebar-height) + var(--cairn-space-3));
+    padding-top: calc(var(--cairn-titlebar-height) + var(--cairn-space-1));
   }
 
   /* A page bar's row is the window's top row: it takes the title bar's height and keeps clear of
@@ -282,6 +282,58 @@
   flex-direction: column;
 }
 
+/* Primary unlabelled navigation groups use full text contrast; labelled groups step down to muted. */
+.cairn-AppShellNavGroup:not([data-labelled]) .cairn-NavItem {
+  color: var(--cairn-color-text);
+}
+
+.cairn-AppShellNavGroupHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cairn-space-1);
+  margin-bottom: calc(var(--cairn-space-1) / 2);
+}
+
+.cairn-AppShellNavGroupToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cairn-space-1);
+  border: 0;
+  border-radius: var(--cairn-radius-indicator);
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+  transition: color var(--cairn-duration-fast) var(--cairn-ease-standard);
+
+  &:hover {
+    color: var(--cairn-color-text);
+  }
+}
+
+.cairn-AppShellNavGroupChevron {
+  display: inline-flex;
+  align-items: center;
+  transition: transform var(--cairn-duration-fast) var(--cairn-ease-standard);
+
+  .cairn-AppShellNavGroup[data-open="false"] & {
+    transform: rotate(-90deg);
+  }
+}
+
+.cairn-AppShellNavGroupAction {
+  display: inline-flex;
+  align-items: center;
+  opacity: 0;
+  transition: opacity var(--cairn-duration-fast) var(--cairn-ease-standard);
+
+  .cairn-AppShellNavGroupHeader:hover &,
+  .cairn-AppShellNavGroupHeader:focus-within &,
+  &:has([aria-expanded="true"]) {
+    opacity: 1;
+  }
+}
+
 .cairn-AppShellNavItems {
   gap: calc(var(--cairn-space-1) / 2);
 }
@@ -297,6 +349,124 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+}
+
+.cairn-AppShellNavTrailing {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  margin-inline-start: auto;
+  color: var(--cairn-color-text-subtle);
+  font-size: var(--cairn-text-caption-size);
+  line-height: var(--cairn-text-caption-line-height);
+}
+
+/* Interactive row shell holding sibling disclosure, activation, and hover-revealed action controls. */
+.cairn-AppShellNavRow {
+  position: relative;
+  gap: var(--cairn-space-1);
+  padding-block: 0;
+  padding-inline: var(--cairn-space-1);
+  min-width: 0;
+}
+
+.cairn-AppShellNavRowMain {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--cairn-space-2);
+  min-width: 0;
+  min-height: var(--cairn-item-height);
+  margin: 0;
+  padding: calc((var(--cairn-item-height) - var(--cairn-text-body-line-height)) / 2) var(--cairn-space-1);
+  border: 0;
+  border-radius: var(--cairn-radius-item);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  & > .cairn-AppShellNavLabel {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.cairn-AppShellNavRowActions {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: calc(var(--cairn-space-1) / 2);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--cairn-duration-fast) var(--cairn-ease-standard);
+
+  .cairn-AppShellNavRow:hover &,
+  .cairn-AppShellNavRow:focus-within &,
+  &:has([aria-expanded="true"]) {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .cairn-AppShellNavGroupAction,
+  .cairn-AppShellNavRowActions {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.cairn-AppShellNavDisclosureSlot {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--cairn-icon-size-sm);
+  height: var(--cairn-icon-size-sm);
+}
+
+.cairn-AppShellNavDisclosure {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--cairn-icon-size-sm);
+  height: var(--cairn-icon-size-sm);
+  padding: 0;
+  border: 0;
+  border-radius: var(--cairn-radius-indicator);
+  background: transparent;
+  color: var(--cairn-color-text-subtle);
+  cursor: pointer;
+  transition:
+    color var(--cairn-duration-fast) var(--cairn-ease-standard),
+    transform var(--cairn-duration-fast) var(--cairn-ease-standard);
+
+  &:hover {
+    color: var(--cairn-color-text);
+  }
+
+  .cairn-AppShellNavNode[data-expanded="true"] > .cairn-AppShellNavRow & > svg {
+    transform: rotate(90deg);
+  }
+}
+
+.cairn-AppShellNavNode {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cairn-AppShellNavChildren {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--cairn-space-1) / 2);
+  margin-top: calc(var(--cairn-space-1) / 2);
+  padding-inline-start: var(--cairn-space-4);
 }
 
 .cairn-AppShellNavBadge {

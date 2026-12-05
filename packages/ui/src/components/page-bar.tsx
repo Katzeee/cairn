@@ -1,3 +1,5 @@
+// Purpose: Composes the title, navigation, and actions in a responsive page bar.
+
 import {
   createContext,
   useCallback,
@@ -14,6 +16,7 @@ import { ArrowLeft, Ellipsis, Search as SearchGlyph } from "lucide-react";
 
 import { WindowChrome } from "./app-shell.js";
 import { Button, IconButton } from "./button.js";
+import { ContextMenuAnchor } from "./context-menu.js";
 import { DropdownMenu } from "./dropdown-menu.js";
 import { Icon, type IconGlyph } from "./icon.js";
 import { useCairnMessages } from "./internal/messages.js";
@@ -348,9 +351,13 @@ function Banner({ children }: Readonly<{ children: ReactNode }>) {
   return <div className="cairn-PageBarBanner">{children}</div>;
 }
 
-function Title({ children }: Readonly<{ children: ReactNode }>) {
+function Title({ children, contextMenu }: Readonly<{ children: ReactNode; contextMenu?: ReactNode }>) {
   usePageBar("Title");
-  return <h1 className="cairn-PageBarTitle">{children}</h1>;
+  return (
+    <ContextMenuAnchor menu={contextMenu}>
+      <h1 className="cairn-PageBarTitle">{children}</h1>
+    </ContextMenuAnchor>
+  );
 }
 
 function Subtitle({ children }: Readonly<{ children: ReactNode }>) {

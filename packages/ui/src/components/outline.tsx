@@ -1,6 +1,9 @@
+// Purpose: Renders hierarchical document rows with inline content and disclosure controls.
+
 import { ChevronRight } from "lucide-react";
 import type { MouseEvent, ReactNode } from "react";
 
+import { ContextMenuAnchor } from "./context-menu.js";
 import { Icon } from "./icon.js";
 import { useCairnMessages } from "./internal/messages.js";
 
@@ -34,6 +37,7 @@ export type OutlineItemProps = Readonly<{
   collapseLabel?: string;
   content: ReactNode;
   trailing?: ReactNode;
+  contextMenu?: ReactNode;
   children?: ReactNode;
 }>;
 
@@ -51,6 +55,7 @@ function Item({
   collapseLabel,
   content,
   trailing,
+  contextMenu,
   children,
 }: OutlineItemProps) {
   const messages = useCairnMessages();
@@ -72,44 +77,46 @@ function Item({
       data-selected={selected || undefined}
       role="listitem"
     >
-      <div className="cairn-OutlineRow">
-        <span className="cairn-OutlineChevronSlot">
-          {collapsible ? (
-            <button
-              aria-expanded={expanded}
-              aria-label={toggleLabel}
-              className="cairn-OutlineChevron cairn-Focusable"
-              onClick={onToggleExpand}
-              onMouseDown={(event) => event.preventDefault()}
-              tabIndex={-1}
-              type="button"
-            >
-              <Icon glyph={ChevronRight} size="xs" />
-            </button>
-          ) : null}
-        </span>
-        <span className="cairn-OutlineBulletSlot">
-          {onBulletClick !== undefined ? (
-            <button
-              aria-label={resolvedBulletLabel}
-              className="cairn-OutlineBullet cairn-Focusable"
-              onClick={onBulletClick}
-              tabIndex={-1}
-              type="button"
-            >
-              <span aria-hidden className="cairn-OutlineDot" />
-            </button>
-          ) : (
-            <span aria-hidden className="cairn-OutlineBullet">
-              <span className="cairn-OutlineDot" />
-            </span>
-          )}
-        </span>
-        <div className="cairn-OutlineBody">
-          <div className="cairn-OutlineContent">{content}</div>
-          {trailing == null ? null : <span className="cairn-OutlineTrailing">{trailing}</span>}
+      <ContextMenuAnchor menu={contextMenu}>
+        <div className="cairn-OutlineRow">
+          <span className="cairn-OutlineChevronSlot">
+            {collapsible ? (
+              <button
+                aria-expanded={expanded}
+                aria-label={toggleLabel}
+                className="cairn-OutlineChevron cairn-Focusable"
+                onClick={onToggleExpand}
+                onMouseDown={(event) => event.preventDefault()}
+                tabIndex={-1}
+                type="button"
+              >
+                <Icon glyph={ChevronRight} size="xs" />
+              </button>
+            ) : null}
+          </span>
+          <span className="cairn-OutlineBulletSlot">
+            {onBulletClick !== undefined ? (
+              <button
+                aria-label={resolvedBulletLabel}
+                className="cairn-OutlineBullet cairn-Focusable"
+                onClick={onBulletClick}
+                tabIndex={-1}
+                type="button"
+              >
+                <span aria-hidden className="cairn-OutlineDot" />
+              </button>
+            ) : (
+              <span aria-hidden className="cairn-OutlineBullet">
+                <span className="cairn-OutlineDot" />
+              </span>
+            )}
+          </span>
+          <div className="cairn-OutlineBody">
+            <div className="cairn-OutlineContent">{content}</div>
+            {trailing == null ? null : <span className="cairn-OutlineTrailing">{trailing}</span>}
+          </div>
         </div>
-      </div>
+      </ContextMenuAnchor>
       {showChildren ? (
         <div className="cairn-OutlineChildren">
           {collapsible ? (

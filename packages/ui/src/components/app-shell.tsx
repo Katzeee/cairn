@@ -1,3 +1,5 @@
+// Purpose: Composes application navigation, window chrome, and the main content region.
+
 import {
   createContext,
   useCallback,
@@ -14,6 +16,7 @@ import {
 import { ChevronDown, ChevronLeft, ChevronRight, Menu, PanelLeft } from "lucide-react";
 
 import { IconButton } from "./button.js";
+import { ContextMenuAnchor } from "./context-menu.js";
 import { Icon, type IconGlyph } from "./icon.js";
 import type { ElementProps } from "./internal/element-props.js";
 import { useCairnMessages } from "./internal/messages.js";
@@ -697,12 +700,13 @@ function NavItem({ active = false, icon, decoration, badge, trailing, children, 
   );
 }
 
-export type AppShellNavActionProps = ElementProps<"button", "type"> &
+export type AppShellNavActionProps = ElementProps<"button", "type" | "contextMenu"> &
   NavEntry &
   Readonly<{
     active?: boolean;
     // Contextual row actions revealed on hover or keyboard focus, such as adding or opening a menu.
     actions?: ReactNode;
+    contextMenu?: ReactNode;
   }>;
 
 function NavAction({
@@ -712,6 +716,7 @@ function NavAction({
   badge,
   trailing,
   actions,
+  contextMenu,
   children,
   onClick,
   ...props
@@ -738,12 +743,14 @@ function NavAction({
       </NavEntryContent>
     </button>
   );
-  if (actions == null) return button;
+  if (actions == null) return <ContextMenuAnchor menu={contextMenu}>{button}</ContextMenuAnchor>;
   return (
-    <div className="cairn-NavItem cairn-AppShellNavRow" data-active={active || undefined}>
-      {button}
-      <div className="cairn-AppShellNavRowActions">{actions}</div>
-    </div>
+    <ContextMenuAnchor menu={contextMenu}>
+      <div className="cairn-NavItem cairn-AppShellNavRow" data-active={active || undefined}>
+        {button}
+        <div className="cairn-AppShellNavRowActions">{actions}</div>
+      </div>
+    </ContextMenuAnchor>
   );
 }
 
@@ -764,6 +771,7 @@ export type AppShellNavNodeProps = Readonly<{
   trailing?: ReactNode;
   // Contextual row actions revealed on hover or focus, such as creating a child or opening a menu.
   actions?: ReactNode;
+  contextMenu?: ReactNode;
   // Nested NavNode items shown while expanded.
   children?: ReactNode;
 }>;
@@ -784,6 +792,7 @@ function NavNode({
   onSelect,
   trailing,
   actions,
+  contextMenu,
   children,
 }: AppShellNavNodeProps) {
   const messages = useCairnMessages();
@@ -803,35 +812,37 @@ function NavNode({
     : (expandLabel ?? messages.outlineExpand);
   return (
     <div className="cairn-AppShellNavNode" data-depth={depth} data-expanded={expandable ? expanded : undefined}>
-      <div className="cairn-NavItem cairn-AppShellNavRow" data-active={active || undefined}>
-        <span className="cairn-AppShellNavDisclosureSlot">
-          {expandable ? (
-            <button
-              aria-expanded={expanded}
-              aria-label={toggleLabel}
-              className="cairn-AppShellNavDisclosure cairn-Focusable"
-              onClick={toggleExpanded}
-              type="button"
-            >
-              <Icon glyph={ChevronRight} size="xs" />
-            </button>
-          ) : null}
-        </span>
-        <button
-          aria-current={active ? "page" : undefined}
-          className="cairn-AppShellNavRowMain cairn-Focusable"
-          onClick={() => {
-            onSelect?.();
-            if (overlayOpen) closeOverlay();
-          }}
-          type="button"
-        >
-          <NavEntryContent decoration={decoration} icon={icon} trailing={trailing}>
-            {label}
-          </NavEntryContent>
-        </button>
-        {actions == null ? null : <div className="cairn-AppShellNavRowActions">{actions}</div>}
-      </div>
+      <ContextMenuAnchor menu={contextMenu}>
+        <div className="cairn-NavItem cairn-AppShellNavRow" data-active={active || undefined}>
+          <span className="cairn-AppShellNavDisclosureSlot">
+            {expandable ? (
+              <button
+                aria-expanded={expanded}
+                aria-label={toggleLabel}
+                className="cairn-AppShellNavDisclosure cairn-Focusable"
+                onClick={toggleExpanded}
+                type="button"
+              >
+                <Icon glyph={ChevronRight} size="xs" />
+              </button>
+            ) : null}
+          </span>
+          <button
+            aria-current={active ? "page" : undefined}
+            className="cairn-AppShellNavRowMain cairn-Focusable"
+            onClick={() => {
+              onSelect?.();
+              if (overlayOpen) closeOverlay();
+            }}
+            type="button"
+          >
+            <NavEntryContent decoration={decoration} icon={icon} trailing={trailing}>
+              {label}
+            </NavEntryContent>
+          </button>
+          {actions == null ? null : <div className="cairn-AppShellNavRowActions">{actions}</div>}
+        </div>
+      </ContextMenuAnchor>
       {expanded && children != null ? (
         <NavDepthContext.Provider value={depth + 1}>
           <div className="cairn-AppShellNavChildren" role="group">

@@ -1,3 +1,5 @@
+// Purpose: Provides Cairn's pointer-anchored menus and attaches them to existing controls.
+
 import { ContextMenu as BaseContextMenu } from "@base-ui/react/context-menu";
 import type { ReactElement, ReactNode } from "react";
 
@@ -9,7 +11,7 @@ function Root({ children }: Readonly<{ children: ReactNode }>) {
 }
 
 function Trigger({ children }: Readonly<{ children: ReactElement }>) {
-  return <BaseContextMenu.Trigger render={children} />;
+  return <BaseContextMenu.Trigger data-context-menu-trigger="" render={children} />;
 }
 
 function Content({ children }: Readonly<{ children: ReactNode }>) {
@@ -23,6 +25,17 @@ function Content({ children }: Readonly<{ children: ReactNode }>) {
         </BaseContextMenu.Positioner>
       </BaseContextMenu.Portal>
     </>
+  );
+}
+
+// Attaches a menu to a component's existing DOM element without wrapping its layout or descendants.
+export function ContextMenuAnchor({ children, menu }: Readonly<{ children: ReactElement; menu?: ReactNode }>) {
+  if (menu == null) return children;
+  return (
+    <Root>
+      <Trigger>{children}</Trigger>
+      <Content>{menu}</Content>
+    </Root>
   );
 }
 

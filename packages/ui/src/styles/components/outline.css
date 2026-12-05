@@ -27,6 +27,7 @@
 .cairn-OutlineRow {
   position: relative;
   display: flex;
+  flex: 1;
   align-items: flex-start;
   padding-block: calc(var(--cairn-space-1) / 2);
   padding-inline-end: var(--cairn-space-2);
@@ -81,7 +82,6 @@
   }
 
   .cairn-OutlineRow:hover &,
-  .cairn-OutlineRow:focus-within &,
   &:focus-visible {
     opacity: 1;
   }
@@ -134,11 +134,25 @@ button.cairn-OutlineBullet {
   height: var(--outline-dot-size);
   border-radius: var(--cairn-radius-pill);
   background-color: var(--cairn-color-text-muted);
-  transition: background-color var(--cairn-duration-fast) var(--cairn-ease-standard);
+  opacity: 1;
+  transition:
+    background-color var(--cairn-duration-fast) var(--cairn-ease-standard),
+    opacity var(--cairn-duration-fast) var(--cairn-ease-standard);
+
+  /* Unfocused, collapsed empty items stay visually blank until hovered, focused, or expanded. */
+  .cairn-OutlineItem[data-empty="true"]:not([data-expanded="true"]) > .cairn-OutlineRow:not(:focus-within) & {
+    opacity: 0;
+  }
+
+  .cairn-OutlineItem[data-empty="true"]:not([data-expanded="true"]) > .cairn-OutlineRow:not(:focus-within):hover & {
+    opacity: 0.45;
+  }
 
   .cairn-OutlineItem[data-has-children="true"][data-expanded="false"] > .cairn-OutlineRow &,
+  .cairn-OutlineItem[data-empty="true"][data-expanded="true"] > .cairn-OutlineRow &,
   .cairn-OutlineRow:focus-within & {
     background-color: var(--cairn-color-text);
+    opacity: 1;
   }
 }
 
@@ -227,31 +241,23 @@ button.cairn-OutlineGuide {
   }
 }
 
-.cairn-OutlineHollowDot {
+.cairn-OutlinePlaceholderDot {
   width: var(--outline-dot-size);
   height: var(--outline-dot-size);
-  border: var(--cairn-border-width) solid var(--cairn-color-text-subtle);
   border-radius: var(--cairn-radius-pill);
-  opacity: 0.65;
+  background-color: var(--cairn-color-text-muted);
+  opacity: 0.45;
   transition:
     opacity var(--cairn-duration-fast) var(--cairn-ease-standard),
-    border-color var(--cairn-duration-fast) var(--cairn-ease-standard);
+    background-color var(--cairn-duration-fast) var(--cairn-ease-standard);
 
   .cairn-OutlinePlaceholder:hover &,
   .cairn-OutlinePlaceholder:focus-visible & {
-    border-color: var(--cairn-color-text-muted);
-    opacity: 1;
+    opacity: 0.7;
   }
-}
 
-.cairn-OutlinePlaceholderLabel {
-  color: var(--cairn-color-text-subtle);
-  opacity: 0;
-  transition: opacity var(--cairn-duration-fast) var(--cairn-ease-standard);
-
-  .cairn-OutlinePlaceholderRow:only-child &,
-  .cairn-OutlinePlaceholder:hover &,
-  .cairn-OutlinePlaceholder:focus-visible & {
+  .cairn-OutlinePlaceholderRow[data-active="true"] .cairn-OutlineRow:focus-within & {
+    background-color: var(--cairn-color-text);
     opacity: 1;
   }
 }

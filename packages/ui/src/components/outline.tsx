@@ -24,6 +24,7 @@ export type OutlineItemProps = Readonly<{
   depth?: number;
   hasChildren?: boolean;
   expanded?: boolean;
+  empty?: boolean;
   reference?: boolean;
   selected?: boolean;
   onToggleExpand?: () => void;
@@ -40,6 +41,7 @@ function Item({
   depth = 0,
   hasChildren = false,
   expanded = true,
+  empty = false,
   reference = false,
   selected = false,
   onToggleExpand,
@@ -55,7 +57,7 @@ function Item({
   const resolvedBulletLabel = bulletLabel ?? messages.outlineOpenItem;
   const resolvedExpandLabel = expandLabel ?? messages.outlineExpand;
   const resolvedCollapseLabel = collapseLabel ?? messages.outlineCollapse;
-  const collapsible = hasChildren && onToggleExpand !== undefined;
+  const collapsible = onToggleExpand !== undefined;
   const showChildren = expanded && children != null;
   const toggleLabel = expanded ? resolvedCollapseLabel : resolvedExpandLabel;
 
@@ -63,7 +65,8 @@ function Item({
     <div
       className="cairn-OutlineItem"
       data-depth={depth}
-      data-expanded={hasChildren ? expanded : undefined}
+      data-empty={empty || undefined}
+      data-expanded={collapsible ? expanded : undefined}
       data-has-children={hasChildren || undefined}
       data-reference={reference || undefined}
       data-selected={selected || undefined}
@@ -77,6 +80,7 @@ function Item({
               aria-label={toggleLabel}
               className="cairn-OutlineChevron cairn-Focusable"
               onClick={onToggleExpand}
+              onMouseDown={(event) => event.preventDefault()}
               tabIndex={-1}
               type="button"
             >
@@ -113,6 +117,7 @@ function Item({
               aria-label={resolvedCollapseLabel}
               className="cairn-OutlineGuide"
               onClick={onToggleExpand}
+              onMouseDown={(event) => event.preventDefault()}
               tabIndex={-1}
               type="button"
             />
@@ -131,13 +136,32 @@ function Item({
 export type OutlinePlaceholderProps = Readonly<{
   label?: string;
   disabled?: boolean;
-  onActivate: () => void;
+  content?: ReactNode;
+  onActivate?: () => void;
 }>;
 
-// A quiet hollow bullet at the end of a list that creates and focuses a new item on activation.
-function Placeholder({ label, disabled = false, onActivate }: OutlinePlaceholderProps) {
+// A quiet trailing placeholder bullet aligned to the outline rail. Renders a button that activates
+// insertion, or hosts an inline editor when content is provided.
+function Placeholder({ label, disabled = false, content, onActivate }: OutlinePlaceholderProps) {
   const messages = useCairnMessages();
   const resolvedLabel = label ?? messages.outlineAddItem;
+  if (content !== undefined) {
+    return (
+      <div className="cairn-OutlinePlaceholderRow" data-active="true">
+        <div className="cairn-OutlineRow">
+          <span aria-hidden className="cairn-OutlineChevronSlot" />
+          <span aria-hidden className="cairn-OutlineBulletSlot">
+            <span aria-hidden className="cairn-OutlineBullet">
+              <span className="cairn-OutlinePlaceholderDot" />
+            </span>
+          </span>
+          <div className="cairn-OutlineBody">
+            <div className="cairn-OutlineContent">{content}</div>
+          </div>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="cairn-OutlinePlaceholderRow">
       <button
@@ -149,10 +173,7 @@ function Placeholder({ label, disabled = false, onActivate }: OutlinePlaceholder
       >
         <span aria-hidden className="cairn-OutlineChevronSlot" />
         <span aria-hidden className="cairn-OutlineBulletSlot">
-          <span className="cairn-OutlineHollowDot" />
-        </span>
-        <span aria-hidden className="cairn-OutlinePlaceholderLabel">
-          {resolvedLabel}
+          <span className="cairn-OutlinePlaceholderDot" />
         </span>
       </button>
     </div>

@@ -55,7 +55,7 @@ export type CalloutActionProps = Readonly<{
 function Action({ label, icon, onSelect, priority = "default", disabled }: CalloutActionProps) {
   return (
     <span className="cairn-CalloutAction" data-priority={priority}>
-      <Button disabled={disabled} onClick={onSelect} size="sm" variant={priority === "primary" ? "outline" : "ghost"}>
+      <Button disabled={disabled} onClick={onSelect} size="sm" variant={priority === "primary" ? "secondary" : "ghost"}>
         {icon === undefined ? null : <Glyph glyph={icon} size="sm" />}
         {label}
       </Button>

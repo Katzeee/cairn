@@ -33,6 +33,14 @@
   &[data-chrome-toggle] {
     --app-shell-chrome-leading: calc(var(--app-shell-toggle-start) + var(--cairn-control-height-sm));
   }
+
+  &[data-chrome-history] {
+    --app-shell-chrome-leading: calc(var(--app-shell-toggle-start) + var(--cairn-control-height-sm) * 2 + var(--cairn-space-1));
+  }
+
+  &[data-chrome-toggle][data-chrome-history] {
+    --app-shell-chrome-leading: calc(var(--app-shell-toggle-start) + var(--cairn-control-height-sm) * 3 + var(--cairn-space-1) * 2);
+  }
 }
 
 /* The strip is the top row above the navigation column; over the content, each page bar is the top
@@ -64,8 +72,15 @@
 
 .cairn-AppShellChromeToggle {
   z-index: calc(var(--cairn-layer-shell) + 3);
+  gap: var(--cairn-space-1);
   padding-inline: var(--app-shell-toggle-start) var(--cairn-space-2);
   transition: padding-left var(--cairn-duration-panel) var(--cairn-ease-standard);
+}
+
+.cairn-AppShellHistory {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cairn-space-1);
 }
 
 .cairn-AppShell[data-window-chrome] {

@@ -13,6 +13,7 @@
   grid-template:
     "title search actions" auto
     "subtitle search actions" auto
+    "banner banner banner" auto
     "tabs tabs tabs" auto
     / minmax(0, 1fr) auto auto;
   align-content: center;
@@ -24,10 +25,11 @@
   background-color: var(--cairn-color-canvas);
   transition: border-color var(--cairn-duration-fast) var(--cairn-ease-standard);
 
-  &:has(> :is(.cairn-PageBarBack, .cairn-PageBarHistory)) {
+  &:has(> .cairn-PageBarBack) {
     grid-template:
       "back title search actions" auto
       "back subtitle search actions" auto
+      "banner banner banner banner" auto
       "tabs tabs tabs tabs" auto
       / auto minmax(0, 1fr) auto auto;
   }
@@ -51,21 +53,18 @@
   margin-inline: calc(-1 * var(--cairn-space-3));
 }
 
-/* The back and history controls sit in the gutter's edge, so the title keeps the content's line. */
-.cairn-PageBarBack,
-.cairn-PageBarHistory {
+/* The back button sits in the gutter's edge, so the title keeps the content's line. */
+.cairn-PageBarBack {
   display: flex;
   grid-area: back;
   align-items: center;
-}
-
-.cairn-PageBarBack {
   margin-left: calc(var(--cairn-space-2) - var(--cairn-page-inset));
 }
 
-.cairn-PageBarHistory {
-  gap: var(--cairn-space-1);
-  margin-left: calc(max(var(--cairn-space-2), var(--cairn-app-shell-bar-start, 0px) - var(--cairn-space-2)) - var(--page-bar-start));
+.cairn-PageBarBanner {
+  grid-area: banner;
+  min-width: 0;
+  padding-top: var(--cairn-space-2);
 }
 
 .cairn-PageBarTitle,
@@ -100,6 +99,7 @@
 .cairn-PageBar[data-title-display="large"] {
   grid-template:
     "inline search actions" var(--page-bar-row-height)
+    "banner banner banner" auto
     "title title title" auto
     "subtitle subtitle subtitle" auto
     "tabs tabs tabs" auto
@@ -111,9 +111,10 @@
     padding-bottom: 0;
   }
 
-  &:has(> :is(.cairn-PageBarBack, .cairn-PageBarHistory)) {
+  &:has(> .cairn-PageBarBack) {
     grid-template:
       "back inline search actions" var(--page-bar-row-height)
+      "banner banner banner banner" auto
       "title title title title" auto
       "subtitle subtitle subtitle subtitle" auto
       "tabs tabs tabs tabs" auto
@@ -123,7 +124,7 @@
   &::before {
     position: sticky;
     top: var(--cairn-app-shell-sticky-top, 0px);
-    grid-row: 1 / 4;
+    grid-row: 1 / 5;
     grid-column: 1 / -1;
     align-self: start;
     height: var(--page-bar-row-height);
@@ -132,22 +133,29 @@
     content: "";
   }
 
-  & > :is(.cairn-PageBarBack, .cairn-PageBarHistory, .cairn-PageBarInlineTitle, .cairn-PageBarSearch, .cairn-PageBarActions) {
+  & > :is(.cairn-PageBarBack, .cairn-PageBarInlineTitle, .cairn-PageBarSearch, .cairn-PageBarActions) {
     position: sticky;
     top: var(--cairn-app-shell-sticky-top, 0px);
-    grid-row: 1 / 4;
+    grid-row: 1 / 5;
     align-self: start;
     height: var(--page-bar-row-height);
   }
 
-  & > :is(.cairn-PageBarTitle, .cairn-PageBarSubtitle) {
+  & > :is(.cairn-PageBarBanner, .cairn-PageBarTitle, .cairn-PageBarSubtitle) {
     margin-inline: calc(var(--cairn-page-gutter) - var(--page-bar-start)) calc(var(--cairn-page-gutter) - var(--page-bar-end));
+  }
+
+  & > :is(.cairn-PageBarTitle, .cairn-PageBarSubtitle) {
     white-space: normal;
   }
 
   & > .cairn-PageBarTitle {
     padding-top: var(--cairn-space-4);
     font: var(--cairn-page-bar-large-title-font);
+  }
+
+  &:has(> .cairn-PageBarBanner) > .cairn-PageBarTitle {
+    padding-top: var(--cairn-space-3);
   }
 
   & > .cairn-PageBarSubtitle {
@@ -229,7 +237,7 @@
   }
 
   .cairn-PageBar:has(> .cairn-PageBarSearch[data-open="true"]) {
-    & > :is(.cairn-PageBarBack, .cairn-PageBarHistory, .cairn-PageBarInlineTitle, .cairn-PageBarActions),
+    & > :is(.cairn-PageBarBack, .cairn-PageBarInlineTitle, .cairn-PageBarActions),
     &[data-title-display="inline"] > :is(.cairn-PageBarTitle, .cairn-PageBarSubtitle) {
       display: none;
     }

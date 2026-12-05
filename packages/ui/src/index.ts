@@ -20,6 +20,7 @@ export {
 export {
   AppShell,
   type AppShellDragRegion,
+  type AppShellHistoryProps,
   type AppShellNavActionProps,
   type AppShellNavGroupProps,
   type AppShellNavigationProps,
@@ -31,7 +32,6 @@ export { Page, type PageRootProps, type PageWidth } from "./components/page.js";
 export {
   PageBar,
   type PageBarActionProps,
-  type PageBarHistoryProps,
   type PageBarRootProps,
   type PageBarSearchProps,
   type PageBarTitleDisplay,

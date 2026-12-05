@@ -10,7 +10,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { ArrowLeft, ArrowRight, Ellipsis, Search as SearchGlyph } from "lucide-react";
+import { ArrowLeft, Ellipsis, Search as SearchGlyph } from "lucide-react";
 
 import { WindowChrome } from "./app-shell.js";
 import { Button, IconButton } from "./button.js";
@@ -229,8 +229,8 @@ function Root({ children, titleDisplay = "inline" }: PageBarRootProps) {
     const box = element.getBoundingClientRect();
     const start = box.left + (parseFloat(style.paddingLeft) || 0);
     const end = box.right - (parseFloat(style.paddingRight) || 0);
-    const back = element.querySelector<HTMLElement>(":scope > :is(.cairn-PageBarBack, .cairn-PageBarHistory)");
-    const leading = back === null ? 0 : Math.max(0, back.getBoundingClientRect().right - start + gap);
+    const back = element.querySelector<HTMLElement>(":scope > .cairn-PageBarBack");
+    const leading = back === null ? 0 : back.getBoundingClientRect().right - start + gap;
     const search = element.querySelector<HTMLElement>(":scope > .cairn-PageBarSearch");
     const searching = search === null ? 0 : search.getBoundingClientRect().width + gap;
     // A large title has a row of its own; its inline copy gives way to the actions.
@@ -342,57 +342,10 @@ function BackButton({ label, onSelect }: Readonly<{ label: string; onSelect: () 
   );
 }
 
-export type PageBarHistoryProps = Readonly<{
-  backLabel?: string;
-  forwardLabel?: string;
-  canBack: boolean;
-  canForward: boolean;
-  disabled?: boolean;
-  onBack: () => void;
-  onForward: () => void;
-}>;
-
-// Back and forward controls for pages with their own navigation history.
-function History({
-  backLabel,
-  forwardLabel,
-  canBack,
-  canForward,
-  disabled = false,
-  onBack,
-  onForward,
-}: PageBarHistoryProps) {
-  const { claimBack } = usePageBar("History");
-  const messages = useCairnMessages();
-  const resolvedBackLabel = backLabel ?? messages.back;
-  const resolvedForwardLabel = forwardLabel ?? messages.forward;
-  useLayoutEffect(claimBack, [claimBack]);
-  return (
-    <span className="cairn-PageBarHistory">
-      <Tooltip content={resolvedBackLabel}>
-        <IconButton
-          aria-label={resolvedBackLabel}
-          disabled={disabled || !canBack}
-          onClick={onBack}
-          size="sm"
-          variant="ghost"
-        >
-          <Icon glyph={ArrowLeft} size="sm" />
-        </IconButton>
-      </Tooltip>
-      <Tooltip content={resolvedForwardLabel}>
-        <IconButton
-          aria-label={resolvedForwardLabel}
-          disabled={disabled || !canForward}
-          onClick={onForward}
-          size="sm"
-          variant="ghost"
-        >
-          <Icon glyph={ArrowRight} size="sm" />
-        </IconButton>
-      </Tooltip>
-    </span>
-  );
+// Page-level contextual banner rendered above a large page title (or below an inline bar).
+function Banner({ children }: Readonly<{ children: ReactNode }>) {
+  usePageBar("Banner");
+  return <div className="cairn-PageBarBanner">{children}</div>;
 }
 
 function Title({ children }: Readonly<{ children: ReactNode }>) {
@@ -524,4 +477,4 @@ function Action({ label, icon, onSelect, priority = "default", disabled = false 
   return <span hidden ref={marker} />;
 }
 
-export const PageBar = { Root, Back, History, Title, Subtitle, Search, Action, TabNav: PageBarTabNav, TabList };
+export const PageBar = { Root, Back, Banner, Title, Subtitle, Search, Action, TabNav: PageBarTabNav, TabList };

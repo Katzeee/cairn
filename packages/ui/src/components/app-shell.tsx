@@ -11,7 +11,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { ChevronDown, ChevronRight, Menu, PanelLeft } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, Menu, PanelLeft } from "lucide-react";
 
 import { IconButton } from "./button.js";
 import { Icon, type IconGlyph } from "./icon.js";
@@ -61,10 +61,21 @@ function presentationFor(tier: Tier, navigation: NavigationState, requested: boo
   return requested ? "overlay" : "hidden";
 }
 
+type HistoryRegistration = Readonly<{
+  backLabel?: string;
+  forwardLabel?: string;
+  canBack: boolean;
+  canForward: boolean;
+  disabled: boolean;
+  handlers: RefObject<Readonly<{ onBack: () => void; onForward: () => void }>>;
+}>;
+
 type ShellState = Readonly<{
   tier: Tier;
   navigation: NavigationState | undefined;
   registerNavigation: (navigation: NavigationState | undefined) => void;
+  registerHistory: (history: HistoryRegistration | undefined) => void;
+  desktopWindow: boolean;
   presentation: Presentation;
   overlayOpen: boolean;
   toggleNavigation: () => void;
@@ -108,6 +119,7 @@ function Root({ children, scroll = "page", windowChrome, titleBar }: AppShellRoo
   const [tier, setTier] = useState<Tier>("expanded");
   const [heightTier, setHeightTier] = useState<HeightTier>("expanded");
   const [navigation, registerNavigation] = useState<NavigationState>();
+  const [history, registerHistory] = useState<HistoryRegistration>();
   const [overlayRequested, setOverlayRequested] = useState(false);
   const windowActive = useWindowActive();
 
@@ -187,6 +199,8 @@ function Root({ children, scroll = "page", windowChrome, titleBar }: AppShellRoo
         tier,
         navigation,
         registerNavigation,
+        registerHistory,
+        desktopWindow,
         presentation,
         overlayOpen,
         toggleNavigation,
@@ -199,6 +213,7 @@ function Root({ children, scroll = "page", windowChrome, titleBar }: AppShellRoo
       <div
         className="cairn-AppShell"
         data-bar={bar}
+        data-chrome-history={windowChrome !== undefined && history !== undefined ? "" : undefined}
         data-chrome-toggle={windowChrome !== undefined && toggleAvailable ? "" : undefined}
         data-height-tier={heightTier}
         data-scroll={scroll}
@@ -228,24 +243,141 @@ function Root({ children, scroll = "page", windowChrome, titleBar }: AppShellRoo
           {titleBar === undefined ? null : <div className="cairn-AppShellTitleBar">{titleBar}</div>}
           <WindowChrome.Provider value={windowChrome ?? null}>{children}</WindowChrome.Provider>
         </div>
-        {windowChrome === undefined ? null : <ChromeStrip dragRegion={windowChrome} toggle={toggleAvailable} />}
+        {windowChrome === undefined ? null : (
+          <ChromeStrip dragRegion={windowChrome} history={history} toggle={toggleAvailable} />
+        )}
         <div aria-hidden className="cairn-AppShellBackdrop" data-open={overlayOpen} onClick={closeOverlay} />
       </div>
     </ShellContext.Provider>
   );
 }
 
-// Above the sidebar the top row is the window's own: a drag region holding the sidebar toggle, which
-// keeps its place while the sidebar docks or hides.
-function ChromeStrip({ dragRegion, toggle }: Readonly<{ dragRegion: AppShellDragRegion; toggle: boolean }>) {
+function HistoryControls({
+  backLabel,
+  forwardLabel,
+  canBack,
+  canForward,
+  disabled,
+  onBack,
+  onForward,
+}: Readonly<{
+  backLabel?: string;
+  forwardLabel?: string;
+  canBack: boolean;
+  canForward: boolean;
+  disabled: boolean;
+  onBack: () => void;
+  onForward: () => void;
+}>) {
+  const messages = useCairnMessages();
+  const resolvedBackLabel = backLabel ?? messages.back;
+  const resolvedForwardLabel = forwardLabel ?? messages.forward;
+  return (
+    <span className="cairn-AppShellHistory">
+      <Tooltip content={resolvedBackLabel}>
+        <IconButton
+          aria-label={resolvedBackLabel}
+          disabled={disabled || !canBack}
+          onClick={onBack}
+          size="sm"
+          variant="ghost"
+        >
+          <Icon glyph={ChevronLeft} size="sm" />
+        </IconButton>
+      </Tooltip>
+      <Tooltip content={resolvedForwardLabel}>
+        <IconButton
+          aria-label={resolvedForwardLabel}
+          disabled={disabled || !canForward}
+          onClick={onForward}
+          size="sm"
+          variant="ghost"
+        >
+          <Icon glyph={ChevronRight} size="sm" />
+        </IconButton>
+      </Tooltip>
+    </span>
+  );
+}
+
+export type AppShellHistoryProps = Readonly<{
+  backLabel?: string;
+  forwardLabel?: string;
+  canBack: boolean;
+  canForward: boolean;
+  disabled?: boolean;
+  onBack: () => void;
+  onForward: () => void;
+}>;
+
+// Window-level back and forward controls. With window chrome they anchor beside the sidebar toggle
+// in the fixed top-left strip so collapsing the sidebar never shifts them.
+function History({
+  backLabel,
+  forwardLabel,
+  canBack,
+  canForward,
+  disabled = false,
+  onBack,
+  onForward,
+}: AppShellHistoryProps) {
+  const { desktopWindow, registerHistory } = useShell("History");
+  const handlers = useRef({ onBack, onForward });
+  useLayoutEffect(() => {
+    handlers.current = { onBack, onForward };
+  });
+  useLayoutEffect(() => {
+    if (!desktopWindow) return;
+    registerHistory({ backLabel, forwardLabel, canBack, canForward, disabled, handlers });
+  }, [desktopWindow, registerHistory, backLabel, forwardLabel, canBack, canForward, disabled]);
+  useLayoutEffect(() => {
+    if (!desktopWindow) return;
+    return () => registerHistory(undefined);
+  }, [desktopWindow, registerHistory]);
+  if (desktopWindow) return null;
+  return (
+    <HistoryControls
+      backLabel={backLabel}
+      canBack={canBack}
+      canForward={canForward}
+      disabled={disabled}
+      forwardLabel={forwardLabel}
+      onBack={onBack}
+      onForward={onForward}
+    />
+  );
+}
+
+// Above the sidebar the top row is the window's own: a drag region holding the sidebar toggle and
+// optional navigation history controls, which keep their place while the sidebar docks or hides.
+function ChromeStrip({
+  dragRegion,
+  toggle,
+  history,
+}: Readonly<{
+  dragRegion: AppShellDragRegion;
+  toggle: boolean;
+  history: HistoryRegistration | undefined;
+}>) {
   const active = useWindowActive();
   const chrome = { ...dragRegion, "data-window-active": active, "data-window-drag-region": "" };
   return (
     <>
       <div {...chrome} className="cairn-AppShellChrome" />
-      {toggle ? (
+      {toggle || history !== undefined ? (
         <div {...chrome} className="cairn-AppShellChromeToggle">
-          <NavigationToggle size="sm" />
+          {toggle ? <NavigationToggle size="sm" /> : null}
+          {history === undefined ? null : (
+            <HistoryControls
+              backLabel={history.backLabel}
+              canBack={history.canBack}
+              canForward={history.canForward}
+              disabled={history.disabled}
+              forwardLabel={history.forwardLabel}
+              onBack={() => history.handlers.current.onBack()}
+              onForward={() => history.handlers.current.onForward()}
+            />
+          )}
         </div>
       ) : null}
     </>
@@ -714,6 +846,7 @@ function NavNode({
 export const AppShell = {
   Root,
   Header,
+  History,
   Main,
   Navigation,
   NavHeader,

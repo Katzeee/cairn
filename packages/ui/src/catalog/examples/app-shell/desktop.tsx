@@ -16,10 +16,23 @@ const groups: readonly { label: string; pages: readonly Page[] }[] = [
 ];
 
 export default function AppShellDesktop() {
-  const [active, setActive] = useState("workflows");
+  const [history, setHistory] = useState(["workflows"]);
+  const [index, setIndex] = useState(0);
+  const active = history[index] ?? "workflows";
+  const navigate = (id: string) => {
+    if (id === active) return;
+    setHistory((current) => [...current.slice(0, index + 1), id]);
+    setIndex((current) => current + 1);
+  };
   const title = groups.flatMap((group) => group.pages).find(([id]) => id === active)?.[1];
   return (
     <AppShell.Root scroll="panes" windowChrome={{}}>
+      <AppShell.History
+        canBack={index > 0}
+        canForward={index < history.length - 1}
+        onBack={() => setIndex((current) => Math.max(0, current - 1))}
+        onForward={() => setIndex((current) => Math.min(history.length - 1, current + 1))}
+      />
       <AppShell.Navigation collapsible>
         {groups.map((group) => (
           <AppShell.NavGroup key={group.label} label={group.label}>
@@ -31,7 +44,7 @@ export default function AppShellDesktop() {
                 key={id}
                 onClick={(event) => {
                   event.preventDefault();
-                  setActive(id);
+                  navigate(id);
                 }}
                 badge={count}
               >

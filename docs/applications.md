@@ -44,6 +44,8 @@ A list with the detail of its selected item is a `ListDetail`; secondary informa
 
 ## Compose a view
 
+For a custom textbox that keeps a text caret and selection while its value is locked, keep `contenteditable="true"` and set `role="textbox"` and `aria-readonly="true"`. Cairn gives this state a read-only pointer, and the textbox handles blocking edits.
+
 Components expose semantic choices rather than visual ones: `variant` for action emphasis, `tone` for status, `size` of `sm`, `md`, or `lg` for controls, and text roles such as `size="label"` for typography. What each choice looks like belongs to the theme. Components accept native attributes and event handlers but no `className` or `style`, so an application's views keep the system's appearance; a needed appearance becomes a semantic variant in Cairn.
 
 Arrange content with `Box`, `Flex`, `Grid`, `Container`, and `Section`. Their spacing props take steps `"0"` to `"9"` of the theme's space scale or CSS lengths, and siblings are separated by the parent's `gap`. Responsive props accept objects such as `{ initial: "1", md: "3" }`, keyed by sm 600px, md 840px, lg 1200px, and xl 1600px, the widths at which `AppShell` also changes its navigation. Inside `AppShell.Main` they measure the main area's width; elsewhere, the window's.

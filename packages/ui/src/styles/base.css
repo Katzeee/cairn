@@ -1,3 +1,5 @@
+/* Purpose: Supplies shared theme defaults and native element presentation for Cairn applications. */
+
 @font-face {
   font-family: "JetBrains Mono";
   font-style: normal;
@@ -53,6 +55,11 @@ body {
 
 ::selection {
   background-color: var(--cairn-color-selection);
+}
+
+/* A custom textbox can keep the native caret and selection while the host locks its value. */
+:where([contenteditable="true"][role="textbox"][aria-readonly="true"]) {
+  cursor: not-allowed;
 }
 
 button,

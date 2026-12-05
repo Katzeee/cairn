@@ -607,13 +607,12 @@ function NavGroup({
     <div
       aria-labelledby={label === undefined ? undefined : id}
       className="cairn-AppShellNavGroup"
-      data-labelled={label === undefined ? undefined : ""}
       data-open={collapsible ? open : undefined}
       data-placement={placement}
       role={label === undefined ? undefined : "group"}
     >
       {label === undefined ? null : (
-        <div className="cairn-AppShellNavGroupHeader">
+        <div className={collapsible ? "cairn-NavItem cairn-AppShellNavGroupHeader" : "cairn-AppShellNavGroupHeader"}>
           {collapsible ? (
             <button
               aria-expanded={open}
@@ -812,9 +811,9 @@ function NavNode({
     ? (collapseLabel ?? messages.outlineCollapse)
     : (expandLabel ?? messages.outlineExpand);
   return (
-    <div className="cairn-AppShellNavNode" data-depth={depth} data-expanded={expandable ? expanded : undefined}>
+    <div className="cairn-AppShellNavNode" data-expanded={expandable ? expanded : undefined}>
       <ContextMenuAnchor menu={contextMenu}>
-        <div className="cairn-NavItem cairn-AppShellNavRow" data-active={active || undefined}>
+        <div className="cairn-NavItem cairn-AppShellNavRow" data-active={active || undefined} data-depth={depth}>
           <span className="cairn-AppShellNavDisclosureSlot">
             {expandable ? (
               <button

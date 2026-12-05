@@ -305,32 +305,34 @@
   flex-direction: column;
 }
 
-/* Primary unlabelled navigation groups use full text contrast; labelled groups step down to muted. */
-.cairn-AppShellNavGroup:not([data-labelled]) .cairn-NavItem {
-  color: var(--cairn-color-text);
-}
-
 .cairn-AppShellNavGroupHeader {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--cairn-space-1);
   margin-bottom: calc(var(--cairn-space-1) / 2);
+
+  &.cairn-NavItem {
+    padding: 0;
+  }
 }
 
 .cairn-AppShellNavGroupToggle {
   display: inline-flex;
+  flex: 1;
+  align-self: stretch;
   align-items: center;
   gap: var(--cairn-space-1);
   border: 0;
-  border-radius: var(--cairn-radius-indicator);
+  border-radius: var(--cairn-radius-item);
   background: transparent;
   font-family: inherit;
+  text-align: start;
   cursor: pointer;
   transition: color var(--cairn-duration-fast) var(--cairn-ease-standard);
 
-  &:hover {
-    color: var(--cairn-color-text);
+  .cairn-AppShellNavGroupHeader:hover & {
+    color: inherit;
   }
 }
 
@@ -347,6 +349,7 @@
 .cairn-AppShellNavGroupAction {
   display: inline-flex;
   align-items: center;
+  margin-inline-end: var(--cairn-space-1);
   opacity: 0;
   transition: opacity var(--cairn-duration-fast) var(--cairn-ease-standard);
 
@@ -391,6 +394,11 @@
   padding-block: 0;
   padding-inline: var(--cairn-space-1);
   min-width: 0;
+
+  /* Depth indents the controls within the row and leaves the hover surface aligned. */
+  &[data-depth] {
+    padding-inline-start: calc(var(--cairn-space-1) + attr(data-depth type(<number>), 0) * var(--cairn-space-4));
+  }
 }
 
 .cairn-AppShellNavRowMain {
@@ -487,7 +495,6 @@
   flex-direction: column;
   gap: calc(var(--cairn-space-1) / 2);
   margin-top: calc(var(--cairn-space-1) / 2);
-  padding-inline-start: var(--cairn-space-4);
 }
 
 .cairn-AppShellNavBadge {

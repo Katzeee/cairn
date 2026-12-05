@@ -3,7 +3,7 @@
   align-items: center;
   min-height: var(--cairn-item-height);
   border-radius: var(--cairn-radius-item);
-  color: var(--cairn-color-text-muted);
+  color: var(--cairn-color-text);
   text-decoration: none;
   transition-duration: var(--cairn-duration-fast);
   transition-property: background-color, color;
@@ -12,7 +12,6 @@
 
   &:hover {
     background-color: var(--cairn-color-hover);
-    color: var(--cairn-color-text);
   }
 
   &[aria-current="page"],

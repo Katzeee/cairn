@@ -44,7 +44,7 @@ A list with the detail of its selected item is a `ListDetail`; secondary informa
 
 ## Compose a view
 
-For a custom textbox that keeps a text caret and selection while its value is locked, keep `contenteditable="true"` and set `role="textbox"` and `aria-readonly="true"`. Cairn gives this state a read-only pointer, and the textbox handles blocking edits.
+For a custom textbox that keeps a text caret and selection while its value is locked, keep `contenteditable="true"` and set `role="textbox"` and `aria-readonly="true"`. Cairn shows a text pointer with a small lock, and the textbox handles blocking edits.
 
 Components expose semantic choices rather than visual ones: `variant` for action emphasis, `tone` for status, `size` of `sm`, `md`, or `lg` for controls, and text roles such as `size="label"` for typography. What each choice looks like belongs to the theme. Components accept native attributes and event handlers but no `className` or `style`, so an application's views keep the system's appearance; a needed appearance becomes a semantic variant in Cairn.
 

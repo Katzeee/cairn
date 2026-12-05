@@ -57,9 +57,10 @@ body {
   background-color: var(--cairn-color-selection);
 }
 
-/* A custom textbox can keep the native caret and selection while the host locks its value. */
+/* Intentionally use a text cursor with a lock. The reference system shows a crossed-out pencil,
+   while the text cursor also signals that users can place a caret and select text. */
 :where([contenteditable="true"][role="textbox"][aria-readonly="true"]) {
-  cursor: not-allowed;
+  cursor: url("./cursors/read-only-text.svg") 6 10, text;
 }
 
 button,

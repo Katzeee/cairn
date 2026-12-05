@@ -20,6 +20,12 @@
     background-color: var(--cairn-callout-neutral-background);
     color: var(--cairn-color-text);
   }
+
+  /* A callout without a title is a single-line notice: tighten its block padding and center its row. */
+  &:not(:has(.cairn-CalloutTitle)) {
+    align-items: center;
+    padding: var(--cairn-space-2) var(--cairn-space-3);
+  }
 }
 
 .cairn-CalloutIcon {

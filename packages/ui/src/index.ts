@@ -31,6 +31,7 @@ export { Page, type PageRootProps, type PageWidth } from "./components/page.js";
 export {
   PageBar,
   type PageBarActionProps,
+  type PageBarHistoryProps,
   type PageBarRootProps,
   type PageBarSearchProps,
   type PageBarTitleDisplay,

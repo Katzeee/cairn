@@ -15,6 +15,7 @@ export type CairnMessages = Readonly<{
   resizeList: string;
   details: string;
   back: string;
+  forward: string;
   backTo: (label: string) => string;
   dismissNotification: string;
   licenses: string;
@@ -39,6 +40,7 @@ export const defaultCairnMessages: CairnMessages = {
   resizeList: "Resize list",
   details: "Details",
   back: "Back",
+  forward: "Forward",
   backTo: (label) => `Back to ${label}`,
   dismissNotification: "Dismiss notification",
   licenses: "Licenses",

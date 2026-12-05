@@ -67,7 +67,10 @@
   &[data-tone="muted"] {
     color: var(--cairn-color-text-muted);
   }
-  &[data-tone]:not([data-tone="muted"]) {
+  &[data-tone="subtle"] {
+    color: var(--cairn-color-text-subtle);
+  }
+  &[data-tone]:not([data-tone="muted"], [data-tone="subtle"]) {
     color: var(--cairn-tone-text);
   }
 

@@ -53,9 +53,9 @@ export const components = {
   ),
   PageBar: entry(
     "layout",
-    "The bar at the top of each page: back, title, search, the page's actions, and its tabs; actions that do not fit move into More.",
+    "The bar at the top of each page: back or history, title, search, the page's actions, and its tabs; actions that do not fit move into More.",
     ["PageBar"],
-    [responsive("page-bar/section"), responsive("page-bar/detail")],
+    [responsive("page-bar/section"), responsive("page-bar/detail"), responsive("page-bar/history")],
   ),
   ListDetail: entry(
     "layout",

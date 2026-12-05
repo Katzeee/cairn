@@ -24,7 +24,7 @@
   background-color: var(--cairn-color-canvas);
   transition: border-color var(--cairn-duration-fast) var(--cairn-ease-standard);
 
-  &:has(> .cairn-PageBarBack) {
+  &:has(> :is(.cairn-PageBarBack, .cairn-PageBarHistory)) {
     grid-template:
       "back title search actions" auto
       "back subtitle search actions" auto
@@ -51,11 +51,21 @@
   margin-inline: calc(-1 * var(--cairn-space-3));
 }
 
-/* The back button sits in the gutter's edge, so the title keeps the content's line. */
-.cairn-PageBarBack {
+/* The back and history controls sit in the gutter's edge, so the title keeps the content's line. */
+.cairn-PageBarBack,
+.cairn-PageBarHistory {
   display: flex;
   grid-area: back;
+  align-items: center;
+}
+
+.cairn-PageBarBack {
   margin-left: calc(var(--cairn-space-2) - var(--cairn-page-inset));
+}
+
+.cairn-PageBarHistory {
+  gap: var(--cairn-space-1);
+  margin-left: calc(max(var(--cairn-space-2), var(--cairn-app-shell-bar-start, 0px) - var(--cairn-space-2)) - var(--page-bar-start));
 }
 
 .cairn-PageBarTitle,
@@ -101,7 +111,7 @@
     padding-bottom: 0;
   }
 
-  &:has(> .cairn-PageBarBack) {
+  &:has(> :is(.cairn-PageBarBack, .cairn-PageBarHistory)) {
     grid-template:
       "back inline search actions" var(--page-bar-row-height)
       "title title title title" auto
@@ -122,7 +132,7 @@
     content: "";
   }
 
-  & > :is(.cairn-PageBarBack, .cairn-PageBarInlineTitle, .cairn-PageBarSearch, .cairn-PageBarActions) {
+  & > :is(.cairn-PageBarBack, .cairn-PageBarHistory, .cairn-PageBarInlineTitle, .cairn-PageBarSearch, .cairn-PageBarActions) {
     position: sticky;
     top: var(--cairn-app-shell-sticky-top, 0px);
     grid-row: 1 / 4;
@@ -219,7 +229,7 @@
   }
 
   .cairn-PageBar:has(> .cairn-PageBarSearch[data-open="true"]) {
-    & > :is(.cairn-PageBarBack, .cairn-PageBarInlineTitle, .cairn-PageBarActions),
+    & > :is(.cairn-PageBarBack, .cairn-PageBarHistory, .cairn-PageBarInlineTitle, .cairn-PageBarActions),
     &[data-title-display="inline"] > :is(.cairn-PageBarTitle, .cairn-PageBarSubtitle) {
       display: none;
     }

@@ -1,11 +1,15 @@
-<!-- Purpose: Draws a text pointer for values that can be selected but cannot be edited. -->
+<!-- Purpose: Draws a crossed-out pencil for values that can be selected but cannot be edited. -->
 
-<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" shape-rendering="crispEdges">
   <defs>
-    <path id="pointer" d="M3.5 3h5M6 3v14M3.5 17h5M13.5 12v-1.5a2 2 0 0 1 4 0V12M12 12h7v6h-7z"/>
+    <path id="pencil" d="m3.5 17 1-4.8L13.4 3.3a2 2 0 0 1 2.8 0l1 1a2 2 0 0 1 0 2.8l-8.9 8.9z"/>
+    <path id="slash" d="m3 6 12 12"/>
   </defs>
   <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <use href="#pointer" stroke="#fff" stroke-width="2.75" stroke-opacity=".88"/>
-    <use href="#pointer" stroke="#303030" stroke-width="1.5"/>
+    <use href="#pencil" fill="#fafaf9" stroke="#fafaf9" stroke-width="3.25"/>
+    <use href="#pencil" stroke="#353836" stroke-width="1.5"/>
+    <path d="m12 4.7 3.8 3.8" stroke="#353836" stroke-width="1.5"/>
+    <use href="#slash" stroke="#fafaf9" stroke-width="3.25"/>
+    <use href="#slash" stroke="#353836" stroke-width="1.5"/>
   </g>
 </svg>

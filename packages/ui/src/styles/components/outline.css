@@ -54,8 +54,21 @@
 }
 
 .cairn-OutlineBulletSlot {
+  isolation: isolate;
   width: var(--outline-bullet-size);
   margin-inline-end: var(--cairn-space-2);
+
+  &::before {
+    z-index: -1;
+    clip-path: circle(calc(var(--outline-bullet-size) / 2));
+    background-color: transparent;
+    transition: background-color var(--cairn-duration-fast) var(--cairn-ease-standard);
+    content: "";
+  }
+
+  .cairn-OutlineItem[data-has-children="true"][data-expanded="false"] > .cairn-OutlineRow > &::before {
+    background-color: var(--cairn-outline-collapsed-bullet-background);
+  }
 }
 
 .cairn-OutlineChevron {
@@ -106,13 +119,7 @@
   border: var(--cairn-border-width) solid transparent;
   border-radius: var(--cairn-radius-pill);
   background: transparent;
-  transition:
-    background-color var(--cairn-duration-fast) var(--cairn-ease-standard),
-    border-color var(--cairn-duration-fast) var(--cairn-ease-standard);
-
-  .cairn-OutlineItem[data-has-children="true"][data-expanded="false"] > .cairn-OutlineRow & {
-    background-color: var(--cairn-outline-collapsed-bullet-background);
-  }
+  transition: border-color var(--cairn-duration-fast) var(--cairn-ease-standard);
 
   .cairn-OutlineItem[data-reference="true"] > .cairn-OutlineRow & {
     border-style: dashed;
@@ -124,19 +131,30 @@ button.cairn-OutlineBullet {
   cursor: pointer;
 }
 
-.cairn-OutlineDot {
-  width: var(--cairn-outline-dot-size);
-  height: var(--cairn-outline-dot-size);
-  border-radius: var(--cairn-radius-pill);
+.cairn-OutlineBulletSlot::before,
+.cairn-OutlineDot,
+.cairn-OutlinePlaceholderDot {
+  /* Give both circles the same clip box so pixel rounding cannot move their centers apart. */
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cairn-OutlineDot,
+.cairn-OutlinePlaceholderDot {
+  clip-path: circle(calc(var(--cairn-outline-dot-size) / 2));
   background-color: var(--cairn-color-text-muted);
+}
+
+.cairn-OutlineDot {
   opacity: 1;
   transition:
     background-color var(--cairn-duration-fast) var(--cairn-ease-standard),
     opacity var(--cairn-duration-fast) var(--cairn-ease-standard),
-    scale var(--cairn-duration-fast) var(--cairn-ease-standard);
+    clip-path var(--cairn-duration-fast) var(--cairn-ease-standard);
 
   button.cairn-OutlineBullet:hover & {
-    scale: 1.4;
+    clip-path: circle(calc(var(--cairn-outline-dot-size) * 0.7));
   }
 
   /* Unfocused, collapsed empty items stay visually blank until hovered, focused, or expanded. */
@@ -248,10 +266,6 @@ button.cairn-OutlineGuide {
 }
 
 .cairn-OutlinePlaceholderDot {
-  width: var(--cairn-outline-dot-size);
-  height: var(--cairn-outline-dot-size);
-  border-radius: var(--cairn-radius-pill);
-  background-color: var(--cairn-color-text-muted);
   opacity: 0.45;
   transition:
     opacity var(--cairn-duration-fast) var(--cairn-ease-standard),

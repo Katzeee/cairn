@@ -13,11 +13,12 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { ChevronDown, ChevronLeft, ChevronRight, Menu, PanelLeft } from "lucide-react";
+import { ChevronDown, ChevronRight, Menu } from "lucide-react";
 
 import { IconButton } from "./button.js";
 import { ContextMenuAnchor } from "./context-menu.js";
 import { Icon, type IconGlyph } from "./icon.js";
+import { HistoryBackGlyph, HistoryForwardGlyph, SidebarGlyph } from "./internal/app-shell-glyphs.js";
 import type { ElementProps } from "./internal/element-props.js";
 import { useCairnMessages } from "./internal/messages.js";
 import { ScrollRegion } from "./internal/scroll-region.js";
@@ -285,7 +286,7 @@ function HistoryControls({
           size="sm"
           variant="ghost"
         >
-          <Icon glyph={ChevronLeft} size="sm" />
+          <Icon glyph={HistoryBackGlyph} size="sm" />
         </IconButton>
       </Tooltip>
       <Tooltip content={resolvedForwardLabel}>
@@ -296,7 +297,7 @@ function HistoryControls({
           size="sm"
           variant="ghost"
         >
-          <Icon glyph={ChevronRight} size="sm" />
+          <Icon glyph={HistoryForwardGlyph} size="sm" />
         </IconButton>
       </Tooltip>
     </span>
@@ -562,7 +563,7 @@ function NavigationToggle({ size = "md" }: Readonly<{ size?: ControlSize }>) {
         size={size}
         variant="ghost"
       >
-        <Icon glyph={sidebar ? PanelLeft : Menu} size={size === "sm" ? "sm" : "md"} />
+        <Icon glyph={sidebar ? SidebarGlyph : Menu} size={size === "sm" ? "sm" : "md"} />
       </IconButton>
     </Tooltip>
   );

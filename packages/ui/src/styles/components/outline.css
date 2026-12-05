@@ -1,17 +1,16 @@
-/* Hierarchical outline list: frameless document rows, bullet disclosure states, clickable indent guides,
+/* Purpose: Styles hierarchical outline rows, bullet disclosure states, clickable indent guides,
    and a trailing placeholder bullet aligned to the same rail. */
 
 .cairn-Outline {
   --outline-chevron-size: var(--cairn-icon-size-sm);
   --outline-bullet-size: var(--cairn-icon-size-sm);
-  --outline-dot-size: calc(var(--cairn-space-1) * 1.5);
   --outline-indent: calc(var(--outline-bullet-size) + var(--cairn-space-2));
 
   display: flex;
   flex-direction: column;
   margin-inline-start: calc(var(--outline-chevron-size) * -1);
   color: var(--cairn-color-text);
-  font: var(--cairn-weight-regular) var(--cairn-text-body-large-size) / var(--cairn-text-body-large-line-height)
+  font: var(--cairn-weight-regular) var(--cairn-outline-font-size) / var(--cairn-text-body-large-line-height)
     var(--cairn-font-interface);
 }
 
@@ -112,7 +111,7 @@
     border-color var(--cairn-duration-fast) var(--cairn-ease-standard);
 
   .cairn-OutlineItem[data-has-children="true"][data-expanded="false"] > .cairn-OutlineRow & {
-    background-color: var(--cairn-color-selected);
+    background-color: var(--cairn-outline-collapsed-bullet-background);
   }
 
   .cairn-OutlineItem[data-reference="true"] > .cairn-OutlineRow & {
@@ -123,21 +122,22 @@
 
 button.cairn-OutlineBullet {
   cursor: pointer;
-
-  &:hover {
-    background-color: var(--cairn-color-hover);
-  }
 }
 
 .cairn-OutlineDot {
-  width: var(--outline-dot-size);
-  height: var(--outline-dot-size);
+  width: var(--cairn-outline-dot-size);
+  height: var(--cairn-outline-dot-size);
   border-radius: var(--cairn-radius-pill);
   background-color: var(--cairn-color-text-muted);
   opacity: 1;
   transition:
     background-color var(--cairn-duration-fast) var(--cairn-ease-standard),
-    opacity var(--cairn-duration-fast) var(--cairn-ease-standard);
+    opacity var(--cairn-duration-fast) var(--cairn-ease-standard),
+    scale var(--cairn-duration-fast) var(--cairn-ease-standard);
+
+  button.cairn-OutlineBullet:hover & {
+    scale: 1.4;
+  }
 
   /* Unfocused, collapsed empty items stay visually blank until hovered, focused, or expanded. */
   .cairn-OutlineItem[data-empty="true"]:not([data-expanded="true"]) > .cairn-OutlineRow:not(:focus-within) & {
@@ -153,6 +153,12 @@ button.cairn-OutlineBullet {
   .cairn-OutlineRow:focus-within & {
     background-color: var(--cairn-color-text);
     opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cairn-OutlineDot {
+    transition-property: background-color, opacity;
   }
 }
 
@@ -242,8 +248,8 @@ button.cairn-OutlineGuide {
 }
 
 .cairn-OutlinePlaceholderDot {
-  width: var(--outline-dot-size);
-  height: var(--outline-dot-size);
+  width: var(--cairn-outline-dot-size);
+  height: var(--cairn-outline-dot-size);
   border-radius: var(--cairn-radius-pill);
   background-color: var(--cairn-color-text-muted);
   opacity: 0.45;

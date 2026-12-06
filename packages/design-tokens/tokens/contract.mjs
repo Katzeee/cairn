@@ -1,5 +1,4 @@
-// The semantic contract between themes and components. Components read only the
-// tokens declared here; every theme assigns every color, tone, and theme token.
+// Purpose: Defines the semantic tokens and component forms that themes provide.
 
 const group = (title, description, tokens) => ({ title, description, tokens });
 
@@ -161,7 +160,7 @@ export const themeTokens = Object.values(themeTokenGroups).flatMap((entry) => Ob
 export const componentTokens = {
   "button-secondary-background": "Secondary button fill.",
   "button-secondary-hover-background": "Hovered secondary button fill.",
-  "callout-neutral-background": "Fill of a neutral callout.",
+  "callout-neutral-background": "Fill of a callout on a neutral surface.",
   "callout-radius": "Corner radius of a callout.",
   "card-padding-sm": "Padding of a small card.",
   "card-padding-md": "Padding of a default card.",
@@ -204,6 +203,10 @@ export const componentTokens = {
 // Read as --cairn-<component>-form. A component that draws more than one form lists them here, and a
 // theme picks one; the component's stylesheet draws each. The first form is the default.
 export const componentForms = {
+  callout: {
+    tinted: "A status-tinted surface for non-neutral callouts.",
+    "neutral-surface": "A quiet outlined surface with the status shown in the foreground.",
+  },
   tabs: {
     underline: "An accent line under the selected tab.",
     pill: "The selected tab on a filled background.",

@@ -1,3 +1,5 @@
+// Purpose: Defines the Patina theme for focused desktop tools.
+
 import { hueColors, scales, tone } from "../palette.mjs";
 import forest from "./forest.mjs";
 
@@ -122,7 +124,7 @@ export default {
     "duration-panel": "200ms",
     "ease-standard": "cubic-bezier(0.165, 0.84, 0.44, 1)",
   },
-  forms: { tabs: "pill" },
+  forms: { callout: "neutral-surface", tabs: "pill" },
   components: {
     ...forest.components,
     "button-secondary-background": "light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1))",

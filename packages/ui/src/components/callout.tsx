@@ -1,3 +1,5 @@
+// Purpose: Composes inline notices and the actions that resolve them.
+
 import type { ReactNode } from "react";
 
 import { Button } from "./button.js";
@@ -36,9 +38,7 @@ function Text(props: ElementProps<"p">) {
   return <p {...props} className="cairn-CalloutText" />;
 }
 
-// Steps that resolve the condition, as Callout.Action. Where the callout has room they follow the text
-// with the primary last, at the trailing edge; where it does not they sit below the text with the
-// primary first, where the reader's eye returns.
+// Actions sit under titled callouts. A titleless notice can place them next to the text when it has room.
 function Actions({ children }: Readonly<{ children: ReactNode }>) {
   return <div className="cairn-CalloutActions">{children}</div>;
 }
@@ -54,12 +54,10 @@ export type CalloutActionProps = Readonly<{
 
 function Action({ label, icon, onSelect, priority = "default", disabled }: CalloutActionProps) {
   return (
-    <span className="cairn-CalloutAction" data-priority={priority}>
-      <Button disabled={disabled} onClick={onSelect} size="sm" variant={priority === "primary" ? "secondary" : "ghost"}>
-        {icon === undefined ? null : <Glyph glyph={icon} size="sm" />}
-        {label}
-      </Button>
-    </span>
+    <Button disabled={disabled} onClick={onSelect} size="sm" variant={priority === "primary" ? "secondary" : "ghost"}>
+      {icon === undefined ? null : <Glyph glyph={icon} size="sm" />}
+      {label}
+    </Button>
   );
 }
 

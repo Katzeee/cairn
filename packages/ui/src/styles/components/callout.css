@@ -1,6 +1,8 @@
-/* The callout measures itself: where it has room the actions follow the body on its line, and below
-   Primer's 500 pixels they sit under the body, aligned with its text. */
+/* Purpose: Styles notice surfaces, status icons, and responsive action placement. */
+
 .cairn-Callout {
+  --cairn-callout-body-inset: 0px;
+
   container: cairn-callout / inline-size;
   display: flex;
   flex-wrap: wrap;
@@ -16,9 +18,15 @@
   line-height: var(--cairn-text-label-line-height);
 
   &[data-tone="neutral"] {
-    border-color: transparent;
-    background-color: var(--cairn-color-surface-muted);
-    color: var(--cairn-color-text);
+    background-color: var(--cairn-callout-neutral-background);
+  }
+
+  &:has(> .cairn-CalloutIcon) {
+    --cairn-callout-body-inset: calc(var(--cairn-icon-size-sm) + var(--cairn-space-3));
+  }
+
+  &:not([data-tone="neutral"], :has(> .cairn-CalloutIcon)) {
+    color: var(--cairn-tone-text);
   }
 
   /* A callout without a title is a single-line notice: tighten its block padding and center its row. */
@@ -28,10 +36,18 @@
   }
 }
 
+@container style(--cairn-callout-form: neutral-surface) {
+  .cairn-Callout {
+    background-color: var(--cairn-callout-neutral-background);
+  }
+}
+
 .cairn-CalloutIcon {
   display: flex;
   flex-shrink: 0;
   align-items: center;
+  justify-content: center;
+  width: var(--cairn-icon-size-sm);
   height: 1lh;
   color: var(--cairn-tone-text);
 
@@ -46,7 +62,7 @@
   flex-direction: column;
   gap: var(--cairn-space-1);
   /* Beside an icon the body never wraps below it. */
-  min-width: min(16rem, calc(100% - var(--cairn-space-3) - 16px));
+  min-width: min(16rem, calc(100% - var(--cairn-callout-body-inset)));
 }
 
 .cairn-CalloutTitle {
@@ -63,28 +79,26 @@
 }
 
 .cairn-CalloutActions {
+  --cairn-callout-actions-basis: auto;
+  --cairn-callout-actions-inset: 0px;
+
   display: flex;
+  flex-basis: var(--cairn-callout-actions-basis);
   flex-wrap: wrap;
   gap: var(--cairn-space-2);
+  max-width: 100%;
   margin-inline-start: auto;
-}
+  padding-inline-start: var(--cairn-callout-actions-inset);
 
-/* The primary action sits last at the trailing edge, first below the text. */
-.cairn-CalloutAction[data-priority="primary"] {
-  order: 1;
+  .cairn-Callout:has(> .cairn-CalloutBody > .cairn-CalloutTitle) > & {
+    --cairn-callout-actions-basis: 100%;
+    --cairn-callout-actions-inset: var(--cairn-callout-body-inset);
+  }
 }
 
 @container cairn-callout (max-width: 31.25rem) {
   .cairn-CalloutActions {
-    flex-basis: 100%;
-    margin-inline-start: 0;
-
-    .cairn-Callout:has(> .cairn-CalloutIcon) > & {
-      padding-inline-start: calc(16px + var(--cairn-space-3));
-    }
-  }
-
-  .cairn-CalloutAction[data-priority="primary"] {
-    order: -1;
+    --cairn-callout-actions-basis: 100%;
+    --cairn-callout-actions-inset: var(--cairn-callout-body-inset);
   }
 }

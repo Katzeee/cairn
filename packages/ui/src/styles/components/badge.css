@@ -27,8 +27,65 @@
 
   /* Rides along body text without growing its line box. */
   &[data-size="sm"] {
+    gap: calc(var(--cairn-space-1) / 2);
     padding-block: 0;
     padding-inline: calc(var(--cairn-space-1) * 1.5);
     border-color: transparent;
+  }
+
+  &[data-removable="true"] {
+    padding-inline-end: calc(var(--cairn-space-1) * 1);
+  }
+
+  &[data-size="sm"][data-removable="true"] {
+    padding-inline-end: calc(var(--cairn-space-1) * 0.5);
+  }
+
+  &[data-disabled="true"] {
+    opacity: var(--cairn-disabled-opacity);
+  }
+}
+
+.cairn-BadgeAction,
+.cairn-BadgeRemove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--cairn-radius-pill);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--cairn-duration-fast) var(--cairn-ease-standard),
+    color var(--cairn-duration-fast) var(--cairn-ease-standard),
+    opacity var(--cairn-duration-fast) var(--cairn-ease-standard);
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.cairn-BadgeAction {
+  &:hover:not(:disabled) {
+    color: var(--cairn-color-text);
+    text-decoration: underline;
+    text-underline-offset: calc(var(--cairn-space-1) / 2);
+  }
+}
+
+.cairn-BadgeRemove {
+  width: var(--cairn-text-caption-line-height);
+  height: var(--cairn-text-caption-line-height);
+  opacity: 0.7;
+
+  &:hover:not(:disabled) {
+    background-color: var(--cairn-color-hover);
+    color: var(--cairn-color-text);
+    opacity: 1;
   }
 }

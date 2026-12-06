@@ -54,9 +54,15 @@
 }
 
 .cairn-OutlineBulletSlot {
+  --outline-collapsed-marker-background: var(--cairn-outline-collapsed-bullet-background);
+
   isolation: isolate;
   width: var(--outline-bullet-size);
   margin-inline-end: var(--cairn-space-2);
+
+  &[data-hue] {
+    --outline-collapsed-marker-background: var(--cairn-hue-subtle);
+  }
 
   &::before {
     z-index: -1;
@@ -66,8 +72,8 @@
     content: "";
   }
 
-  .cairn-OutlineItem[data-has-children="true"][data-expanded="false"] > .cairn-OutlineRow > &::before {
-    background-color: var(--cairn-outline-collapsed-bullet-background);
+  .cairn-OutlineItem[data-marker="dot"][data-has-children="true"][data-expanded="false"] > .cairn-OutlineRow > &::before {
+    background-color: var(--outline-collapsed-marker-background);
   }
 }
 
@@ -120,23 +126,14 @@
   border: var(--cairn-border-width) solid transparent;
   border-radius: var(--cairn-radius-pill);
   background: transparent;
-  transition:
-    border-color var(--cairn-duration-fast) var(--cairn-ease-standard),
-    background-color var(--cairn-duration-fast) var(--cairn-ease-standard);
-
-  &[data-hue] {
-    border-color: transparent;
-    background-color: var(--cairn-hue-subtle);
-  }
+  transition: border-color var(--cairn-duration-fast) var(--cairn-ease-standard);
 
   &[data-marker="tag"] {
     border-color: var(--cairn-color-text-muted);
-    background-color: transparent;
     color: var(--cairn-color-text-muted);
 
-    &[data-hue] {
+    .cairn-OutlineBulletSlot[data-hue] > & {
       border-color: var(--cairn-hue-solid);
-      background-color: transparent;
       color: var(--cairn-hue-text);
     }
   }
@@ -145,7 +142,7 @@
     border-style: dashed;
     border-color: var(--cairn-color-text-subtle);
 
-    &[data-hue] {
+    .cairn-OutlineBulletSlot[data-hue] > & {
       border-color: var(--cairn-hue-solid);
     }
   }
@@ -205,14 +202,16 @@ button.cairn-OutlineBullet {
     opacity: 0.45;
   }
 
-  .cairn-OutlineItem[data-has-children="true"][data-expanded="false"] > .cairn-OutlineRow &,
-  .cairn-OutlineItem[data-empty="true"][data-expanded="true"] > .cairn-OutlineRow &,
-  .cairn-OutlineRow:focus-within & {
+  :where(
+      .cairn-OutlineItem[data-has-children="true"][data-expanded="false"] > .cairn-OutlineRow,
+      .cairn-OutlineItem[data-empty="true"][data-expanded="true"] > .cairn-OutlineRow,
+      .cairn-OutlineRow:focus-within
+    ) & {
     background-color: var(--cairn-color-text);
     opacity: 1;
   }
 
-  .cairn-OutlineBullet[data-hue] > & {
+  .cairn-OutlineBulletSlot[data-hue] & {
     background-color: var(--cairn-hue-solid);
     opacity: 1;
   }

@@ -112,12 +112,11 @@ function Item({
               </button>
             ) : null}
           </span>
-          <span className="cairn-OutlineBulletSlot">
+          <span className="cairn-OutlineBulletSlot" data-hue={hue}>
             {onBulletClick !== undefined ? (
               <button
                 aria-label={resolvedBulletLabel}
                 className="cairn-OutlineBullet cairn-Focusable"
-                data-hue={hue}
                 data-marker={marker}
                 onClick={onBulletClick}
                 tabIndex={-1}
@@ -126,7 +125,7 @@ function Item({
                 {bulletGlyph}
               </button>
             ) : (
-              <span aria-hidden className="cairn-OutlineBullet" data-hue={hue} data-marker={marker}>
+              <span aria-hidden className="cairn-OutlineBullet" data-marker={marker}>
                 {bulletGlyph}
               </span>
             )}

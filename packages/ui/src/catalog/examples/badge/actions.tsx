@@ -1,8 +1,14 @@
 import { useState } from "react";
 import { Badge, Flex, Text } from "@cairn/ui";
 
+const INITIAL = [
+  { name: "planning", hue: "blue" as const },
+  { name: "roadmap", hue: "violet" as const },
+  { name: "q4", hue: "teal" as const },
+];
+
 export default function BadgeActions() {
-  const [tags, setTags] = useState(["planning", "roadmap", "q4"]);
+  const [tags, setTags] = useState(INITIAL);
   const [selected, setSelected] = useState<string>();
 
   return (
@@ -10,13 +16,15 @@ export default function BadgeActions() {
       <Flex align="center" gap="1" wrap="wrap">
         {tags.map((tag) => (
           <Badge
-            key={tag}
-            onRemove={() => setTags((current) => current.filter((item) => item !== tag))}
-            onSelect={() => setSelected(tag)}
-            removeLabel={`Remove #${tag}`}
+            hue={tag.hue}
+            key={tag.name}
+            onRemove={() => setTags((current) => current.filter((item) => item.name !== tag.name))}
+            onSelect={() => setSelected(tag.name)}
+            prefix="#"
+            removeLabel={`Remove #${tag.name}`}
             size="sm"
           >
-            #{tag}
+            {tag.name}
           </Badge>
         ))}
       </Flex>

@@ -110,6 +110,7 @@
 }
 
 .cairn-OutlineBullet {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -119,16 +120,54 @@
   border: var(--cairn-border-width) solid transparent;
   border-radius: var(--cairn-radius-pill);
   background: transparent;
-  transition: border-color var(--cairn-duration-fast) var(--cairn-ease-standard);
+  transition:
+    border-color var(--cairn-duration-fast) var(--cairn-ease-standard),
+    background-color var(--cairn-duration-fast) var(--cairn-ease-standard);
+
+  &[data-hue] {
+    border-color: transparent;
+    background-color: var(--cairn-hue-subtle);
+  }
+
+  &[data-marker="tag"] {
+    border-color: var(--cairn-color-text-muted);
+    background-color: transparent;
+    color: var(--cairn-color-text-muted);
+
+    &[data-hue] {
+      border-color: var(--cairn-hue-solid);
+      background-color: transparent;
+      color: var(--cairn-hue-text);
+    }
+  }
 
   .cairn-OutlineItem[data-reference="true"] > .cairn-OutlineRow & {
     border-style: dashed;
     border-color: var(--cairn-color-text-subtle);
+
+    &[data-hue] {
+      border-color: var(--cairn-hue-solid);
+    }
   }
 }
 
 button.cairn-OutlineBullet {
   cursor: pointer;
+}
+
+.cairn-OutlineGlyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--cairn-text-caption-size);
+  font-weight: var(--cairn-weight-semibold);
+  line-height: 1;
+  pointer-events: none;
+  transition: transform var(--cairn-duration-fast) var(--cairn-ease-standard);
+
+  button.cairn-OutlineBullet:hover & {
+    transform: scale(1.1);
+  }
 }
 
 .cairn-OutlineBulletSlot::before,
@@ -172,6 +211,11 @@ button.cairn-OutlineBullet {
     background-color: var(--cairn-color-text);
     opacity: 1;
   }
+
+  .cairn-OutlineBullet[data-hue] > & {
+    background-color: var(--cairn-hue-solid);
+    opacity: 1;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -194,6 +238,18 @@ button.cairn-OutlineBullet {
   flex: 1 1 auto;
   min-width: 0;
   overflow-wrap: break-word;
+
+  .cairn-OutlineBody:has(> .cairn-OutlineTags) > & {
+    flex: 0 1 auto;
+  }
+}
+
+.cairn-OutlineTags {
+  display: inline-flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cairn-space-1);
 }
 
 .cairn-OutlineTrailing {
@@ -202,6 +258,7 @@ button.cairn-OutlineBullet {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--cairn-space-1);
+  margin-inline-start: auto;
 }
 
 .cairn-OutlineChildren {

@@ -31,18 +31,48 @@
     padding-block: 0;
     padding-inline: calc(var(--cairn-space-1) * 1.5);
     border-color: transparent;
+
+    &[data-tone="neutral"] {
+      background-color: var(--cairn-tone-subtle);
+    }
   }
 
-  &[data-removable="true"] {
+  &[data-prefixed="true"] {
+    gap: calc(var(--cairn-space-1) / 2);
+    border-radius: var(--cairn-radius-indicator);
+  }
+
+  &[data-removable="true"]:not([data-prefixed="true"]) {
     padding-inline-end: calc(var(--cairn-space-1) * 1);
   }
 
-  &[data-size="sm"][data-removable="true"] {
+  &[data-size="sm"][data-removable="true"]:not([data-prefixed="true"]) {
     padding-inline-end: calc(var(--cairn-space-1) * 0.5);
   }
 
   &[data-disabled="true"] {
     opacity: var(--cairn-disabled-opacity);
+  }
+}
+
+.cairn-BadgePrefix {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--cairn-text-caption-size);
+}
+
+.cairn-BadgePrefixGlyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.75;
+  transition: opacity var(--cairn-duration-fast) var(--cairn-ease-standard);
+
+  .cairn-Badge:not([data-disabled="true"]):hover .cairn-BadgePrefix[data-hover-remove="true"] > &,
+  .cairn-Badge:not([data-disabled="true"]) .cairn-BadgePrefix[data-hover-remove="true"]:focus-within > & {
+    opacity: 0;
   }
 }
 
@@ -54,7 +84,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: var(--cairn-radius-pill);
+  border-radius: var(--cairn-radius-indicator);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -70,22 +100,36 @@
   }
 }
 
-.cairn-BadgeAction {
-  &:hover:not(:disabled) {
-    color: var(--cairn-color-text);
-    text-decoration: underline;
-    text-underline-offset: calc(var(--cairn-space-1) / 2);
-  }
-}
-
 .cairn-BadgeRemove {
   width: var(--cairn-text-caption-line-height);
   height: var(--cairn-text-caption-line-height);
   opacity: 0.7;
 
   &:hover:not(:disabled) {
-    background-color: var(--cairn-color-hover);
-    color: var(--cairn-color-text);
+    color: var(--cairn-danger-text);
     opacity: 1;
+  }
+}
+
+.cairn-BadgePrefixRemove {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+
+  .cairn-Badge:not([data-disabled="true"]):hover &,
+  &:focus-visible {
+    opacity: 1;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .cairn-Badge:not([data-disabled="true"]) .cairn-BadgePrefix[data-hover-remove="true"] > .cairn-BadgePrefixGlyph {
+    opacity: 0;
+  }
+
+  .cairn-Badge:not([data-disabled="true"]) .cairn-BadgePrefixRemove {
+    opacity: 0.85;
   }
 }

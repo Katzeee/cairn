@@ -28,7 +28,13 @@ export {
   type AppShellNavNodeProps,
   type AppShellRootProps,
 } from "./components/app-shell.js";
-export { Page, type PageRootProps, type PageWidth } from "./components/page.js";
+export {
+  Page,
+  type PageContentProps,
+  type PageContentSpacing,
+  type PageRootProps,
+  type PageWidth,
+} from "./components/page.js";
 export {
   PageBar,
   type PageBarActionProps,
@@ -48,6 +54,7 @@ export { List, type ListItemProps, type ListRootProps } from "./components/list.
 export {
   Outline,
   type OutlineItemProps,
+  type OutlineMarker,
   type OutlinePlaceholderProps,
   type OutlineRootProps,
 } from "./components/outline.js";

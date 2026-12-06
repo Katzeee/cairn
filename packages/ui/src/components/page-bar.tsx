@@ -345,6 +345,12 @@ function BackButton({ label, onSelect }: Readonly<{ label: string; onSelect: () 
   );
 }
 
+// Path navigation pinned in the bar's top row above a large title; yields to the inline title on scroll.
+function PageBarBreadcrumbs({ children }: Readonly<{ children: ReactNode }>) {
+  usePageBar("Breadcrumbs");
+  return <div className="cairn-PageBarBreadcrumbs">{children}</div>;
+}
+
 // Page-level contextual banner rendered above a large page title (or below an inline bar).
 function Banner({ children }: Readonly<{ children: ReactNode }>) {
   usePageBar("Banner");
@@ -362,7 +368,7 @@ function Title({ children, contextMenu }: Readonly<{ children: ReactNode; contex
 
 function Subtitle({ children }: Readonly<{ children: ReactNode }>) {
   usePageBar("Subtitle");
-  return <p className="cairn-PageBarSubtitle">{children}</p>;
+  return <div className="cairn-PageBarSubtitle">{children}</div>;
 }
 
 // The page's sibling pages, or the views it switches between, ride in the bar's last row, so they
@@ -484,4 +490,15 @@ function Action({ label, icon, onSelect, priority = "default", disabled = false 
   return <span hidden ref={marker} />;
 }
 
-export const PageBar = { Root, Back, Banner, Title, Subtitle, Search, Action, TabNav: PageBarTabNav, TabList };
+export const PageBar = {
+  Root,
+  Back,
+  Breadcrumbs: PageBarBreadcrumbs,
+  Banner,
+  Title,
+  Subtitle,
+  Search,
+  Action,
+  TabNav: PageBarTabNav,
+  TabList,
+};

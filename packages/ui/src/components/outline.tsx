@@ -6,6 +6,9 @@ import type { MouseEvent, ReactNode } from "react";
 import { ContextMenuAnchor } from "./context-menu.js";
 import { Icon } from "./icon.js";
 import { useCairnMessages } from "./internal/messages.js";
+import type { Hue } from "./internal/variants.js";
+
+export type OutlineMarker = "dot" | "tag";
 
 export type OutlineRootProps = Readonly<{
   label?: string;
@@ -30,12 +33,15 @@ export type OutlineItemProps = Readonly<{
   empty?: boolean;
   reference?: boolean;
   selected?: boolean;
+  marker?: OutlineMarker;
+  hue?: Hue;
   onToggleExpand?: () => void;
   onBulletClick?: (event: MouseEvent<HTMLButtonElement>) => void;
   bulletLabel?: string;
   expandLabel?: string;
   collapseLabel?: string;
   content: ReactNode;
+  tags?: ReactNode;
   trailing?: ReactNode;
   contextMenu?: ReactNode;
   children?: ReactNode;
@@ -48,12 +54,15 @@ function Item({
   empty = false,
   reference = false,
   selected = false,
+  marker = "dot",
+  hue,
   onToggleExpand,
   onBulletClick,
   bulletLabel,
   expandLabel,
   collapseLabel,
   content,
+  tags,
   trailing,
   contextMenu,
   children,
@@ -65,6 +74,14 @@ function Item({
   const collapsible = onToggleExpand !== undefined;
   const showChildren = expanded && children != null;
   const toggleLabel = expanded ? resolvedCollapseLabel : resolvedExpandLabel;
+  const bulletGlyph =
+    marker === "tag" ? (
+      <span aria-hidden className="cairn-OutlineGlyph">
+        #
+      </span>
+    ) : (
+      <span aria-hidden className="cairn-OutlineDot" />
+    );
 
   return (
     <div
@@ -73,6 +90,7 @@ function Item({
       data-empty={empty || undefined}
       data-expanded={collapsible ? expanded : undefined}
       data-has-children={hasChildren || undefined}
+      data-marker={marker}
       data-reference={reference || undefined}
       data-selected={selected || undefined}
       role="listitem"
@@ -99,20 +117,34 @@ function Item({
               <button
                 aria-label={resolvedBulletLabel}
                 className="cairn-OutlineBullet cairn-Focusable"
+                data-hue={hue}
+                data-marker={marker}
                 onClick={onBulletClick}
                 tabIndex={-1}
                 type="button"
               >
-                <span aria-hidden className="cairn-OutlineDot" />
+                {bulletGlyph}
               </button>
             ) : (
-              <span aria-hidden className="cairn-OutlineBullet">
-                <span className="cairn-OutlineDot" />
+              <span aria-hidden className="cairn-OutlineBullet" data-hue={hue} data-marker={marker}>
+                {bulletGlyph}
               </span>
             )}
           </span>
-          <div className="cairn-OutlineBody">
+          <div
+            className="cairn-OutlineBody"
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) {
+                const textbox = event.currentTarget.querySelector<HTMLElement>('[role="textbox"]');
+                if (textbox !== null) {
+                  event.preventDefault();
+                  textbox.focus();
+                }
+              }
+            }}
+          >
             <div className="cairn-OutlineContent">{content}</div>
+            {tags == null ? null : <span className="cairn-OutlineTags">{tags}</span>}
             {trailing == null ? null : <span className="cairn-OutlineTrailing">{trailing}</span>}
           </div>
         </div>

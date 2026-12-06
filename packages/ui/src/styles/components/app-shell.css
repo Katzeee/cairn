@@ -1,5 +1,11 @@
-/* Grid, drag region, and page-bar clearance follow the same interpolated edge. */
+/* The grid and drag region share one interpolated edge. */
 @property --app-shell-column {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --app-shell-pane-row-start {
   syntax: "<length>";
   inherits: true;
   initial-value: 0px;
@@ -10,18 +16,21 @@
   --app-shell-sidebar-width: var(--cairn-sidebar-width);
   --app-shell-rail-width: calc(var(--cairn-control-height-lg) + var(--cairn-space-5) * 2);
   --app-shell-overlay-top: var(--cairn-safe-area-top);
-  --app-shell-column: 0px;
+  --app-shell-column-target: 0px;
+  --app-shell-column: var(--app-shell-column-target);
 
   /* No container type here: containment would make the shell, not the viewport, hold the overlay. */
   background-color: var(--cairn-color-canvas);
-  transition: --app-shell-column var(--cairn-duration-panel) var(--cairn-ease-standard);
+  transition:
+    --app-shell-column var(--cairn-duration-panel) var(--cairn-ease-standard),
+    --app-shell-pane-row-start var(--cairn-duration-panel) var(--cairn-ease-standard);
 
   &[data-column="sidebar"] {
-    --app-shell-column: var(--app-shell-sidebar-width);
+    --app-shell-column-target: var(--app-shell-sidebar-width);
   }
 
   &[data-column="rail"] {
-    --app-shell-column: var(--app-shell-rail-width);
+    --app-shell-column-target: var(--app-shell-rail-width);
   }
 
   &:has(> .cairn-AppShellFrame > .cairn-AppShellHeader) {
@@ -45,6 +54,13 @@
       calc(var(--cairn-titlebar-inset-left) + var(--cairn-space-2))
     );
     --app-shell-chrome-leading: var(--cairn-titlebar-inset-left);
+    --app-shell-chrome-row-start: calc(var(--app-shell-chrome-leading) + var(--cairn-space-4));
+
+    /* Resolve clearance at each endpoint so the row moves throughout the sidebar transition. */
+    --app-shell-pane-row-start: max(
+      calc(var(--app-shell-column-target) + var(--cairn-page-inset)),
+      var(--app-shell-chrome-row-start)
+    );
   }
 
   &[data-chrome-toggle] {
@@ -101,7 +117,8 @@
   & .cairn-PageBar {
     --cairn-app-shell-bar-height: var(--cairn-titlebar-height);
     --cairn-app-shell-bar-padding-block: 0px;
-    --cairn-app-shell-bar-start: calc(var(--app-shell-chrome-leading) + var(--cairn-space-4) - var(--app-shell-column));
+    --cairn-app-shell-bar-start: calc(var(--app-shell-chrome-row-start) - var(--app-shell-column));
+    --cairn-app-shell-pane-bar-start: calc(var(--app-shell-pane-row-start) - var(--app-shell-column));
     --cairn-app-shell-bar-end: calc(var(--cairn-titlebar-inset-right) + var(--cairn-space-5));
   }
 }

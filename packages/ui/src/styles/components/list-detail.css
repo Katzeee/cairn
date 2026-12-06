@@ -75,6 +75,7 @@
 
   & > .cairn-ListDetailDetail .cairn-PageBar {
     --cairn-app-shell-bar-start: 0px;
+    --cairn-app-shell-pane-bar-start: var(--cairn-page-inset);
   }
 }
 

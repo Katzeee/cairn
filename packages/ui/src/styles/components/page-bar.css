@@ -27,6 +27,7 @@
 
   &[data-row-alignment="pane"] {
     --page-bar-gutter: var(--cairn-page-inset);
+    --page-bar-start: var(--cairn-app-shell-pane-bar-start, var(--page-bar-gutter));
   }
 
   &:has(> .cairn-PageBarBack) {

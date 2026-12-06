@@ -64,6 +64,7 @@ export { Code, Heading, Kbd, Text, type CodeProps, type HeadingProps, type KbdPr
 export { Link, type LinkProps } from "./components/link.js";
 
 export { Badge, type BadgeProps } from "./components/badge.js";
+export { Chip, type ChipProps } from "./components/chip.js";
 export { Status, type StatusProps } from "./components/status.js";
 export { Breadcrumbs, type BreadcrumbItem } from "./components/breadcrumbs.js";
 export { Button, IconButton, type ButtonProps, type ButtonVariant, type IconButtonProps } from "./components/button.js";

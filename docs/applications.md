@@ -67,9 +67,11 @@ Choose feedback by how long it lasts and what it describes. `Status` shows the o
 
 Regions that scroll, such as the main area of an `AppShell` with `scroll="panes"` or the panes of a `ListDetail`, scroll themselves under an overlay scrollbar, so their content keeps its width as it grows.
 
-Use `Badge size="sm"` for labels that share a line with body text. Pass a `prefix` to identify the label with a glyph. When the application also supplies `onRemove`, the removal action takes that same slot on hover or keyboard focus.
+Use `Chip` for items such as applied tags or recipients. `onSelect` activates the item, `onRemove` removes it from the current set, and `removeLabel` names that action for assistive technology. These are the capabilities shared by [Material's Input Chip](https://developer.android.com/develop/ui/compose/components/chip#input_chip) and [Primer's Token](https://primer.style/product/components/token/).
 
-Pass inline content to `Outline.Item` when it has `tags`. The text and badges wrap together, and each badge can move to the following line on its own. For a single-paragraph editor, style its host and editable paragraph as inline boxes so they share the same text flow.
+Use `Chip inline` when a chip shares a line with text or other compact content. A chip can display a glyph in its `prefix`. When an inline chip has both a prefix and a removal action, the remove button takes the prefix's place on hover or keyboard focus and is visible on touch. Other removable chips show a trailing removal button.
+
+Pass inline content to `Outline.Item` when it has `tags`. The text and chips wrap together, and each chip can move to the following line on its own. For a single-paragraph editor, style its host and editable paragraph as inline boxes so they share the same text flow.
 
 ## Connect a host
 

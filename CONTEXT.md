@@ -76,6 +76,12 @@ _Avoid_: Tabs, for links that change the page; navigation, which means the appli
 Secondary information about the content, such as the selected item's properties, beside it where there is room and over it as a sheet where not.
 _Avoid_: Panel, which names the surface of menus and popovers; sidebar, which holds destinations.
 
+**Chip**:
+A compact representation of an item such as a tag, recipient, or selected option, which can be activated or removed when the application allows it.
+
+**Inline chip**:
+A chip that shares a line with surrounding content, such as a tag on an outline row.
+
 **Row**:
 One entry of a list: a title with an optional description, and at its trailing edge a value, a status, an action of its own, or the control it labels. A row that opens something acts as a whole.
 _Avoid_: Cell, list tile.
@@ -96,7 +102,7 @@ _Avoid_: Placement, emphasis, variant, for this importance.
 The ongoing state of a process or service, such as a connection, shown for as long as the state lasts.
 
 **Badge**:
-A label attached to content, colored by a tone for its state, such as a record's review state, or by a hue for its category, such as the application it belongs to.
+A passive label attached to content that describes its state or category.
 
 **Hue**:
 A color without meaning that tells categories apart, such as labels or authors.

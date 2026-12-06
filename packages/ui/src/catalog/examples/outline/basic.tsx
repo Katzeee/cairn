@@ -1,7 +1,7 @@
 // Purpose: Shows an outline with nested rows and actions attached to the parent row.
 
 import { useState } from "react";
-import { Badge, ContextMenu, Outline } from "@cairn/ui";
+import { Badge, Chip, ContextMenu, Outline } from "@cairn/ui";
 
 export default function OutlineBasic() {
   const [expanded, setExpanded] = useState(true);
@@ -24,12 +24,12 @@ export default function OutlineBasic() {
           depth={1}
           tags={
             <>
-              <Badge hue="teal" prefix="#" size="sm">
+              <Chip hue="teal" inline prefix="#">
                 Planning
-              </Badge>
-              <Badge hue="violet" prefix="#" size="sm">
+              </Chip>
+              <Chip hue="violet" inline prefix="#">
                 Roadmap
-              </Badge>
+              </Chip>
             </>
           }
         />

@@ -1,7 +1,7 @@
-// Purpose: Demonstrates choosing and removing compact category badges.
+// Purpose: Demonstrates activating and removing chips in a group.
 
 import { useState } from "react";
-import { Badge, Flex, Text } from "@cairn/ui";
+import { Chip, Flex, Text } from "@cairn/ui";
 
 const INITIAL = [
   { name: "planning", hue: "blue" as const },
@@ -9,7 +9,7 @@ const INITIAL = [
   { name: "q4", hue: "teal" as const },
 ];
 
-export default function BadgeActions() {
+export default function ChipActions() {
   const [tags, setTags] = useState(INITIAL);
   const [selected, setSelected] = useState<string>();
 
@@ -17,17 +17,16 @@ export default function BadgeActions() {
     <Flex direction="column" gap="2">
       <Flex align="center" gap="1" wrap="wrap">
         {tags.map((tag) => (
-          <Badge
+          <Chip
             hue={tag.hue}
             key={tag.name}
             onRemove={() => setTags((current) => current.filter((item) => item.name !== tag.name))}
             onSelect={() => setSelected(tag.name)}
             prefix="#"
             removeLabel={`Remove #${tag.name}`}
-            size="sm"
           >
             {tag.name}
-          </Badge>
+          </Chip>
         ))}
       </Flex>
       {selected !== undefined ? (

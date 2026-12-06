@@ -79,7 +79,8 @@ export const components = {
 
   Button: entry("components", "Actions ranked by emphasis, in three sizes.", ["Button"], ["button/variants", "button/sizes", "button/states"]),
   IconButton: entry("components", "An icon-only action with an accessible name.", ["IconButton"], ["icon-button/variants"]),
-  Badge: entry("components", "Compact labels and tags on content, colored by state or by category.", ["Badge"], ["badge/tones", "badge/hues", "badge/sizes", "badge/actions"]),
+  Badge: entry("components", "Passive labels that identify a state or category.", ["Badge"], ["badge/tones", "badge/hues", "badge/sizes"]),
+  Chip: entry("components", "Compact items with optional activation and removal, including an inline form.", ["Chip"], ["chip/actions", "chip/inline"]),
   Status: entry("components", "The ongoing state of a process or service, such as a connection.", ["Status"], ["status/tones"]),
   Callout: entry("components", "Feedback composed from an icon, title, text, and actions.", ["Callout"], ["callout/tones", responsive("callout/actions")]),
   List: entry(

@@ -142,6 +142,11 @@
   height: 100%;
   opacity: 0;
 
+  .cairn-Badge[data-size="sm"] & > .cairn-Icon {
+    width: calc(var(--cairn-icon-size-xs) * 0.75);
+    height: calc(var(--cairn-icon-size-xs) * 0.75);
+  }
+
   .cairn-Badge:not([data-disabled="true"]):hover &,
   &:focus-visible {
     opacity: 1;

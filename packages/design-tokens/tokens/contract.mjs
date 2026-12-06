@@ -159,6 +159,8 @@ export const themeTokens = Object.values(themeTokenGroups).flatMap((entry) => Ob
 // Component tokens for decisions that differ between themes in one component. Every theme assigns
 // every one, often by naming the semantic token it shares.
 export const componentTokens = {
+  "badge-subtle-background": "Quiet fill for subtle badges.",
+  "badge-subtle-radius": "Corner radius of subtle badges.",
   "button-secondary-background": "Secondary button fill.",
   "button-secondary-hover-background": "Hovered secondary button fill.",
   "callout-neutral-background": "Fill of a neutral callout.",

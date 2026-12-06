@@ -5,7 +5,7 @@ import { Badge, ContextMenu, Outline } from "@cairn/ui";
 
 export default function OutlineBasic() {
   const [expanded, setExpanded] = useState(true);
-  const [items, setItems] = useState(["Capture ideas as nested nodes", "Click a bullet to focus a branch"]);
+  const [items, setItems] = useState(["Click a bullet to focus a branch"]);
   const toggle = () => setExpanded((open) => !open);
 
   return (
@@ -19,6 +19,20 @@ export default function OutlineBasic() {
         onToggleExpand={toggle}
         trailing={<Badge hue="violet">Project</Badge>}
       >
+        <Outline.Item
+          content="Capture ideas as nested nodes so a long description can wrap while its category stays next to the last words."
+          depth={1}
+          tags={
+            <>
+              <Badge hue="teal" prefix="#" variant="subtle">
+                Planning
+              </Badge>
+              <Badge hue="violet" prefix="#" variant="subtle">
+                Roadmap
+              </Badge>
+            </>
+          }
+        />
         {items.map((text, index) => (
           <Outline.Item content={text} depth={1} key={index} />
         ))}

@@ -154,6 +154,8 @@ export default {
     "ease-standard": "cubic-bezier(0.2, 0, 0, 1)",
   },
   components: {
+    "badge-subtle-background": "var(--cairn-color-surface-muted)",
+    "badge-subtle-radius": "var(--cairn-radius-indicator)",
     "button-secondary-background": "var(--cairn-color-surface-muted)",
     "button-secondary-hover-background": "var(--cairn-neutral-subtle-active)",
     "callout-neutral-background": "var(--cairn-color-surface)",

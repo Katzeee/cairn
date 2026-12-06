@@ -1,3 +1,5 @@
+// Purpose: Demonstrates choosing and removing subtle category badges.
+
 import { useState } from "react";
 import { Badge, Flex, Text } from "@cairn/ui";
 
@@ -22,7 +24,7 @@ export default function BadgeActions() {
             onSelect={() => setSelected(tag.name)}
             prefix="#"
             removeLabel={`Remove #${tag.name}`}
-            size="sm"
+            variant="subtle"
           >
             {tag.name}
           </Badge>

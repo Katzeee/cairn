@@ -134,7 +134,7 @@ function Item({
           <div
             className="cairn-OutlineBody"
             onMouseDown={(event) => {
-              if (event.target === event.currentTarget) {
+              if (event.target === event.currentTarget || event.target === event.currentTarget.firstElementChild) {
                 const textbox = event.currentTarget.querySelector<HTMLElement>('[role="textbox"]');
                 if (textbox !== null) {
                   event.preventDefault();
@@ -143,8 +143,10 @@ function Item({
               }
             }}
           >
-            <div className="cairn-OutlineContent">{content}</div>
-            {tags == null ? null : <span className="cairn-OutlineTags">{tags}</span>}
+            <div className="cairn-OutlineContent">
+              {content}
+              {tags == null ? null : <span className="cairn-OutlineTags">{tags}</span>}
+            </div>
             {trailing == null ? null : <span className="cairn-OutlineTrailing">{trailing}</span>}
           </div>
         </div>

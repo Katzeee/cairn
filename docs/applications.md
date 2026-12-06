@@ -67,6 +67,8 @@ Choose feedback by how long it lasts and what it describes. `Status` shows the o
 
 Regions that scroll, such as the main area of an `AppShell` with `scroll="panes"` or the panes of a `ListDetail`, scroll themselves under an overlay scrollbar, so their content keeps its width as it grows.
 
+Pass inline content to `Outline.Item` when it has `tags`. The text and badges wrap together, and each badge can move to the following line on its own. For a single-paragraph editor, style its host and editable paragraph as inline boxes so they share the same text flow. Use `Badge variant="subtle"` for a neutral fill that keeps a category hue on the prefix.
+
 ## Connect a host
 
 A package under `packages/hosts/` adapts one host's window chrome.

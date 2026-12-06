@@ -1,3 +1,5 @@
+/* Purpose: Styles tinted and subtle badges and their selection and removal controls. */
+
 .cairn-Badge {
   display: inline-flex;
   flex-shrink: 0;
@@ -50,6 +52,31 @@
     padding-inline-end: calc(var(--cairn-space-1) * 0.5);
   }
 
+  &[data-variant="subtle"] {
+    flex-shrink: 1;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    gap: var(--cairn-space-1);
+    padding-inline: var(--cairn-control-padding-sm);
+    border: 0;
+    border-radius: var(--cairn-badge-subtle-radius);
+    background-color: var(--cairn-badge-subtle-background);
+    color: var(--cairn-color-text);
+    font-weight: var(--cairn-weight-regular);
+
+    &[data-size="md"] {
+      min-block-size: var(--cairn-control-height-sm);
+      padding-block: 0;
+      font-size: var(--cairn-text-label-size);
+      line-height: var(--cairn-text-label-line-height);
+    }
+
+    &[data-hue] .cairn-BadgePrefixGlyph {
+      color: var(--cairn-hue-text);
+      opacity: 1;
+    }
+  }
+
   &[data-disabled="true"] {
     opacity: var(--cairn-disabled-opacity);
   }
@@ -58,9 +85,16 @@
 .cairn-BadgePrefix {
   position: relative;
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
   min-width: var(--cairn-text-caption-size);
+}
+
+.cairn-BadgeLabel {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .cairn-BadgePrefixGlyph {
@@ -78,6 +112,7 @@
 
 .cairn-BadgeAction,
 .cairn-BadgeRemove {
+  flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -98,6 +133,10 @@
   &:disabled {
     cursor: default;
   }
+}
+
+[data-variant="subtle"] > .cairn-BadgeAction {
+  min-inline-size: 0;
 }
 
 .cairn-BadgeRemove {

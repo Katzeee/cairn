@@ -14,7 +14,6 @@ export type BadgeProps = ElementProps<"span", "onSelect"> &
   Readonly<
     ({ tone?: Tone; hue?: never } | { hue: Hue; tone?: never }) & {
       size?: "sm" | "md";
-      variant?: "tinted" | "subtle";
       disabled?: boolean;
       prefix?: ReactNode;
       onSelect?: () => void;
@@ -27,7 +26,6 @@ export function Badge({
   tone = "neutral",
   hue,
   size = "md",
-  variant = "tinted",
   disabled = false,
   prefix,
   onSelect,
@@ -37,7 +35,7 @@ export function Badge({
   ...props
 }: BadgeProps) {
   const hoverRemovePrefix = prefix !== undefined && onRemove !== undefined;
-  const label = variant === "subtle" ? <span className="cairn-BadgeLabel">{children}</span> : children;
+  const label = size === "sm" ? <span className="cairn-BadgeLabel">{children}</span> : children;
   return (
     <span
       {...props}
@@ -48,7 +46,6 @@ export function Badge({
       data-removable={onRemove !== undefined || undefined}
       data-size={size}
       data-tone={hue === undefined ? tone : undefined}
-      data-variant={variant}
     >
       {prefix === undefined ? null : (
         <span className="cairn-BadgePrefix" data-hover-remove={hoverRemovePrefix || undefined}>

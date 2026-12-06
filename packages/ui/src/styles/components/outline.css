@@ -241,16 +241,8 @@ button.cairn-OutlineBullet {
 }
 
 .cairn-OutlineContent > .cairn-OutlineTags > * {
-  max-inline-size: calc(100% - var(--cairn-space-2) - var(--cairn-space-1));
-  margin-inline-end: var(--cairn-space-1);
-
-  &:first-child {
-    margin-inline-start: var(--cairn-space-2);
-  }
-
-  &:last-child {
-    margin-inline-end: 0;
-  }
+  max-inline-size: calc(100% - var(--cairn-space-1));
+  margin-inline-start: var(--cairn-space-1);
 }
 
 .cairn-OutlineTrailing {

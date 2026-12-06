@@ -1,4 +1,4 @@
-/* Purpose: Styles tinted and subtle badges and their selection and removal controls. */
+/* Purpose: Styles badges and their selection and removal controls. */
 
 .cairn-Badge {
   display: inline-flex;
@@ -30,6 +30,7 @@
   /* Rides along body text without growing its line box. */
   &[data-size="sm"] {
     gap: calc(var(--cairn-space-1) / 2);
+    min-inline-size: 0;
     padding-block: 0;
     padding-inline: calc(var(--cairn-space-1) * 1.5);
     border-color: transparent;
@@ -37,6 +38,15 @@
     &[data-tone="neutral"] {
       background-color: var(--cairn-tone-subtle);
     }
+
+    &[data-prefixed="true"] {
+      /* Balance the extra space around a glyph centered in the prefix slot. */
+      padding-inline-start: var(--cairn-space-1);
+    }
+  }
+
+  &:where([data-size="sm"]) {
+    max-inline-size: 100%;
   }
 
   &[data-prefixed="true"] {
@@ -50,31 +60,6 @@
 
   &[data-size="sm"][data-removable="true"]:not([data-prefixed="true"]) {
     padding-inline-end: calc(var(--cairn-space-1) * 0.5);
-  }
-
-  &[data-variant="subtle"] {
-    flex-shrink: 1;
-    min-inline-size: 0;
-    max-inline-size: 100%;
-    gap: var(--cairn-space-1);
-    padding-inline: var(--cairn-control-padding-sm);
-    border: 0;
-    border-radius: var(--cairn-badge-subtle-radius);
-    background-color: var(--cairn-badge-subtle-background);
-    color: var(--cairn-color-text);
-    font-weight: var(--cairn-weight-regular);
-
-    &[data-size="md"] {
-      min-block-size: var(--cairn-control-height-sm);
-      padding-block: 0;
-      font-size: var(--cairn-text-label-size);
-      line-height: var(--cairn-text-label-line-height);
-    }
-
-    &[data-hue] .cairn-BadgePrefixGlyph {
-      color: var(--cairn-hue-text);
-      opacity: 1;
-    }
   }
 
   &[data-disabled="true"] {
@@ -112,7 +97,6 @@
 
 .cairn-BadgeAction,
 .cairn-BadgeRemove {
-  flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -135,11 +119,12 @@
   }
 }
 
-[data-variant="subtle"] > .cairn-BadgeAction {
+.cairn-Badge[data-size="sm"] > .cairn-BadgeAction {
   min-inline-size: 0;
 }
 
 .cairn-BadgeRemove {
+  flex: none;
   width: var(--cairn-text-caption-line-height);
   height: var(--cairn-text-caption-line-height);
   opacity: 0.7;

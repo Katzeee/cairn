@@ -125,8 +125,6 @@ export default {
   forms: { tabs: "pill" },
   components: {
     ...forest.components,
-    "badge-subtle-background": "light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.15))",
-    "badge-subtle-radius": "6px",
     "button-secondary-background": "light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.1))",
     "button-secondary-hover-background": "light-dark(rgb(0 0 0 / 0.14), rgb(255 255 255 / 0.14))",
     "empty-state-icon-background": "color-mix(in oklab, var(--cairn-color-brand) 12%, transparent)",

@@ -24,10 +24,10 @@ export default function OutlineBasic() {
           depth={1}
           tags={
             <>
-              <Badge hue="teal" prefix="#" variant="subtle">
+              <Badge hue="teal" prefix="#" size="sm">
                 Planning
               </Badge>
-              <Badge hue="violet" prefix="#" variant="subtle">
+              <Badge hue="violet" prefix="#" size="sm">
                 Roadmap
               </Badge>
             </>

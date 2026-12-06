@@ -70,11 +70,11 @@
    only the one at the trailing edge clears those on the right. */
 .cairn-AppShell[data-window-chrome] .cairn-ListDetail[data-layout="split"] {
   & > .cairn-ListDetailList .cairn-PageBar {
-    padding-right: var(--cairn-page-gutter);
+    --cairn-app-shell-bar-end: 0px;
   }
 
   & > .cairn-ListDetailDetail .cairn-PageBar {
-    padding-left: var(--cairn-page-gutter);
+    --cairn-app-shell-bar-start: 0px;
   }
 }
 

@@ -1,3 +1,5 @@
+// Purpose: Shows a page bar with a pane-aligned row and a large title on the page column.
+
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { EmptyState, List, Page, PageBar, Tabs, toast } from "@cairn/ui";
@@ -17,7 +19,7 @@ export default function PageBarSection() {
     // The tabs' panels live in the page's content, so Tabs.Root wraps the whole page.
     <Tabs.Root defaultValue="yours">
       <Page.Root>
-        <PageBar.Root titleDisplay="large">
+        <PageBar.Root rowAlignment="pane" titleDisplay="large">
           <PageBar.Title>Skills</PageBar.Title>
           <PageBar.Search label="Search skills" onValueChange={setQuery} placeholder="Search skills" value={query} />
           <PageBar.Action icon={Plus} label="New skill" onSelect={() => toast({ title: "New skill" })} priority="primary" />

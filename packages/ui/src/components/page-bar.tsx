@@ -175,13 +175,15 @@ export type PageBarTitleDisplay = "large" | "inline";
 
 export type PageBarRootProps = Readonly<{
   children: ReactNode;
+  // Aligns the top row to the page column or to the pane's own inset.
+  rowAlignment?: "page" | "pane";
   // Inline keeps the title in the bar's row. Large sets it in the content below the row, for a page
   // that opens a section of the application; as the page scrolls, it passes under the row, which
   // then shows the title inline.
   titleDisplay?: PageBarTitleDisplay;
 }>;
 
-function Root({ children, titleDisplay = "inline" }: PageBarRootProps) {
+function Root({ children, rowAlignment = "page", titleDisplay = "inline" }: PageBarRootProps) {
   usePage("PageBar.Root");
   const messages = useCairnMessages();
   const moreButton = <MoreActionsButton label={messages.moreActions} />;
@@ -283,6 +285,7 @@ function Root({ children, titleDisplay = "inline" }: PageBarRootProps) {
       <header
         {...dragRegion}
         className="cairn-PageBar"
+        data-row-alignment={rowAlignment}
         data-scrolled={scrolled}
         data-title-display={titleDisplay}
         data-window-active={dragRegion === null ? undefined : windowActive}

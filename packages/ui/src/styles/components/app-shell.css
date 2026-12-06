@@ -1,11 +1,28 @@
+/* Grid, drag region, and page-bar clearance follow the same interpolated edge. */
+@property --app-shell-column {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
 .cairn-AppShell {
   --cairn-app-shell-header-height: calc(var(--cairn-control-height-md) + var(--cairn-space-2) * 2);
   --app-shell-sidebar-width: var(--cairn-sidebar-width);
   --app-shell-rail-width: calc(var(--cairn-control-height-lg) + var(--cairn-space-5) * 2);
   --app-shell-overlay-top: var(--cairn-safe-area-top);
+  --app-shell-column: 0px;
 
   /* No container type here: containment would make the shell, not the viewport, hold the overlay. */
   background-color: var(--cairn-color-canvas);
+  transition: --app-shell-column var(--cairn-duration-panel) var(--cairn-ease-standard);
+
+  &[data-column="sidebar"] {
+    --app-shell-column: var(--app-shell-sidebar-width);
+  }
+
+  &[data-column="rail"] {
+    --app-shell-column: var(--app-shell-rail-width);
+  }
 
   &:has(> .cairn-AppShellFrame > .cairn-AppShellHeader) {
     --app-shell-overlay-top: calc(var(--cairn-app-shell-header-height) + var(--cairn-safe-area-top));
@@ -58,16 +75,7 @@
 
 .cairn-AppShellChrome {
   z-index: var(--cairn-layer-sticky);
-  width: 0;
-  transition: width var(--cairn-duration-panel) var(--cairn-ease-standard);
-
-  .cairn-AppShell:has(> .cairn-AppShellFrame[data-column="sidebar"]) > & {
-    width: var(--app-shell-sidebar-width);
-  }
-
-  .cairn-AppShell:has(> .cairn-AppShellFrame[data-column="rail"]) > & {
-    width: var(--app-shell-rail-width);
-  }
+  width: var(--app-shell-column);
 }
 
 .cairn-AppShellChromeToggle {
@@ -84,7 +92,7 @@
 }
 
 .cairn-AppShell[data-window-chrome] {
-  & .cairn-AppShellNavigation[data-presentation="docked"] .cairn-AppShellNavigationContent {
+  & .cairn-AppShellNavigation:is([data-presentation="docked"], [data-presentation="collapsed"]) .cairn-AppShellNavigationContent {
     padding-top: calc(var(--cairn-titlebar-height) + var(--cairn-space-1));
   }
 
@@ -100,7 +108,6 @@
 
 .cairn-AppShellFrame {
   --cairn-app-shell-sticky-top: 0px;
-  --app-shell-column: 0px;
 
   display: grid;
   grid-template:
@@ -111,15 +118,6 @@
     / var(--app-shell-column) minmax(0, 1fr);
   min-height: 100dvh;
   padding-inline: var(--cairn-safe-area-left) var(--cairn-safe-area-right);
-  transition: grid-template-columns var(--cairn-duration-panel) var(--cairn-ease-standard);
-
-  &[data-column="sidebar"] {
-    --app-shell-column: var(--app-shell-sidebar-width);
-  }
-
-  &[data-column="rail"] {
-    --app-shell-column: var(--app-shell-rail-width);
-  }
 
   &:has(> .cairn-AppShellHeader) {
     --cairn-app-shell-sticky-top: calc(var(--cairn-app-shell-header-height) + var(--cairn-safe-area-top));
@@ -200,6 +198,17 @@
   background-color: var(--cairn-color-navigation);
   outline: none;
 
+  &:is([data-presentation="docked"], [data-presentation="collapsed"]) {
+    overflow: clip;
+    border-right: 0;
+    box-shadow: inset calc(-1 * var(--cairn-border-width)) 0 var(--cairn-color-border);
+
+    /* Reveal the scroll region at its open width so labels and row actions do not reflow. */
+    & > .cairn-ScrollRegion {
+      inline-size: calc(var(--app-shell-sidebar-width) - var(--cairn-border-width));
+    }
+  }
+
   &:is([data-presentation="overlay"], [data-presentation="hidden"]) {
     position: fixed;
     z-index: calc(var(--cairn-layer-shell) + 1);
@@ -270,7 +279,7 @@
     min-height: 0;
   }
 
-  & .cairn-AppShellNavigation:is([data-presentation="docked"], [data-presentation="bar"]) {
+  & .cairn-AppShellNavigation:is([data-presentation="docked"], [data-presentation="collapsed"], [data-presentation="bar"]) {
     position: static;
     align-self: stretch;
     height: auto;
@@ -649,9 +658,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cairn-AppShellFrame,
+  .cairn-AppShell,
   .cairn-AppShellNavigation,
-  .cairn-AppShellChrome,
   .cairn-AppShellChromeToggle {
     transition: none;
   }

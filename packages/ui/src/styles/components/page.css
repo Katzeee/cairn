@@ -1,11 +1,21 @@
+/* Resolve the gutter once against the full page so grid items and content use the same length. */
+@property --cairn-page-gutter {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
 /* A page lays its bar and content on one column. The column is the page's width, centered, and never
    closer to the edges than the theme's inset; the bar's title and the content share its line. */
 .cairn-Page {
-  --cairn-page-gutter: max(var(--cairn-page-inset), calc((100% - var(--page-width)) / 2));
-
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   min-width: 0;
+
+  & > * {
+    --cairn-page-gutter: max(var(--cairn-page-inset), calc((100cqi - var(--page-width)) / 2));
+  }
 
   &[data-width="reading"] {
     --page-width: var(--cairn-content-width-reading);
@@ -20,7 +30,7 @@
   }
 
   &[data-width="full"] {
-    --page-width: 100%;
+    --page-width: 100cqi;
   }
 }
 

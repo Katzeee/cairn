@@ -44,9 +44,8 @@ type NavigationState = Readonly<{
   fitsBar: boolean;
 }>;
 
-// How the navigation appears: a docked sidebar, or a drawer shown above the content on request,
-// where the shell is expanded; a bar of destinations or a drawer where it is narrower.
-type Presentation = "docked" | "overlay" | "hidden" | "bar";
+// An expanded shell docks or collapses its sidebar. A narrower shell uses a bar or a drawer.
+type Presentation = "docked" | "collapsed" | "overlay" | "hidden" | "bar";
 
 // Material's navigation bar holds three to five destinations.
 const barCapacity = 5;
@@ -60,7 +59,7 @@ function navigationShortcut(event: globalThis.KeyboardEvent): ShellAction | unde
 }
 
 function presentationFor(tier: Tier, navigation: NavigationState, requested: boolean): Presentation {
-  if (tier === "expanded") return !navigation.collapsible || navigation.open || requested ? "docked" : "hidden";
+  if (tier === "expanded") return !navigation.collapsible || navigation.open || requested ? "docked" : "collapsed";
   if (navigation.fitsBar) return "bar";
   return requested ? "overlay" : "hidden";
 }
@@ -219,6 +218,7 @@ function Root({ children, scroll = "page", windowChrome, titleBar }: AppShellRoo
         data-bar={bar}
         data-chrome-history={windowChrome !== undefined && history !== undefined ? "" : undefined}
         data-chrome-toggle={windowChrome !== undefined && toggleAvailable ? "" : undefined}
+        data-column={column}
         data-height-tier={heightTier}
         data-scroll={scroll}
         data-tier={tier}
@@ -243,7 +243,7 @@ function Root({ children, scroll = "page", windowChrome, titleBar }: AppShellRoo
         >
           {messages.skipToContent}
         </a>
-        <div className="cairn-AppShellFrame" data-column={column}>
+        <div className="cairn-AppShellFrame">
           {titleBar === undefined ? null : <div className="cairn-AppShellTitleBar">{titleBar}</div>}
           <WindowChrome.Provider value={windowChrome ?? null}>{children}</WindowChrome.Provider>
         </div>
@@ -444,6 +444,7 @@ function Navigation({
   const messages = useCairnMessages();
   const resolvedLabel = label ?? messages.primaryNavigation;
   const { registerNavigation, presentation, toggle } = useShell("Navigation");
+  const closed = presentation === "collapsed" || presentation === "hidden";
   const id = useId();
   const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
   const open = controlledOpen ?? uncontrolledOpen;
@@ -479,7 +480,7 @@ function Navigation({
   // no blur behind, so this still holds when the focus has fallen to the body.
   const focused = useRef(false);
   const previous = useRef(presentation);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const navigation = element.current;
     const from = previous.current;
     previous.current = presentation;
@@ -491,8 +492,8 @@ function Navigation({
     }
     // Focus stays where the navigation stays; a drawer or sidebar that leaves with the user's focus
     // hands it to the toggle. Resizing the window never moves focus that was elsewhere.
-    if (presentation === "hidden" && focused.current && toggle.current?.checkVisibility()) toggle.current.focus();
-  }, [presentation, toggle]);
+    if (closed && focused.current && toggle.current?.checkVisibility()) toggle.current.focus();
+  }, [closed, presentation, toggle]);
 
   const context = useMemo(() => ({ presentation, register }), [presentation, register]);
   return (
@@ -501,6 +502,7 @@ function Navigation({
       className="cairn-AppShellNavigation"
       data-presentation={presentation}
       id={id}
+      inert={closed}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) focused.current = false;
       }}

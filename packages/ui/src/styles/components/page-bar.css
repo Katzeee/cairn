@@ -1,9 +1,9 @@
-/* The bar sits on the page's column, so its title lines up with the content below. Its row keeps
-   clear of the window controls the app shell reports beside it. */
+/* The bar follows the page column or the pane's own inset. Its row keeps clear of window controls. */
 .cairn-PageBar {
   --page-bar-row-height: var(--cairn-app-shell-bar-height, calc(var(--cairn-control-height-md) + var(--cairn-space-2) * 2));
-  --page-bar-start: max(var(--cairn-page-gutter), var(--cairn-app-shell-bar-start, 0px));
-  --page-bar-end: max(var(--cairn-page-gutter), var(--cairn-app-shell-bar-end, 0px));
+  --page-bar-gutter: var(--cairn-page-gutter);
+  --page-bar-start: max(var(--page-bar-gutter), var(--cairn-app-shell-bar-start, 0px));
+  --page-bar-end: max(var(--page-bar-gutter), var(--cairn-app-shell-bar-end, 0px));
 
   container: cairn-page-bar / inline-size;
   position: sticky;
@@ -24,6 +24,10 @@
   border-bottom: var(--cairn-border-width) solid transparent;
   background-color: var(--cairn-color-canvas);
   transition: border-color var(--cairn-duration-fast) var(--cairn-ease-standard);
+
+  &[data-row-alignment="pane"] {
+    --page-bar-gutter: var(--cairn-page-inset);
+  }
 
   &:has(> .cairn-PageBarBack) {
     grid-template:

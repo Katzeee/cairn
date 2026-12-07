@@ -64,6 +64,18 @@
   &[data-align="end"] {
     text-align: end;
   }
+
+  &[data-min-width="sm"] {
+    min-width: 9rem;
+  }
+
+  &[data-min-width="md"] {
+    min-width: 13rem;
+  }
+
+  &[data-min-width="lg"] {
+    min-width: 18rem;
+  }
 }
 
 .cairn-TableSortButton {
@@ -114,11 +126,22 @@
 
   .cairn-TableContainer[data-variant="plain"] & {
     padding-block: calc(var(--cairn-space-1) / 2);
+  }
+
+  .cairn-TableContainer[data-cell-align="top"] & {
     vertical-align: top;
   }
 
-  .cairn-TableContainer[data-variant="plain"] &:not(:first-child):not(:last-child) {
+  &[data-min-width="sm"] {
     min-width: 9rem;
+  }
+
+  &[data-min-width="md"] {
+    min-width: 13rem;
+  }
+
+  &[data-min-width="lg"] {
+    min-width: 18rem;
   }
 
   .cairn-TableBody > .cairn-TableRow:last-child > & {
@@ -131,6 +154,18 @@
 
   &[data-align="end"] {
     text-align: end;
+  }
+
+  &[data-min-width="sm"] {
+    min-width: 9rem;
+  }
+
+  &[data-min-width="md"] {
+    min-width: 13rem;
+  }
+
+  &[data-min-width="lg"] {
+    min-width: 18rem;
   }
 }
 

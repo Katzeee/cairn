@@ -7,6 +7,8 @@ import { Icon } from "./icon.js";
 import type { ElementProps } from "./internal/element-props.js";
 
 export type TableAlign = "start" | "center" | "end";
+export type TableCellAlign = "middle" | "top";
+export type TableColumnMinWidth = "sm" | "md" | "lg";
 export type TableSortDirection = "asc" | "desc" | "none";
 
 export type TableVariant = "surface" | "plain";
@@ -15,14 +17,23 @@ export type TableRootProps = Readonly<{
   label?: string;
   size?: "sm" | "md";
   variant?: TableVariant;
+  cellAlign?: TableCellAlign;
   stickyHeader?: boolean;
   children: ReactNode;
 }>;
 
-function Root({ label, size = "md", variant = "surface", stickyHeader = false, children }: TableRootProps) {
+function Root({
+  label,
+  size = "md",
+  variant = "surface",
+  cellAlign = "middle",
+  stickyHeader = false,
+  children,
+}: TableRootProps) {
   return (
     <div
       className="cairn-TableContainer"
+      data-cell-align={cellAlign === "middle" ? undefined : cellAlign}
       data-size={size}
       data-sticky-header={stickyHeader || undefined}
       data-variant={variant === "surface" ? undefined : variant}
@@ -75,17 +86,25 @@ function Row({ selected = false, interactive = false, children, ...props }: Tabl
 export type TableHeadProps = ElementProps<"th", "align"> &
   Readonly<{
     align?: TableAlign;
+    minWidth?: TableColumnMinWidth;
     sort?: TableSortDirection;
     onSort?: () => void;
     children?: ReactNode;
   }>;
 
-function Head({ align = "start", sort, onSort, children, ...props }: TableHeadProps) {
+function Head({ align = "start", minWidth, sort, onSort, children, ...props }: TableHeadProps) {
   const ariaSort = sort === "asc" ? "ascending" : sort === "desc" ? "descending" : sort === "none" ? "none" : undefined;
   const sortGlyph = sort === "asc" ? ArrowUp : sort === "desc" ? ArrowDown : ArrowUpDown;
 
   return (
-    <th {...props} aria-sort={ariaSort} className="cairn-TableHead" data-align={align} scope="col">
+    <th
+      {...props}
+      aria-sort={ariaSort}
+      className="cairn-TableHead"
+      data-align={align}
+      data-min-width={minWidth}
+      scope="col"
+    >
       {onSort === undefined ? (
         children
       ) : (
@@ -101,12 +120,13 @@ function Head({ align = "start", sort, onSort, children, ...props }: TableHeadPr
 export type TableCellProps = ElementProps<"td", "align"> &
   Readonly<{
     align?: TableAlign;
+    minWidth?: TableColumnMinWidth;
     children?: ReactNode;
   }>;
 
-function Cell({ align = "start", children, ...props }: TableCellProps) {
+function Cell({ align = "start", minWidth, children, ...props }: TableCellProps) {
   return (
-    <td {...props} className="cairn-TableCell" data-align={align}>
+    <td {...props} className="cairn-TableCell" data-align={align} data-min-width={minWidth}>
       {children}
     </td>
   );

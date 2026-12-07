@@ -1,14 +1,13 @@
 // Purpose: Renders hierarchical document rows with inline content and disclosure controls.
 
-import { ChevronRight, Search } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import type { MouseEvent, ReactNode } from "react";
 
 import { ContextMenuAnchor } from "./context-menu.js";
-import { Icon } from "./icon.js";
+import { Icon, type IconGlyph } from "./icon.js";
 import { useCairnMessages } from "./internal/messages.js";
 import type { Hue } from "./internal/variants.js";
 
-export type OutlineMarker = "dot" | "tag" | "search";
 export type OutlineInset = "gutter" | "inline";
 
 export type OutlineRootProps = Readonly<{
@@ -42,7 +41,7 @@ export type OutlineItemProps = Readonly<{
   empty?: boolean;
   reference?: boolean;
   selected?: boolean;
-  marker?: OutlineMarker;
+  icon?: IconGlyph;
   hue?: Hue;
   onToggleExpand?: () => void;
   onBulletClick?: (event: MouseEvent<HTMLButtonElement>) => void;
@@ -65,7 +64,7 @@ function Item({
   empty = false,
   reference = false,
   selected = false,
-  marker = "dot",
+  icon,
   hue,
   onToggleExpand,
   onBulletClick,
@@ -87,14 +86,11 @@ function Item({
   const collapsible = onToggleExpand !== undefined;
   const showChildren = expanded && children != null;
   const toggleLabel = expanded ? resolvedCollapseLabel : resolvedExpandLabel;
+  const hasIcon = icon !== undefined;
   const bulletGlyph =
-    marker === "tag" ? (
+    icon !== undefined ? (
       <span aria-hidden className="cairn-OutlineGlyph">
-        #
-      </span>
-    ) : marker === "search" ? (
-      <span aria-hidden className="cairn-OutlineGlyph">
-        <Icon glyph={Search} size="xs" />
+        <Icon glyph={icon} size="xs" />
       </span>
     ) : (
       <span aria-hidden className="cairn-OutlineDot" />
@@ -108,7 +104,7 @@ function Item({
       data-empty={empty || undefined}
       data-expanded={collapsible ? expanded : undefined}
       data-has-children={hasChildren || undefined}
-      data-marker={marker}
+      data-has-icon={hasIcon || undefined}
       data-reference={reference || undefined}
       data-selected={selected || undefined}
       role="listitem"
@@ -135,7 +131,7 @@ function Item({
               <button
                 aria-label={resolvedBulletLabel}
                 className="cairn-OutlineBullet cairn-Focusable"
-                data-marker={marker}
+                data-has-icon={hasIcon || undefined}
                 onClick={onBulletClick}
                 tabIndex={-1}
                 type="button"
@@ -143,7 +139,7 @@ function Item({
                 {bulletGlyph}
               </button>
             ) : (
-              <span aria-hidden className="cairn-OutlineBullet" data-marker={marker}>
+              <span aria-hidden className="cairn-OutlineBullet" data-has-icon={hasIcon || undefined}>
                 {bulletGlyph}
               </span>
             )}
@@ -240,7 +236,7 @@ function Placeholder({ label, disabled = false, content, onActivate }: OutlinePl
 }
 
 export type OutlineBulletProps = Readonly<{
-  marker?: OutlineMarker;
+  icon?: IconGlyph;
   hue?: Hue;
   reference?: boolean;
   placeholder?: boolean;
@@ -249,9 +245,9 @@ export type OutlineBulletProps = Readonly<{
   contextMenu?: ReactNode;
 }>;
 
-// A standalone node bullet matching Outline.Item's marker, hue, reference ring, and placeholder dot.
+// A standalone outline bullet matching Outline.Item's dot/icon, hue, reference ring, and placeholder dot.
 function Bullet({
-  marker = "dot",
+  icon,
   hue,
   reference = false,
   placeholder = false,
@@ -261,15 +257,12 @@ function Bullet({
 }: OutlineBulletProps) {
   const messages = useCairnMessages();
   const resolvedLabel = label ?? (placeholder ? messages.outlineAddItem : messages.outlineOpenItem);
+  const hasIcon = !placeholder && icon !== undefined;
   const glyph = placeholder ? (
     <span aria-hidden className="cairn-OutlinePlaceholderDot" />
-  ) : marker === "tag" ? (
+  ) : icon !== undefined ? (
     <span aria-hidden className="cairn-OutlineGlyph">
-      #
-    </span>
-  ) : marker === "search" ? (
-    <span aria-hidden className="cairn-OutlineGlyph">
-      <Icon glyph={Search} size="xs" />
+      <Icon glyph={icon} size="xs" />
     </span>
   ) : (
     <span aria-hidden className="cairn-OutlineDot" />
@@ -280,7 +273,7 @@ function Bullet({
       <button
         aria-label={resolvedLabel}
         className="cairn-OutlineBullet cairn-Focusable"
-        data-marker={marker}
+        data-has-icon={hasIcon || undefined}
         data-placeholder={placeholder || undefined}
         data-reference={reference || undefined}
         onClick={onClick}
@@ -292,7 +285,7 @@ function Bullet({
       <span
         aria-hidden
         className="cairn-OutlineBullet"
-        data-marker={marker}
+        data-has-icon={hasIcon || undefined}
         data-placeholder={placeholder || undefined}
         data-reference={reference || undefined}
       >

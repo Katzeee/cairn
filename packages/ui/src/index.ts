@@ -56,7 +56,6 @@ export {
   type OutlineBulletProps,
   type OutlineInset,
   type OutlineItemProps,
-  type OutlineMarker,
   type OutlinePlaceholderProps,
   type OutlineRootProps,
 } from "./components/outline.js";
@@ -64,7 +63,9 @@ export {
   Table,
   type TableAlign,
   type TableBodyProps,
+  type TableCellAlign,
   type TableCellProps,
+  type TableColumnMinWidth,
   type TableHeaderProps,
   type TableHeadProps,
   type TableRootProps,

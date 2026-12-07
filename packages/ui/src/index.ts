@@ -66,6 +66,7 @@ export {
   type TableHeaderProps,
   type TableHeadProps,
   type TableRootProps,
+  type TableRowActionsProps,
   type TableRowProps,
   type TableSortDirection,
 } from "./components/table.js";
@@ -118,7 +119,7 @@ export {
   type SegmentedControlRootProps,
 } from "./components/segmented-control.js";
 export { TabNav, type TabNavLinkProps, type TabNavRootProps } from "./components/tab-nav.js";
-export { Tabs, type TabsContentProps, type TabsListProps, type TabsRootProps, type TabsTriggerProps } from "./components/tabs.js";
+export { Tabs, type TabsContentProps, type TabsListProps, type TabsListVariant, type TabsRootProps, type TabsTriggerProps } from "./components/tabs.js";
 export { TextArea, type TextAreaProps } from "./components/text-area.js";
 export { TextField, type TextFieldRootProps, type TextFieldSlotProps } from "./components/text-field.js";
 export { toast, ToastProvider, type ToastOptions } from "./components/toast.js";

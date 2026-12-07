@@ -79,7 +79,7 @@ function useScrolledUnder(bar: RefObject<HTMLElement | null>, large: boolean) {
         setScrolled((scroller instanceof Window ? scroller.scrollY : scroller.scrollTop) > 0);
         return;
       }
-      const title = element.querySelector(":scope > .cairn-PageBarTitle");
+      const title = element.querySelector(".cairn-PageBarTitle");
       const row = element.querySelector(":scope > .cairn-PageBarInlineTitle");
       setScrolled(title !== null && row !== null && title.getBoundingClientRect().bottom <= row.getBoundingClientRect().bottom);
     };
@@ -266,7 +266,7 @@ function Root({ children, rowAlignment = "page", titleDisplay = "inline" }: Page
   // The row repeats a large title as text, which assistive technology already reads from the heading.
   useLayoutEffect(() => {
     if (inlineTitle.current === null) return;
-    inlineTitle.current.textContent = bar.current?.querySelector(":scope > .cairn-PageBarTitle")?.textContent ?? "";
+    inlineTitle.current.textContent = bar.current?.querySelector(".cairn-PageBarTitle")?.textContent ?? "";
   });
   useLayoutEffect(() => {
     const element = bar.current;
@@ -360,12 +360,23 @@ function Banner({ children }: Readonly<{ children: ReactNode }>) {
   return <div className="cairn-PageBarBanner">{children}</div>;
 }
 
-function Title({ children, contextMenu }: Readonly<{ children: ReactNode; contextMenu?: ReactNode }>) {
+function Title({
+  children,
+  contextMenu,
+  trailing,
+}: Readonly<{ children: ReactNode; contextMenu?: ReactNode; trailing?: ReactNode }>) {
   usePageBar("Title");
-  return (
+  const heading = (
     <ContextMenuAnchor menu={contextMenu}>
       <h1 className="cairn-PageBarTitle">{children}</h1>
     </ContextMenuAnchor>
+  );
+  if (trailing === undefined) return heading;
+  return (
+    <div className="cairn-PageBarTitleRow">
+      {heading}
+      <span className="cairn-PageBarTitleTrailing">{trailing}</span>
+    </div>
   );
 }
 

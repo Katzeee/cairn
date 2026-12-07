@@ -48,24 +48,34 @@
   line-height: var(--cairn-text-caption-line-height);
 }
 
+.cairn-Breadcrumbs {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .cairn-Breadcrumbs ol {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: calc(var(--cairn-space-1) / 2);
+  min-width: 0;
   margin: 0;
   padding: 0;
+  overflow: hidden;
   font-size: var(--cairn-text-label-size);
   line-height: var(--cairn-text-label-line-height);
   list-style: none;
 }
 
 .cairn-BreadcrumbsItem {
+  flex: 0 1 auto;
   min-width: 0;
+  max-width: 14rem;
 }
 
 .cairn-BreadcrumbsSeparator {
   display: flex;
+  flex: none;
   color: var(--cairn-color-text-muted);
   opacity: 0.6;
 }

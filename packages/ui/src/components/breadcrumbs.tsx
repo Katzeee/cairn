@@ -36,20 +36,20 @@ export function Breadcrumbs({ items }: Readonly<{ items: readonly BreadcrumbItem
 function Crumb({ current, item }: Readonly<{ current: boolean; item: BreadcrumbItem }>) {
   if (!current && item.href !== undefined) {
     return (
-      <a className="cairn-BreadcrumbsLink cairn-Focusable" href={item.href}>
+      <a className="cairn-BreadcrumbsLink cairn-Focusable" href={item.href} title={item.label}>
         {item.label}
       </a>
     );
   }
   if (!current && item.onSelect !== undefined) {
     return (
-      <button className="cairn-BreadcrumbsLink cairn-Focusable" onClick={item.onSelect} type="button">
+      <button className="cairn-BreadcrumbsLink cairn-Focusable" onClick={item.onSelect} title={item.label} type="button">
         {item.label}
       </button>
     );
   }
   return (
-    <span aria-current={current ? "page" : undefined} className="cairn-BreadcrumbsCurrent">
+    <span aria-current={current ? "page" : undefined} className="cairn-BreadcrumbsCurrent" title={item.label}>
       {item.label}
     </span>
   );

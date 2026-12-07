@@ -10,6 +10,7 @@
   position: relative;
   isolation: isolate;
   display: flex;
+  align-items: center;
   gap: var(--cairn-space-1);
   overflow-x: auto;
   border-bottom: var(--cairn-border-width) solid var(--cairn-color-border);
@@ -67,27 +68,27 @@
 }
 
 @container style(--cairn-tabs-form: pill) {
-  .cairn-TabsList {
+  .cairn-TabsList:not([data-variant="underline"]) {
     border-bottom-color: transparent;
-  }
 
-  .cairn-TabsTrigger {
-    padding-block: calc((var(--cairn-control-height-md) - var(--cairn-text-body-line-height)) / 2);
-    border-radius: var(--cairn-radius-control);
-    font-size: var(--cairn-text-body-size);
-    font-weight: var(--cairn-weight-medium);
-    line-height: var(--cairn-text-body-line-height);
+    & .cairn-TabsTrigger {
+      padding-block: calc((var(--cairn-control-height-md) - var(--cairn-text-body-line-height)) / 2);
+      border-radius: var(--cairn-radius-control);
+      font-size: var(--cairn-text-body-size);
+      font-weight: var(--cairn-weight-medium);
+      line-height: var(--cairn-text-body-line-height);
 
-    &:hover:not([data-active], [data-disabled]) {
+      &:hover:not([data-active], [data-disabled]) {
+        background-color: var(--cairn-color-hover);
+      }
+    }
+
+    & .cairn-TabsIndicator {
+      bottom: 0;
+      height: 100%;
+      border-radius: var(--cairn-radius-control);
       background-color: var(--cairn-color-hover);
     }
-  }
-
-  .cairn-TabsIndicator {
-    bottom: 0;
-    height: 100%;
-    border-radius: var(--cairn-radius-control);
-    background-color: var(--cairn-color-hover);
   }
 }
 

@@ -20,11 +20,16 @@ function Root({ onValueChange, ...props }: TabsRootProps) {
   );
 }
 
-export type TabsListProps = ElementProps<"div">;
+export type TabsListVariant = "default" | "underline";
 
-function List({ children, ...props }: TabsListProps) {
+export type TabsListProps = ElementProps<"div"> &
+  Readonly<{
+    variant?: TabsListVariant;
+  }>;
+
+function List({ children, variant = "default", ...props }: TabsListProps) {
   return (
-    <BaseTabs.List {...props} className="cairn-TabsList">
+    <BaseTabs.List {...props} className="cairn-TabsList" data-variant={variant === "default" ? undefined : variant}>
       {children}
       <BaseTabs.Indicator className="cairn-TabsIndicator" />
     </BaseTabs.List>

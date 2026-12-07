@@ -104,4 +104,17 @@ function Cell({ align = "start", children, ...props }: TableCellProps) {
   );
 }
 
-export const Table = { Root, Header, Body, Row, Head, Cell };
+export type TableRowActionsProps = ElementProps<"span"> &
+  Readonly<{
+    children: ReactNode;
+  }>;
+
+function RowActions({ children, ...props }: TableRowActionsProps) {
+  return (
+    <span {...props} className="cairn-TableRowActions">
+      {children}
+    </span>
+  );
+}
+
+export const Table = { Root, Header, Body, Row, Head, Cell, RowActions };

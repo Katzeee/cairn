@@ -90,6 +90,27 @@
   }
 }
 
+.cairn-PageBarTitleRow {
+  display: flex;
+  grid-area: title;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cairn-space-2);
+  min-width: 0;
+
+  & > .cairn-PageBarTitle {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.cairn-PageBarTitleTrailing {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--cairn-space-1);
+}
+
 .cairn-PageBarSubtitle {
   grid-area: subtitle;
   color: var(--cairn-color-text-muted);
@@ -146,24 +167,51 @@
     height: var(--page-bar-row-height);
   }
 
-  & > :is(.cairn-PageBarBanner, .cairn-PageBarTitle, .cairn-PageBarSubtitle) {
+  & > :is(.cairn-PageBarBanner, .cairn-PageBarTitle, .cairn-PageBarTitleRow, .cairn-PageBarSubtitle) {
     margin-inline: calc(var(--cairn-page-gutter) - var(--page-bar-start)) calc(var(--cairn-page-gutter) - var(--page-bar-end));
   }
 
-  & > :is(.cairn-PageBarTitle, .cairn-PageBarSubtitle) {
+  & > :is(.cairn-PageBarTitle, .cairn-PageBarSubtitle),
+  & > .cairn-PageBarTitleRow > .cairn-PageBarTitle {
     white-space: normal;
   }
 
-  & > .cairn-PageBarTitle {
+  & > .cairn-PageBarTitle,
+  & > .cairn-PageBarTitleRow {
     padding-top: var(--cairn-space-2);
+  }
+
+  & > .cairn-PageBarTitle,
+  & > .cairn-PageBarTitleRow > .cairn-PageBarTitle {
     font: var(--cairn-page-bar-large-title-font);
   }
 
-  &:has(> .cairn-PageBarBanner) > .cairn-PageBarTitle {
+  &:has(> .cairn-PageBarBanner) > :is(.cairn-PageBarTitle, .cairn-PageBarTitleRow) {
     padding-top: var(--cairn-space-2);
   }
 
-  & > .cairn-PageBarSubtitle {
+  & > .cairn-PageBarTitleRow {
+  display: flex;
+  grid-area: title;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cairn-space-2);
+  min-width: 0;
+
+  & > .cairn-PageBarTitle {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.cairn-PageBarTitleTrailing {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--cairn-space-1);
+}
+
+.cairn-PageBarSubtitle {
     margin-top: var(--cairn-space-1);
     font-size: var(--cairn-text-body-size);
     line-height: var(--cairn-text-body-line-height);

@@ -13,10 +13,17 @@
     --table-cell-padding-block: calc(var(--cairn-space-1) + calc(var(--cairn-space-1) / 2));
     --table-cell-padding-inline: var(--cairn-space-2);
   }
+
+  &[data-variant="plain"] {
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+  }
 }
 
 .cairn-TableScroll {
   overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .cairn-Table {
@@ -39,6 +46,10 @@
   line-height: var(--cairn-text-caption-line-height);
   text-align: start;
   white-space: nowrap;
+
+  .cairn-TableContainer[data-variant="plain"] & {
+    background-color: transparent;
+  }
 
   .cairn-TableContainer[data-sticky-header="true"] & {
     position: sticky;

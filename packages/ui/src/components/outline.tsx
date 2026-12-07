@@ -1,6 +1,6 @@
 // Purpose: Renders hierarchical document rows with inline content and disclosure controls.
 
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Search } from "lucide-react";
 import type { MouseEvent, ReactNode } from "react";
 
 import { ContextMenuAnchor } from "./context-menu.js";
@@ -8,7 +8,7 @@ import { Icon } from "./icon.js";
 import { useCairnMessages } from "./internal/messages.js";
 import type { Hue } from "./internal/variants.js";
 
-export type OutlineMarker = "dot" | "tag";
+export type OutlineMarker = "dot" | "tag" | "search";
 
 export type OutlineRootProps = Readonly<{
   label?: string;
@@ -82,6 +82,10 @@ function Item({
     marker === "tag" ? (
       <span aria-hidden className="cairn-OutlineGlyph">
         #
+      </span>
+    ) : marker === "search" ? (
+      <span aria-hidden className="cairn-OutlineGlyph">
+        <Icon glyph={Search} size="xs" />
       </span>
     ) : (
       <span aria-hidden className="cairn-OutlineDot" />
@@ -226,4 +230,73 @@ function Placeholder({ label, disabled = false, content, onActivate }: OutlinePl
   );
 }
 
-export const Outline = { Root, Item, Placeholder };
+export type OutlineBulletProps = Readonly<{
+  marker?: OutlineMarker;
+  hue?: Hue;
+  reference?: boolean;
+  placeholder?: boolean;
+  label?: string;
+  onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
+  contextMenu?: ReactNode;
+}>;
+
+// A standalone node bullet matching Outline.Item's marker, hue, reference ring, and placeholder dot.
+function Bullet({
+  marker = "dot",
+  hue,
+  reference = false,
+  placeholder = false,
+  label,
+  onClick,
+  contextMenu,
+}: OutlineBulletProps) {
+  const messages = useCairnMessages();
+  const resolvedLabel = label ?? (placeholder ? messages.outlineAddItem : messages.outlineOpenItem);
+  const glyph = placeholder ? (
+    <span aria-hidden className="cairn-OutlinePlaceholderDot" />
+  ) : marker === "tag" ? (
+    <span aria-hidden className="cairn-OutlineGlyph">
+      #
+    </span>
+  ) : marker === "search" ? (
+    <span aria-hidden className="cairn-OutlineGlyph">
+      <Icon glyph={Search} size="xs" />
+    </span>
+  ) : (
+    <span aria-hidden className="cairn-OutlineDot" />
+  );
+
+  const bullet =
+    onClick !== undefined ? (
+      <button
+        aria-label={resolvedLabel}
+        className="cairn-OutlineBullet cairn-Focusable"
+        data-marker={marker}
+        data-placeholder={placeholder || undefined}
+        data-reference={reference || undefined}
+        onClick={onClick}
+        type="button"
+      >
+        {glyph}
+      </button>
+    ) : (
+      <span
+        aria-hidden
+        className="cairn-OutlineBullet"
+        data-marker={marker}
+        data-placeholder={placeholder || undefined}
+        data-reference={reference || undefined}
+      >
+        {glyph}
+      </span>
+    );
+
+  const slot = (
+    <span className="cairn-OutlineBulletSlot cairn-OutlineStandaloneBullet" data-hue={hue}>
+      {bullet}
+    </span>
+  );
+  return contextMenu === undefined ? slot : <ContextMenuAnchor menu={contextMenu}>{slot}</ContextMenuAnchor>;
+}
+
+export const Outline = { Root, Item, Placeholder, Bullet };

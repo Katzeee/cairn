@@ -9,16 +9,24 @@ import type { ElementProps } from "./internal/element-props.js";
 export type TableAlign = "start" | "center" | "end";
 export type TableSortDirection = "asc" | "desc" | "none";
 
+export type TableVariant = "surface" | "plain";
+
 export type TableRootProps = Readonly<{
   label?: string;
   size?: "sm" | "md";
+  variant?: TableVariant;
   stickyHeader?: boolean;
   children: ReactNode;
 }>;
 
-function Root({ label, size = "md", stickyHeader = false, children }: TableRootProps) {
+function Root({ label, size = "md", variant = "surface", stickyHeader = false, children }: TableRootProps) {
   return (
-    <div className="cairn-TableContainer" data-size={size} data-sticky-header={stickyHeader || undefined}>
+    <div
+      className="cairn-TableContainer"
+      data-size={size}
+      data-sticky-header={stickyHeader || undefined}
+      data-variant={variant === "surface" ? undefined : variant}
+    >
       <div className="cairn-TableScroll">
         <table aria-label={label} className="cairn-Table">
           {children}

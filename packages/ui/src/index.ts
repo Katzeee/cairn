@@ -53,6 +53,7 @@ export { Inspector, type InspectorMainProps, type InspectorPanelProps, type Insp
 export { List, type ListItemProps, type ListRootProps } from "./components/list.js";
 export {
   Outline,
+  type OutlineBulletProps,
   type OutlineItemProps,
   type OutlineMarker,
   type OutlinePlaceholderProps,
@@ -69,6 +70,7 @@ export {
   type TableRowActionsProps,
   type TableRowProps,
   type TableSortDirection,
+  type TableVariant,
 } from "./components/table.js";
 export { TitleBar } from "./components/title-bar.js";
 

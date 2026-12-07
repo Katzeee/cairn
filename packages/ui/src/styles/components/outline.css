@@ -12,6 +12,10 @@
   color: var(--cairn-color-text);
   font: var(--cairn-weight-regular) var(--cairn-outline-font-size) / var(--cairn-text-body-large-line-height)
     var(--cairn-font-interface);
+
+  &[data-inset="inline"] {
+    margin-inline-start: 0;
+  }
 }
 
 .cairn-OutlineGroup {
@@ -144,8 +148,13 @@
   }
 
   &[data-marker="search"] {
-    border-color: var(--cairn-color-border-strong);
+    border-color: var(--cairn-color-border);
     color: var(--cairn-color-text-muted);
+
+    & > .cairn-OutlineGlyph > svg {
+      width: 0.625rem;
+      height: 0.625rem;
+    }
 
     .cairn-OutlineBulletSlot[data-hue] > & {
       border-color: var(--cairn-hue-solid);

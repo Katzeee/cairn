@@ -112,6 +112,15 @@
   border-bottom: var(--cairn-border-width) solid var(--cairn-color-border-subtle);
   vertical-align: middle;
 
+  .cairn-TableContainer[data-variant="plain"] & {
+    padding-block: calc(var(--cairn-space-1) / 2);
+    vertical-align: top;
+  }
+
+  .cairn-TableContainer[data-variant="plain"] &:not(:first-child):not(:last-child) {
+    min-width: 9rem;
+  }
+
   .cairn-TableBody > .cairn-TableRow:last-child > & {
     border-bottom: 0;
   }

@@ -54,6 +54,7 @@ export { List, type ListItemProps, type ListRootProps } from "./components/list.
 export {
   Outline,
   type OutlineBulletProps,
+  type OutlineInset,
   type OutlineItemProps,
   type OutlineMarker,
   type OutlinePlaceholderProps,

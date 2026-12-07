@@ -9,18 +9,27 @@ import { useCairnMessages } from "./internal/messages.js";
 import type { Hue } from "./internal/variants.js";
 
 export type OutlineMarker = "dot" | "tag" | "search";
+export type OutlineInset = "gutter" | "inline";
 
 export type OutlineRootProps = Readonly<{
   label?: string;
   busy?: boolean;
+  inset?: OutlineInset;
   children?: ReactNode;
 }>;
 
 // A hierarchical document tree: each row pairs a bullet and optional disclosure chevron with inline
 // content, and nests children under a clickable vertical indent guide.
-function Root({ label, busy = false, children }: OutlineRootProps) {
+function Root({ label, busy = false, inset = "gutter", children }: OutlineRootProps) {
   return (
-    <div aria-busy={busy || undefined} aria-label={label} className="cairn-Outline" data-ui="outline" role="list">
+    <div
+      aria-busy={busy || undefined}
+      aria-label={label}
+      className="cairn-Outline"
+      data-inset={inset === "inline" ? "inline" : undefined}
+      data-ui="outline"
+      role="list"
+    >
       {children}
     </div>
   );

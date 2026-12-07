@@ -40,13 +40,18 @@
 }
 
 .cairn-OutlineChevronSlot,
-.cairn-OutlineBulletSlot {
+.cairn-OutlineBulletSlot,
+.cairn-OutlineLeadingSlot {
   position: relative;
   flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: center;
   height: 1lh;
+}
+
+.cairn-OutlineLeadingSlot {
+  margin-inline-end: var(--cairn-space-2);
 }
 
 .cairn-OutlineChevronSlot {
@@ -237,6 +242,11 @@ button.cairn-OutlineBullet {
   flex: 1 1 auto;
   min-width: 0;
   overflow-wrap: break-word;
+
+  .cairn-OutlineItem[data-done="true"] > .cairn-OutlineRow & {
+    color: var(--cairn-color-text-muted);
+    text-decoration: line-through;
+  }
 }
 
 .cairn-OutlineContent > .cairn-OutlineTags > * {

@@ -1,10 +1,11 @@
 // Purpose: Shows an outline with nested rows and actions attached to the parent row.
 
 import { useState } from "react";
-import { Badge, Chip, ContextMenu, Outline } from "@cairn/ui";
+import { Badge, Checkbox, Chip, ContextMenu, Outline } from "@cairn/ui";
 
 export default function OutlineBasic() {
   const [expanded, setExpanded] = useState(true);
+  const [done, setDone] = useState(false);
   const [items, setItems] = useState(["Click a bullet to focus a branch"]);
   const toggle = () => setExpanded((open) => !open);
 
@@ -36,6 +37,12 @@ export default function OutlineBasic() {
         {items.map((text, index) => (
           <Outline.Item content={text} depth={1} key={index} />
         ))}
+        <Outline.Item
+          content="Check off tasks inline"
+          depth={1}
+          done={done}
+          leading={<Checkbox aria-label="Toggle task" checked={done} onCheckedChange={setDone} size="sm" />}
+        />
         <Outline.Item content="Shared design reference" depth={1} reference />
       </Outline.Item>
       <Outline.Placeholder

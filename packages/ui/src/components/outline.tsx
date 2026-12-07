@@ -40,6 +40,8 @@ export type OutlineItemProps = Readonly<{
   bulletLabel?: string;
   expandLabel?: string;
   collapseLabel?: string;
+  leading?: ReactNode;
+  done?: boolean;
   content: ReactNode;
   tags?: ReactNode;
   trailing?: ReactNode;
@@ -61,6 +63,8 @@ function Item({
   bulletLabel,
   expandLabel,
   collapseLabel,
+  leading,
+  done = false,
   content,
   tags,
   trailing,
@@ -87,6 +91,7 @@ function Item({
     <div
       className="cairn-OutlineItem"
       data-depth={depth}
+      data-done={done || undefined}
       data-empty={empty || undefined}
       data-expanded={collapsible ? expanded : undefined}
       data-has-children={hasChildren || undefined}
@@ -130,6 +135,7 @@ function Item({
               </span>
             )}
           </span>
+          {leading == null ? null : <span className="cairn-OutlineLeadingSlot">{leading}</span>}
           <div
             className="cairn-OutlineBody"
             onMouseDown={(event) => {

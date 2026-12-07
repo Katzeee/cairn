@@ -58,6 +58,17 @@ export {
   type OutlinePlaceholderProps,
   type OutlineRootProps,
 } from "./components/outline.js";
+export {
+  Table,
+  type TableAlign,
+  type TableBodyProps,
+  type TableCellProps,
+  type TableHeaderProps,
+  type TableHeadProps,
+  type TableRootProps,
+  type TableRowProps,
+  type TableSortDirection,
+} from "./components/table.js";
 export { TitleBar } from "./components/title-bar.js";
 
 export { Code, Heading, Kbd, Text, type CodeProps, type HeadingProps, type KbdProps, type TextProps } from "./components/typography.js";

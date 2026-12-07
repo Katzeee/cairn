@@ -1,0 +1,117 @@
+/* Purpose: Styles semantic data tables with theme borders, row interaction states, and sortable column headers. */
+
+.cairn-TableContainer {
+  --table-cell-padding-block: var(--cairn-space-2);
+  --table-cell-padding-inline: var(--cairn-space-3);
+
+  overflow: hidden;
+  border: var(--cairn-border-width) solid var(--cairn-color-border-subtle);
+  border-radius: var(--cairn-radius-surface);
+  background-color: var(--cairn-color-surface);
+
+  &[data-size="sm"] {
+    --table-cell-padding-block: calc(var(--cairn-space-1) + calc(var(--cairn-space-1) / 2));
+    --table-cell-padding-inline: var(--cairn-space-2);
+  }
+}
+
+.cairn-TableScroll {
+  overflow-x: auto;
+}
+
+.cairn-Table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  color: var(--cairn-color-text);
+  font-size: var(--cairn-text-body-size);
+  line-height: var(--cairn-text-body-line-height);
+  text-align: start;
+}
+
+.cairn-TableHead {
+  padding: var(--table-cell-padding-block) var(--table-cell-padding-inline);
+  border-bottom: var(--cairn-border-width) solid var(--cairn-color-border);
+  background-color: var(--cairn-color-surface-muted);
+  color: var(--cairn-color-text-muted);
+  font-size: var(--cairn-text-caption-size);
+  font-weight: var(--cairn-weight-semibold);
+  line-height: var(--cairn-text-caption-line-height);
+  white-space: nowrap;
+
+  .cairn-TableContainer[data-sticky-header="true"] & {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+
+  &[data-align="center"] {
+    text-align: center;
+  }
+
+  &[data-align="end"] {
+    text-align: end;
+  }
+}
+
+.cairn-TableSortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cairn-space-1);
+  margin: calc(var(--cairn-space-1) * -1);
+  padding: var(--cairn-space-1);
+  border: 0;
+  border-radius: var(--cairn-radius-item);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition-duration: var(--cairn-duration-fast);
+  transition-property: background-color, color;
+  transition-timing-function: var(--cairn-ease-standard);
+
+  &:hover {
+    background-color: var(--cairn-color-hover);
+    color: var(--cairn-color-text);
+  }
+
+  &[data-sorted="true"] {
+    color: var(--cairn-color-text);
+  }
+}
+
+.cairn-TableSortLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cairn-TableCell {
+  padding: var(--table-cell-padding-block) var(--table-cell-padding-inline);
+  border-bottom: var(--cairn-border-width) solid var(--cairn-color-border-subtle);
+  vertical-align: top;
+
+  .cairn-TableBody > .cairn-TableRow:last-child > & {
+    border-bottom: 0;
+  }
+
+  &[data-align="center"] {
+    text-align: center;
+  }
+
+  &[data-align="end"] {
+    text-align: end;
+  }
+}
+
+.cairn-TableRow {
+  transition: background-color var(--cairn-duration-fast) var(--cairn-ease-standard);
+
+  &[data-interactive="true"]:hover {
+    background-color: var(--cairn-color-hover);
+  }
+
+  &[data-selected="true"] {
+    background-color: var(--cairn-color-selected);
+    color: var(--cairn-color-selected-text);
+  }
+}

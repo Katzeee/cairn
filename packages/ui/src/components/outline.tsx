@@ -1,7 +1,7 @@
 // Purpose: Renders hierarchical document rows with inline content and disclosure controls.
 
 import { ChevronRight } from "lucide-react";
-import type { CSSProperties, MouseEvent, ReactNode } from "react";
+import type { CSSProperties, MouseEvent, ReactNode, Ref } from "react";
 
 import { ContextMenuAnchor } from "./context-menu.js";
 import { Icon, type IconGlyph } from "./icon.js";
@@ -45,12 +45,14 @@ export type OutlineRootProps = Readonly<{
   label?: string;
   busy?: boolean;
   inset?: OutlineInset;
+  ref?: Ref<HTMLDivElement>;
+  onMouseDown?: (event: MouseEvent<HTMLDivElement>) => void;
   children?: ReactNode;
 }>;
 
 // A hierarchical document tree: each row pairs a bullet and optional disclosure chevron with inline
 // content, and nests children under a clickable vertical indent guide.
-function Root({ label, busy = false, inset = "gutter", children }: OutlineRootProps) {
+function Root({ label, busy = false, inset = "gutter", ref, onMouseDown, children }: OutlineRootProps) {
   return (
     <div
       aria-busy={busy || undefined}
@@ -58,6 +60,8 @@ function Root({ label, busy = false, inset = "gutter", children }: OutlineRootPr
       className="cairn-Outline"
       data-inset={inset === "inline" ? "inline" : undefined}
       data-ui="outline"
+      onMouseDown={onMouseDown}
+      ref={ref}
       role="list"
     >
       {children}
@@ -66,6 +70,7 @@ function Root({ label, busy = false, inset = "gutter", children }: OutlineRootPr
 }
 
 export type OutlineItemProps = Readonly<{
+  itemId?: string;
   depth?: number;
   hasChildren?: boolean;
   expanded?: boolean;
@@ -77,6 +82,7 @@ export type OutlineItemProps = Readonly<{
   hues?: readonly Hue[];
   onToggleExpand?: () => void;
   onBulletClick?: (event: MouseEvent<HTMLButtonElement>) => void;
+  onRowMouseDown?: (event: MouseEvent<HTMLDivElement>) => void;
   bulletLabel?: string;
   expandLabel?: string;
   collapseLabel?: string;
@@ -90,6 +96,7 @@ export type OutlineItemProps = Readonly<{
 }>;
 
 function Item({
+  itemId,
   depth = 0,
   hasChildren = false,
   expanded = true,
@@ -101,6 +108,7 @@ function Item({
   hues,
   onToggleExpand,
   onBulletClick,
+  onRowMouseDown,
   bulletLabel,
   expandLabel,
   collapseLabel,
@@ -144,7 +152,7 @@ function Item({
       role="listitem"
     >
       <ContextMenuAnchor menu={contextMenu}>
-        <div className="cairn-OutlineRow">
+        <div className="cairn-OutlineRow" data-outline-row={itemId} onMouseDown={onRowMouseDown}>
           <span className="cairn-OutlineChevronSlot">
             {collapsible ? (
               <button
@@ -182,6 +190,9 @@ function Item({
           <div
             className="cairn-OutlineBody"
             onMouseDown={(event) => {
+              if (event.defaultPrevented || event.shiftKey || event.metaKey || event.ctrlKey) {
+                return;
+              }
               if (event.target === event.currentTarget || event.target === event.currentTarget.firstElementChild) {
                 const textbox = event.currentTarget.querySelector<HTMLElement>('[role="textbox"]');
                 if (textbox !== null) {

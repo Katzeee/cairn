@@ -343,17 +343,21 @@ export type OutlineHeaderProps = Readonly<{
   content: ReactNode;
   actions?: ReactNode;
   trailing?: ReactNode;
+  contextMenu?: ReactNode;
 }>;
 
 // A container heading aligned to the content column with its bullet tucked into the left gutter.
-function Header({ bullet, content, actions, trailing }: OutlineHeaderProps) {
+function Header({ bullet, content, actions, trailing, contextMenu }: OutlineHeaderProps) {
+  const main = (
+    <div className="cairn-OutlineHeaderMain">
+      {bullet == null ? null : <span className="cairn-OutlineHeaderBullet">{bullet}</span>}
+      <div className="cairn-OutlineHeaderContent">{content}</div>
+      {actions == null ? null : <span className="cairn-OutlineHeaderActions">{actions}</span>}
+    </div>
+  );
   return (
     <div className="cairn-OutlineHeader">
-      <div className="cairn-OutlineHeaderMain">
-        {bullet == null ? null : <span className="cairn-OutlineHeaderBullet">{bullet}</span>}
-        <div className="cairn-OutlineHeaderContent">{content}</div>
-        {actions == null ? null : <span className="cairn-OutlineHeaderActions">{actions}</span>}
-      </div>
+      {contextMenu === undefined ? main : <ContextMenuAnchor menu={contextMenu}>{main}</ContextMenuAnchor>}
       {trailing == null ? null : <span className="cairn-OutlineHeaderTrailing">{trailing}</span>}
     </div>
   );

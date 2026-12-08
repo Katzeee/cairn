@@ -35,7 +35,21 @@ export function Chip({
   const isCompact = compact && prefix !== undefined;
   const removeInPrefix = !isCompact && inline && prefix !== undefined && onRemove !== undefined;
   const label = <span className="cairn-ChipLabel">{children}</span>;
-  const compactLabel = typeof children === "string" ? children : undefined;
+  const compactLabel =
+    typeof children === "string"
+      ? typeof prefix === "string"
+        ? `${prefix}${children}`
+        : children
+      : undefined;
+  const compactTooltip =
+    prefix !== undefined ? (
+      <>
+        {prefix}
+        {children}
+      </>
+    ) : (
+      children
+    );
   const remove =
     isCompact || onRemove === undefined ? null : (
       <button
@@ -108,5 +122,5 @@ export function Chip({
     </span>
   );
 
-  return isCompact && children != null ? <Tooltip content={children}>{chip}</Tooltip> : chip;
+  return isCompact && children != null ? <Tooltip content={compactTooltip}>{chip}</Tooltip> : chip;
 }

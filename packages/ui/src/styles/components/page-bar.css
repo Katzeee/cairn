@@ -149,6 +149,7 @@
 
   &::before {
     position: sticky;
+    z-index: 1;
     top: var(--cairn-app-shell-sticky-top, 0px);
     grid-row: 1 / 5;
     grid-column: 1 / -1;
@@ -161,6 +162,7 @@
 
   & > :is(.cairn-PageBarBack, .cairn-PageBarInlineTitle, .cairn-PageBarBreadcrumbs, .cairn-PageBarSearch, .cairn-PageBarActions) {
     position: sticky;
+    z-index: 2;
     top: var(--cairn-app-shell-sticky-top, 0px);
     grid-row: 1 / 5;
     align-self: start;
@@ -168,6 +170,8 @@
   }
 
   & > :is(.cairn-PageBarBanner, .cairn-PageBarTitle, .cairn-PageBarTitleRow, .cairn-PageBarSubtitle) {
+    position: relative;
+    z-index: 0;
     margin-inline: calc(var(--cairn-page-gutter) - var(--page-bar-start)) calc(var(--cairn-page-gutter) - var(--page-bar-end));
   }
 

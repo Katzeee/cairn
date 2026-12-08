@@ -51,6 +51,11 @@
       padding-inline-end: calc(var(--cairn-space-1) / 2);
     }
   }
+
+  &[data-compact="true"] {
+    gap: 0;
+    padding-inline: var(--cairn-space-1);
+  }
 }
 
 .cairn-ChipPrefix {

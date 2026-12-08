@@ -39,8 +39,12 @@
       / auto minmax(0, 1fr) auto auto;
   }
 
-  &[data-scrolled="true"] {
+  &[data-scrolled="true"]:not([data-divider="none"]) {
     border-bottom-color: var(--cairn-color-border);
+  }
+
+  &[data-divider="none"] {
+    border-bottom: 0;
   }
 
   /* With sibling pages the bar ends on their line, which also marks the edge content scrolls under. */
@@ -131,11 +135,7 @@
     "tabs tabs tabs" auto
     / minmax(0, 1fr) auto auto;
   align-content: start;
-  padding-block: 0 var(--cairn-space-1);
-
-  &:has(> .cairn-PageBarTabs) {
-    padding-bottom: 0;
-  }
+  padding-block: 0;
 
   &:has(> .cairn-PageBarBack) {
     grid-template:
@@ -190,28 +190,7 @@
     padding-top: var(--cairn-space-2);
   }
 
-  & > .cairn-PageBarTitleRow {
-  display: flex;
-  grid-area: title;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--cairn-space-2);
-  min-width: 0;
-
-  & > .cairn-PageBarTitle {
-    flex: 1;
-    min-width: 0;
-  }
-}
-
-.cairn-PageBarTitleTrailing {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: var(--cairn-space-1);
-}
-
-.cairn-PageBarSubtitle {
+  & > .cairn-PageBarSubtitle {
     margin-top: var(--cairn-space-1);
     font-size: var(--cairn-text-body-size);
     line-height: var(--cairn-text-body-line-height);
@@ -226,14 +205,32 @@
   display: flex;
   grid-area: inline;
   align-items: center;
+  gap: calc(var(--cairn-space-1) / 2);
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
+
+  & > .cairn-Breadcrumbs {
+    flex: 0 1 auto;
+  }
+}
+
+.cairn-PageBarBreadcrumbsSelf {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: calc(var(--cairn-space-1) / 2);
+  min-width: 0;
+  max-width: 14rem;
+  font-size: var(--cairn-text-label-size);
+  line-height: var(--cairn-text-label-line-height);
+  opacity: 0;
+  pointer-events: none;
   transition: opacity var(--cairn-duration-fast) var(--cairn-ease-standard);
 
-  .cairn-PageBar[data-scrolled="true"] > & {
-    opacity: 0;
-    pointer-events: none;
+  &[data-visible="true"] {
+    opacity: 1;
+    pointer-events: auto;
   }
 }
 
@@ -251,7 +248,7 @@
   pointer-events: none;
   transition: opacity var(--cairn-duration-fast) var(--cairn-ease-standard);
 
-  .cairn-PageBar[data-scrolled="true"] > & {
+  .cairn-PageBar[data-scrolled="true"]:not(:has(> .cairn-PageBarBreadcrumbs)) > & {
     opacity: 1;
     pointer-events: auto;
   }

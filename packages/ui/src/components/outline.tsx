@@ -1,12 +1,43 @@
 // Purpose: Renders hierarchical document rows with inline content and disclosure controls.
 
 import { ChevronRight } from "lucide-react";
-import type { MouseEvent, ReactNode } from "react";
+import type { CSSProperties, MouseEvent, ReactNode } from "react";
 
 import { ContextMenuAnchor } from "./context-menu.js";
 import { Icon, type IconGlyph } from "./icon.js";
 import { useCairnMessages } from "./internal/messages.js";
 import type { Hue } from "./internal/variants.js";
+
+function resolveHues(hue: Hue | undefined, hues: readonly Hue[] | undefined): readonly Hue[] {
+  if (hues !== undefined && hues.length > 0) {
+    return hues.slice(0, 4);
+  }
+  return hue === undefined ? [] : [hue];
+}
+
+function multiHueProps(resolved: readonly Hue[]): {
+  "data-hue": Hue | undefined;
+  "data-hue-count": number | undefined;
+  style: CSSProperties | undefined;
+} {
+  if (resolved.length === 0) {
+    return { "data-hue": undefined, "data-hue-count": undefined, style: undefined };
+  }
+  if (resolved.length === 1) {
+    return { "data-hue": resolved[0], "data-hue-count": undefined, style: undefined };
+  }
+  const style: Record<string, string> = {};
+  resolved.forEach((h, index) => {
+    const slot = index + 1;
+    style[`--outline-hue-${slot}`] = `var(--cairn-hue-${h}-solid)`;
+    style[`--outline-hue-subtle-${slot}`] = `var(--cairn-hue-${h}-subtle)`;
+  });
+  return {
+    "data-hue": resolved[0],
+    "data-hue-count": resolved.length,
+    style: style as CSSProperties,
+  };
+}
 
 export type OutlineInset = "gutter" | "inline";
 
@@ -43,6 +74,7 @@ export type OutlineItemProps = Readonly<{
   selected?: boolean;
   icon?: IconGlyph;
   hue?: Hue;
+  hues?: readonly Hue[];
   onToggleExpand?: () => void;
   onBulletClick?: (event: MouseEvent<HTMLButtonElement>) => void;
   bulletLabel?: string;
@@ -66,6 +98,7 @@ function Item({
   selected = false,
   icon,
   hue,
+  hues,
   onToggleExpand,
   onBulletClick,
   bulletLabel,
@@ -87,6 +120,7 @@ function Item({
   const showChildren = expanded && children != null;
   const toggleLabel = expanded ? resolvedCollapseLabel : resolvedExpandLabel;
   const hasIcon = icon !== undefined;
+  const bulletHueAttrs = multiHueProps(resolveHues(hue, hues));
   const bulletGlyph =
     icon !== undefined ? (
       <span aria-hidden className="cairn-OutlineGlyph">
@@ -126,7 +160,7 @@ function Item({
               </button>
             ) : null}
           </span>
-          <span className="cairn-OutlineBulletSlot" data-hue={hue}>
+          <span className="cairn-OutlineBulletSlot" {...bulletHueAttrs}>
             {onBulletClick !== undefined ? (
               <button
                 aria-label={resolvedBulletLabel}
@@ -238,6 +272,7 @@ function Placeholder({ label, disabled = false, content, onActivate }: OutlinePl
 export type OutlineBulletProps = Readonly<{
   icon?: IconGlyph;
   hue?: Hue;
+  hues?: readonly Hue[];
   reference?: boolean;
   placeholder?: boolean;
   label?: string;
@@ -245,10 +280,11 @@ export type OutlineBulletProps = Readonly<{
   contextMenu?: ReactNode;
 }>;
 
-// A standalone outline bullet matching Outline.Item's dot/icon, hue, reference ring, and placeholder dot.
+// A standalone outline bullet matching Outline.Item's dot/icon, hue(s), reference ring, and placeholder dot.
 function Bullet({
   icon,
   hue,
+  hues,
   reference = false,
   placeholder = false,
   label,
@@ -258,6 +294,7 @@ function Bullet({
   const messages = useCairnMessages();
   const resolvedLabel = label ?? (placeholder ? messages.outlineAddItem : messages.outlineOpenItem);
   const hasIcon = !placeholder && icon !== undefined;
+  const bulletHueAttrs = multiHueProps(resolveHues(hue, hues));
   const glyph = placeholder ? (
     <span aria-hidden className="cairn-OutlinePlaceholderDot" />
   ) : icon !== undefined ? (
@@ -294,11 +331,32 @@ function Bullet({
     );
 
   const slot = (
-    <span className="cairn-OutlineBulletSlot cairn-OutlineStandaloneBullet" data-hue={hue}>
+    <span className="cairn-OutlineBulletSlot cairn-OutlineStandaloneBullet" {...bulletHueAttrs}>
       {bullet}
     </span>
   );
   return contextMenu === undefined ? slot : <ContextMenuAnchor menu={contextMenu}>{slot}</ContextMenuAnchor>;
 }
 
-export const Outline = { Root, Item, Placeholder, Bullet };
+export type OutlineHeaderProps = Readonly<{
+  bullet?: ReactNode;
+  content: ReactNode;
+  actions?: ReactNode;
+  trailing?: ReactNode;
+}>;
+
+// A container heading aligned to the content column with its bullet tucked into the left gutter.
+function Header({ bullet, content, actions, trailing }: OutlineHeaderProps) {
+  return (
+    <div className="cairn-OutlineHeader">
+      <div className="cairn-OutlineHeaderMain">
+        {bullet == null ? null : <span className="cairn-OutlineHeaderBullet">{bullet}</span>}
+        <div className="cairn-OutlineHeaderContent">{content}</div>
+        {actions == null ? null : <span className="cairn-OutlineHeaderActions">{actions}</span>}
+      </div>
+      {trailing == null ? null : <span className="cairn-OutlineHeaderTrailing">{trailing}</span>}
+    </div>
+  );
+}
+
+export const Outline = { Root, Item, Placeholder, Bullet, Header };

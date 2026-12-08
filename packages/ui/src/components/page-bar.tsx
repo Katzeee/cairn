@@ -12,7 +12,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { ArrowLeft, Ellipsis, Search as SearchGlyph } from "lucide-react";
+import { ArrowLeft, ChevronRight, Ellipsis, Search as SearchGlyph } from "lucide-react";
 
 import { WindowChrome } from "./app-shell.js";
 import { Button, IconButton } from "./button.js";
@@ -49,6 +49,9 @@ type PageBarState = Readonly<{
   register: (entry: ActionEntry) => void;
   unregister: (id: string) => void;
   claimBack: () => () => void;
+  large: boolean;
+  scrolled: boolean;
+  titleText: string;
 }>;
 
 const PageBarContext = createContext<PageBarState | null>(null);
@@ -172,6 +175,7 @@ const byDeclaration = (a: ActionEntry, b: ActionEntry) =>
   a.marker.compareDocumentPosition(b.marker) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
 
 export type PageBarTitleDisplay = "large" | "inline";
+export type PageBarDivider = "auto" | "none";
 
 export type PageBarRootProps = Readonly<{
   children: ReactNode;
@@ -179,11 +183,13 @@ export type PageBarRootProps = Readonly<{
   rowAlignment?: "page" | "pane";
   // Inline keeps the title in the bar's row. Large sets it in the content below the row, for a page
   // that opens a section of the application; as the page scrolls, it passes under the row, which
-  // then shows the title inline.
+  // then shows the title inline or appends it to the breadcrumbs.
   titleDisplay?: PageBarTitleDisplay;
+  // Auto shows a bottom border once content scrolls beneath the bar; none keeps the bar seamless.
+  divider?: PageBarDivider;
 }>;
 
-function Root({ children, rowAlignment = "page", titleDisplay = "inline" }: PageBarRootProps) {
+function Root({ children, rowAlignment = "page", titleDisplay = "inline", divider = "auto" }: PageBarRootProps) {
   usePage("PageBar.Root");
   const messages = useCairnMessages();
   const moreButton = <MoreActionsButton label={messages.moreActions} />;
@@ -193,6 +199,7 @@ function Root({ children, rowAlignment = "page", titleDisplay = "inline" }: Page
   const large = titleDisplay === "large";
   const scrolled = useScrolledUnder(bar, large);
   const stickyTop = useStickyTop(bar, large);
+  const [titleText, setTitleText] = useState("");
   const [entries, setEntries] = useState<ReadonlyMap<string, ActionEntry>>(new Map());
   const [arrangement, setArrangement] = useState<Arrangement>();
   // A stacked detail pane offers its way back unless the page declares its own.
@@ -265,8 +272,11 @@ function Root({ children, rowAlignment = "page", titleDisplay = "inline" }: Page
   useLayoutEffect(update);
   // The row repeats a large title as text, which assistive technology already reads from the heading.
   useLayoutEffect(() => {
-    if (inlineTitle.current === null) return;
-    inlineTitle.current.textContent = bar.current?.querySelector(".cairn-PageBarTitle")?.textContent ?? "";
+    const nextTitle = bar.current?.querySelector(".cairn-PageBarTitle")?.textContent?.trim() ?? "";
+    if (inlineTitle.current !== null) {
+      inlineTitle.current.textContent = nextTitle;
+    }
+    setTitleText((current) => (current === nextTitle ? current : nextTitle));
   });
   useLayoutEffect(() => {
     const element = bar.current;
@@ -281,10 +291,11 @@ function Root({ children, rowAlignment = "page", titleDisplay = "inline" }: Page
   const overflow = actions.filter((action) => !shown.includes(action));
 
   return (
-    <PageBarContext.Provider value={{ register, unregister, claimBack }}>
+    <PageBarContext.Provider value={{ register, unregister, claimBack, large, scrolled, titleText }}>
       <header
         {...dragRegion}
         className="cairn-PageBar"
+        data-divider={divider === "auto" ? undefined : divider}
         data-row-alignment={rowAlignment}
         data-scrolled={scrolled}
         data-title-display={titleDisplay}
@@ -348,10 +359,22 @@ function BackButton({ label, onSelect }: Readonly<{ label: string; onSelect: () 
   );
 }
 
-// Path navigation pinned in the bar's top row above a large title; yields to the inline title on scroll.
+// Path navigation pinned in the bar's top row above a large title; appends the page title on scroll.
 function PageBarBreadcrumbs({ children }: Readonly<{ children: ReactNode }>) {
-  usePageBar("Breadcrumbs");
-  return <div className="cairn-PageBarBreadcrumbs">{children}</div>;
+  const { large, scrolled, titleText } = usePageBar("Breadcrumbs");
+  return (
+    <div className="cairn-PageBarBreadcrumbs">
+      {children}
+      {large && titleText !== "" ? (
+        <span aria-hidden className="cairn-PageBarBreadcrumbsSelf" data-visible={scrolled || undefined}>
+          <span className="cairn-BreadcrumbsSeparator">
+            <Icon glyph={ChevronRight} size="xs" />
+          </span>
+          <span className="cairn-BreadcrumbsCurrent">{titleText}</span>
+        </span>
+      ) : null}
+    </div>
+  );
 }
 
 // Page-level contextual banner rendered above a large page title (or below an inline bar).

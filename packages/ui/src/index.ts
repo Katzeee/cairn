@@ -38,6 +38,7 @@ export {
 export {
   PageBar,
   type PageBarActionProps,
+  type PageBarDivider,
   type PageBarRootProps,
   type PageBarSearchProps,
   type PageBarTitleDisplay,
@@ -54,6 +55,7 @@ export { List, type ListItemProps, type ListRootProps } from "./components/list.
 export {
   Outline,
   type OutlineBulletProps,
+  type OutlineHeaderProps,
   type OutlineInset,
   type OutlineItemProps,
   type OutlinePlaceholderProps,

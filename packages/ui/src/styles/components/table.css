@@ -47,11 +47,11 @@
   text-align: start;
   white-space: nowrap;
 
-  .cairn-TableContainer[data-variant="plain"] & {
+  .cairn-TableContainer[data-variant="plain"] > .cairn-TableScroll > .cairn-Table > .cairn-TableHeader > .cairn-TableRow > & {
     background-color: transparent;
   }
 
-  .cairn-TableContainer[data-sticky-header="true"] & {
+  .cairn-TableContainer[data-sticky-header="true"] > .cairn-TableScroll > .cairn-Table > .cairn-TableHeader > .cairn-TableRow > & {
     position: sticky;
     top: 0;
     z-index: 1;
@@ -124,24 +124,12 @@
   border-bottom: var(--cairn-border-width) solid var(--cairn-color-border-subtle);
   vertical-align: middle;
 
-  .cairn-TableContainer[data-variant="plain"] & {
+  .cairn-TableContainer[data-variant="plain"] > .cairn-TableScroll > .cairn-Table > .cairn-TableBody > .cairn-TableRow > & {
     padding-block: calc(var(--cairn-space-1) / 2);
   }
 
-  .cairn-TableContainer[data-cell-align="top"] & {
+  .cairn-TableContainer[data-cell-align="top"] > .cairn-TableScroll > .cairn-Table > .cairn-TableBody > .cairn-TableRow > & {
     vertical-align: top;
-  }
-
-  &[data-min-width="sm"] {
-    min-width: 9rem;
-  }
-
-  &[data-min-width="md"] {
-    min-width: 13rem;
-  }
-
-  &[data-min-width="lg"] {
-    min-width: 18rem;
   }
 
   .cairn-TableBody > .cairn-TableRow:last-child > & {

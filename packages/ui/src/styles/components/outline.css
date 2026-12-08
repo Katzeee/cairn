@@ -64,6 +64,14 @@
 
 .cairn-OutlineBulletSlot {
   --outline-collapsed-marker-background: var(--cairn-outline-collapsed-bullet-background);
+  --outline-hue-1: var(--cairn-hue-solid);
+  --outline-hue-2: var(--cairn-hue-solid);
+  --outline-hue-3: var(--cairn-hue-solid);
+  --outline-hue-4: var(--cairn-hue-solid);
+  --outline-hue-subtle-1: var(--cairn-hue-subtle);
+  --outline-hue-subtle-2: var(--cairn-hue-subtle);
+  --outline-hue-subtle-3: var(--cairn-hue-subtle);
+  --outline-hue-subtle-4: var(--cairn-hue-subtle);
 
   isolation: isolate;
   width: var(--outline-bullet-size);
@@ -71,6 +79,39 @@
 
   &[data-hue] {
     --outline-collapsed-marker-background: var(--cairn-hue-subtle);
+  }
+
+  &[data-hue-count="2"] {
+    --outline-dot-gradient: conic-gradient(var(--outline-hue-1) 0deg 180deg, var(--outline-hue-2) 180deg 360deg);
+    --outline-collapsed-gradient: conic-gradient(var(--outline-hue-subtle-1) 0deg 180deg, var(--outline-hue-subtle-2) 180deg 360deg);
+  }
+
+  &[data-hue-count="3"] {
+    --outline-dot-gradient: conic-gradient(
+      var(--outline-hue-1) 0deg 120deg,
+      var(--outline-hue-2) 120deg 240deg,
+      var(--outline-hue-3) 240deg 360deg
+    );
+    --outline-collapsed-gradient: conic-gradient(
+      var(--outline-hue-subtle-1) 0deg 120deg,
+      var(--outline-hue-subtle-2) 120deg 240deg,
+      var(--outline-hue-subtle-3) 240deg 360deg
+    );
+  }
+
+  &[data-hue-count="4"] {
+    --outline-dot-gradient: conic-gradient(
+      var(--outline-hue-1) 0deg 90deg,
+      var(--outline-hue-2) 90deg 180deg,
+      var(--outline-hue-3) 180deg 270deg,
+      var(--outline-hue-4) 270deg 360deg
+    );
+    --outline-collapsed-gradient: conic-gradient(
+      var(--outline-hue-subtle-1) 0deg 90deg,
+      var(--outline-hue-subtle-2) 90deg 180deg,
+      var(--outline-hue-subtle-3) 180deg 270deg,
+      var(--outline-hue-subtle-4) 270deg 360deg
+    );
   }
 
   &::before {
@@ -83,6 +124,10 @@
 
   .cairn-OutlineItem:not([data-has-icon="true"])[data-has-children="true"][data-expanded="false"] > .cairn-OutlineRow > &::before {
     background-color: var(--outline-collapsed-marker-background);
+  }
+
+  .cairn-OutlineItem:not([data-has-icon="true"])[data-has-children="true"][data-expanded="false"] > .cairn-OutlineRow > &[data-hue-count]::before {
+    background-image: var(--outline-collapsed-gradient);
   }
 }
 
@@ -237,6 +282,11 @@ button.cairn-OutlineBullet {
     background-color: var(--cairn-hue-solid);
     opacity: 1;
   }
+
+  .cairn-OutlineBulletSlot[data-hue-count] & {
+    background-image: var(--outline-dot-gradient);
+    opacity: 1;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -356,4 +406,65 @@ button.cairn-OutlineGuide {
     background-color: var(--cairn-color-text);
     opacity: 1;
   }
+}
+
+/* A container heading aligned to the content column with its bullet tucked into the left gutter. */
+.cairn-OutlineHeader {
+  --outline-bullet-size: var(--cairn-icon-size-sm);
+
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cairn-space-2);
+  min-width: 0;
+}
+
+.cairn-OutlineHeaderMain {
+  position: relative;
+  display: inline-flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cairn-space-2);
+  min-width: 0;
+}
+
+.cairn-OutlineHeaderBullet {
+  position: absolute;
+  inset-inline-end: calc(100% + var(--cairn-space-1));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.45;
+  transition: opacity var(--cairn-duration-fast) var(--cairn-ease-standard);
+
+  .cairn-OutlineHeader:hover &,
+  .cairn-OutlineHeader:focus-within & {
+    opacity: 1;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .cairn-OutlineHeaderBullet {
+    opacity: 1;
+  }
+}
+
+.cairn-OutlineHeaderContent {
+  min-width: 0;
+  color: var(--cairn-color-text);
+  font-size: var(--cairn-text-body-size);
+  font-weight: var(--cairn-weight-semibold);
+  line-height: var(--cairn-text-body-line-height);
+}
+
+.cairn-OutlineHeaderActions,
+.cairn-OutlineHeaderTrailing {
+  display: inline-flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cairn-space-1);
 }

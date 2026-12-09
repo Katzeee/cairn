@@ -274,6 +274,7 @@ function Root({ children, rowAlignment = "page", titleDisplay = "inline", divide
     );
   }, []);
 
+  const hasActions = actions.length > 0;
   useLayoutEffect(update);
   // The row repeats a large title as text, which assistive technology already reads from the heading.
   useLayoutEffect(() => {
@@ -285,11 +286,28 @@ function Root({ children, rowAlignment = "page", titleDisplay = "inline", divide
   });
   useLayoutEffect(() => {
     const element = bar.current;
-    if (element === null) return;
-    const observer = new ResizeObserver(update);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [update]);
+    if (element === null || !hasActions) return;
+    const resizeObserver = new ResizeObserver(update);
+    resizeObserver.observe(element);
+    // Content inside Title/Subtitle (e.g. a stateful child updating its own text) can change required
+    // width without resizing the header box or re-rendering PageBar.Root; ignore action/ruler nodes.
+    const mutationObserver = new MutationObserver((records) => {
+      const relevant = records.some((record) => {
+        if (record.type === "attributes" && record.target === element) return false;
+        const node = record.target instanceof Element ? record.target : record.target.parentElement;
+        return (
+          node !== null &&
+          node.closest(".cairn-PageBarActions, .cairn-PageBarMeasure, .cairn-PageBarInlineTitle") === null
+        );
+      });
+      if (relevant) update();
+    });
+    mutationObserver.observe(element, { attributes: true, childList: true, characterData: true, subtree: true });
+    return () => {
+      resizeObserver.disconnect();
+      mutationObserver.disconnect();
+    };
+  }, [hasActions, update]);
 
   const inBar = actions.filter((action) => action.priority !== "secondary");
   const shown = arrangement === undefined ? inBar : inBar.filter((action) => arrangement.shown.includes(action.id));

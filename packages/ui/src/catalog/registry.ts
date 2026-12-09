@@ -91,9 +91,9 @@ export const components = {
   ),
   Outline: entry(
     "components",
-    "A hierarchical document tree with disclosure bullets, clickable indent guides, leading controls, and a trailing placeholder item.",
+    "A hierarchical document tree with disclosure bullets, clickable indent guides, leading controls, key-value properties, and a trailing placeholder item.",
     ["Outline"],
-    ["outline/basic"],
+    ["outline/basic", responsive("outline/property")],
   ),
   Table: entry(
     "components",

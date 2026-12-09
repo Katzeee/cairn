@@ -374,4 +374,40 @@ function Header({ bullet, content, actions, trailing, contextMenu }: OutlineHead
   );
 }
 
-export const Outline = { Root, Item, Placeholder, Bullet, Header };
+export type OutlinePropertyProps = Readonly<{
+  label: ReactNode;
+  trailing?: ReactNode;
+  children?: ReactNode;
+}>;
+
+// A two-column key-value row composed inside Outline.Item's content slot, stacking vertically when narrow.
+function Property({ label, trailing, children }: OutlinePropertyProps) {
+  const focusFirstTextbox = (event: MouseEvent<HTMLDivElement>) => {
+    if (event.defaultPrevented || event.shiftKey || event.metaKey || event.ctrlKey) {
+      return;
+    }
+    if (event.target === event.currentTarget) {
+      const textbox = event.currentTarget.querySelector<HTMLElement>('[role="textbox"]');
+      if (textbox !== null) {
+        event.preventDefault();
+        textbox.focus();
+      }
+    }
+  };
+
+  return (
+    <div className="cairn-OutlineProperty">
+      <div className="cairn-OutlinePropertyRow">
+        <div className="cairn-OutlinePropertyLabel" onMouseDown={focusFirstTextbox}>
+          {label}
+        </div>
+        <div className="cairn-OutlinePropertyValue" onMouseDown={focusFirstTextbox}>
+          {children}
+        </div>
+        {trailing == null ? null : <div className="cairn-OutlinePropertyTrailing">{trailing}</div>}
+      </div>
+    </div>
+  );
+}
+
+export const Outline = { Root, Item, Placeholder, Bullet, Header, Property };

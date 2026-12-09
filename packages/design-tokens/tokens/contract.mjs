@@ -176,6 +176,7 @@ export const componentTokens = {
   "outline-collapsed-bullet-background": "Fill behind an outline bullet when its children are collapsed.",
   "outline-dot-size": "Diameter of the inner dot of an outline bullet.",
   "outline-font-size": "Font size of outline rows.",
+  "outline-property-width": "Inline width of an outline property's leading label column.",
   "popup-destructive-highlight-background": "Fill of a highlighted destructive menu item.",
   "popup-destructive-highlight-text": "Text of a highlighted destructive menu item.",
   "popup-separator-inset": "Inline inset of menu separators from the panel edge.",

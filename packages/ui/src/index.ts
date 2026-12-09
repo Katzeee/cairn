@@ -59,6 +59,7 @@ export {
   type OutlineInset,
   type OutlineItemProps,
   type OutlinePlaceholderProps,
+  type OutlinePropertyProps,
   type OutlineRootProps,
 } from "./components/outline.js";
 export {

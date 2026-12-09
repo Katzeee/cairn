@@ -172,6 +172,7 @@ export default {
     "outline-collapsed-bullet-background": "var(--cairn-neutral-border)",
     "outline-dot-size": "calc(var(--cairn-space-1) * 1.5)",
     "outline-font-size": "var(--cairn-text-body-large-size)",
+    "outline-property-width": "144px",
     "popup-destructive-highlight-background": "var(--cairn-danger-subtle)",
     "popup-destructive-highlight-text": "var(--cairn-danger-text)",
     "popup-separator-inset": "0px",

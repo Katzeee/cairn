@@ -145,6 +145,7 @@ export default {
     "outline-collapsed-bullet-background": "light-dark(color-mix(in srgb, var(--cairn-color-text) 17%, transparent), color-mix(in srgb, var(--cairn-color-text) 23%, transparent))",
     "outline-dot-size": "5px",
     "outline-font-size": "15px",
+    "outline-property-width": "144px",
     "popup-destructive-highlight-background": "var(--cairn-danger-solid)",
     "popup-destructive-highlight-text": "var(--cairn-danger-on-solid)",
     "popup-separator-inset": "calc(var(--cairn-space-1) + var(--cairn-item-padding-inline))",

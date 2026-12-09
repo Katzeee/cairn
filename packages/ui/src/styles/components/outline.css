@@ -469,19 +469,6 @@ button.cairn-OutlineGuide {
   gap: var(--cairn-space-1);
 }
 
-.cairn-OutlineRow:has(> .cairn-OutlineBody > .cairn-OutlineContent > .cairn-OutlineProperty) {
-  transition:
-    background-color var(--cairn-duration-fast) var(--cairn-ease-standard),
-    box-shadow var(--cairn-duration-fast) var(--cairn-ease-standard);
-
-  &:hover,
-  &:focus-within {
-    box-shadow:
-      inset 0 var(--cairn-border-width) 0 var(--cairn-color-border),
-      inset 0 calc(var(--cairn-border-width) * -1) 0 var(--cairn-color-border);
-  }
-}
-
 .cairn-OutlineProperty {
   container: cairn-outline-property / inline-size;
   width: 100%;

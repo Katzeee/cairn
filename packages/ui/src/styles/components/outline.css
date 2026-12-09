@@ -469,7 +469,7 @@ button.cairn-OutlineGuide {
   gap: var(--cairn-space-1);
 }
 
-.cairn-OutlineRow:has(.cairn-OutlineProperty) {
+.cairn-OutlineRow:has(> .cairn-OutlineBody > .cairn-OutlineContent > .cairn-OutlineProperty) {
   transition:
     background-color var(--cairn-duration-fast) var(--cairn-ease-standard),
     box-shadow var(--cairn-duration-fast) var(--cairn-ease-standard);

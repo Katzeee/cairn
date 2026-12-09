@@ -7,6 +7,7 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -233,6 +234,10 @@ function Root({ children, rowAlignment = "page", titleDisplay = "inline", divide
 
   // Actions get the room the back button and the title's full width leave them.
   const update = useCallback(() => {
+    if (latest.current.length === 0) {
+      setArrangement((current) => (current === undefined ? current : undefined));
+      return;
+    }
     const element = bar.current;
     const measure = ruler.current;
     if (element === null || measure === null) return;
@@ -269,11 +274,11 @@ function Root({ children, rowAlignment = "page", titleDisplay = "inline", divide
     );
   }, []);
 
-  useLayoutEffect(update);
+  useLayoutEffect(update, [update, entries, declaredBacks, titleText, titleDisplay]);
   // The row repeats a large title as text, which assistive technology already reads from the heading.
   useLayoutEffect(() => {
     const nextTitle = bar.current?.querySelector(".cairn-PageBarTitle")?.textContent?.trim() ?? "";
-    if (inlineTitle.current !== null) {
+    if (inlineTitle.current !== null && inlineTitle.current.textContent !== nextTitle) {
       inlineTitle.current.textContent = nextTitle;
     }
     setTitleText((current) => (current === nextTitle ? current : nextTitle));
@@ -289,9 +294,13 @@ function Root({ children, rowAlignment = "page", titleDisplay = "inline", divide
   const inBar = actions.filter((action) => action.priority !== "secondary");
   const shown = arrangement === undefined ? inBar : inBar.filter((action) => arrangement.shown.includes(action.id));
   const overflow = actions.filter((action) => !shown.includes(action));
+  const pageBarContext = useMemo(
+    () => ({ register, unregister, claimBack, large, scrolled, titleText }),
+    [register, unregister, claimBack, large, scrolled, titleText],
+  );
 
   return (
-    <PageBarContext.Provider value={{ register, unregister, claimBack, large, scrolled, titleText }}>
+    <PageBarContext.Provider value={pageBarContext}>
       <header
         {...dragRegion}
         className="cairn-PageBar"

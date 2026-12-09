@@ -196,23 +196,36 @@ function Root({ children, scroll = "page", windowChrome, titleBar }: AppShellRoo
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [toggleAvailable, toggleNavigation]);
 
+  const shellContext = useMemo<ShellState>(
+    () => ({
+      tier,
+      navigation,
+      registerNavigation,
+      registerHistory,
+      desktopWindow,
+      presentation,
+      overlayOpen,
+      toggleNavigation,
+      closeOverlay,
+      toggle,
+      mainId,
+      scroll,
+    }),
+    [
+      tier,
+      navigation,
+      desktopWindow,
+      presentation,
+      overlayOpen,
+      toggleNavigation,
+      closeOverlay,
+      mainId,
+      scroll,
+    ],
+  );
+
   return (
-    <ShellContext.Provider
-      value={{
-        tier,
-        navigation,
-        registerNavigation,
-        registerHistory,
-        desktopWindow,
-        presentation,
-        overlayOpen,
-        toggleNavigation,
-        closeOverlay,
-        toggle,
-        mainId,
-        scroll,
-      }}
-    >
+    <ShellContext.Provider value={shellContext}>
       <div
         className="cairn-AppShell"
         data-bar={bar}

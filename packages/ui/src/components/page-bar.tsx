@@ -274,7 +274,7 @@ function Root({ children, rowAlignment = "page", titleDisplay = "inline", divide
     );
   }, []);
 
-  useLayoutEffect(update, [update, entries, declaredBacks, titleText, titleDisplay]);
+  useLayoutEffect(update);
   // The row repeats a large title as text, which assistive technology already reads from the heading.
   useLayoutEffect(() => {
     const nextTitle = bar.current?.querySelector(".cairn-PageBarTitle")?.textContent?.trim() ?? "";

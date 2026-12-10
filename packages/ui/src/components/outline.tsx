@@ -411,39 +411,50 @@ function Property({ label, trailing, children }: OutlinePropertyProps) {
 }
 
 export type OutlineHiddenSectionProps = Readonly<{
-  label: string;
+  /** When true, collapses items behind a hover-labeled hairline toggle. Defaults to false (inline strip). */
+  collapsible?: boolean;
+  label?: string;
   toggleLabel?: string;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   disabled?: boolean;
   children?: ReactNode;
 }>;
 
-// A quiet hairline disclosure strip above visible outline rows that reveals its label on hover/focus
-// and expands an inline cluster of hidden items.
+// Renders an inline strip of hidden-item triggers above visible outline rows, optionally collapsed
+// behind a quiet hairline disclosure toggle when `collapsible` is enabled.
 function HiddenSection({
+  collapsible = false,
   label,
   toggleLabel,
-  open,
+  open = false,
   onOpenChange,
   disabled = false,
   children,
 }: OutlineHiddenSectionProps) {
   const contentId = useId();
-  const accessibleLabel = toggleLabel ?? label;
+  if (!collapsible) {
+    return (
+      <div className="cairn-OutlineHiddenSection">
+        <div className="cairn-OutlineHiddenItems">{children}</div>
+      </div>
+    );
+  }
+  const resolvedLabel = label ?? "";
+  const accessibleLabel = toggleLabel ?? resolvedLabel;
   return (
-    <div className="cairn-OutlineHiddenSection" data-open={open || undefined}>
+    <div className="cairn-OutlineHiddenSection" data-collapsible="true" data-open={open || undefined}>
       <button
         aria-controls={open ? contentId : undefined}
         aria-expanded={open}
         aria-label={accessibleLabel}
         className="cairn-OutlineHiddenToggle cairn-Focusable"
         disabled={disabled}
-        onClick={() => onOpenChange(!open)}
+        onClick={() => onOpenChange?.(!open)}
         title={accessibleLabel}
         type="button"
       >
-        <span className="cairn-OutlineHiddenLabel">{label}</span>
+        <span className="cairn-OutlineHiddenLabel">{resolvedLabel}</span>
       </button>
       {open ? (
         <div className="cairn-OutlineHiddenItems" id={contentId}>

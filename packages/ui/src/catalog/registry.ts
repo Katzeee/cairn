@@ -134,6 +134,8 @@ export const components = {
   AlertDialog: entry("components", "A modal confirmation of a consequential action.", ["AlertDialog"], ["alert-dialog/confirm"]),
   Toast: entry("components", "Transient notifications with optional actions.", ["ToastProvider", "toast"], ["toast/tones"]),
   SuggestionList: entry("components", "Keyboard-driven completion for host-owned search.", ["SuggestionList", "useSuggestionList"], ["suggestion-list/picker"]),
+  PickerPopover: entry("components", "Trigger-anchored searchable choice list sharing the suggestion listbox.", ["PickerPopover"], ["picker-popover/options"]),
+  CommandPalette: entry("components", "Centered searchable command and destination palette.", ["CommandPalette"], ["command-palette/palette"]),
 
 
   CairnTheme: entry("utilities", "Choose system, light, or dark appearance for the application.", ["CairnTheme"], ["cairn-theme/appearance"]),

@@ -68,9 +68,57 @@
 }
 
 .cairn-BreadcrumbsItem {
-  flex: 0 1 auto;
+  --crumb-basis: auto;
+  --crumb-max-width: 18rem;
+  --crumb-full-width: auto;
+
+  display: flex;
+  flex: 1 1 var(--crumb-basis);
+  align-items: center;
   min-width: 0;
-  max-width: 14rem;
+  max-width: var(--crumb-max-width);
+  overflow: hidden;
+  transition-duration: var(--cairn-duration-panel);
+  transition-property: flex-basis, max-width;
+  transition-timing-function: var(--cairn-ease-standard);
+
+  &[data-prefer-full="true"] {
+    flex: 0 1 var(--crumb-max-width);
+  }
+
+  &[data-truncated="true"]:is(:hover, :focus-within) {
+    flex-basis: var(--crumb-full-width);
+    flex-shrink: 0;
+    max-width: var(--crumb-full-width);
+  }
+}
+
+.cairn-BreadcrumbsEllipsisItem {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.cairn-BreadcrumbsEllipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(var(--cairn-text-label-line-height) + var(--cairn-space-1) * 2);
+  margin: 0;
+  padding: 0 var(--cairn-space-1);
+  border: var(--cairn-border-width) solid var(--cairn-color-border);
+  border-radius: var(--cairn-radius-item);
+  background: transparent;
+  color: var(--cairn-color-text-muted);
+  cursor: pointer;
+  transition-duration: var(--cairn-duration-fast);
+  transition-property: background-color, border-color, color;
+
+  &:hover {
+    border-color: var(--cairn-color-border-strong);
+    background-color: var(--cairn-color-hover);
+    color: var(--cairn-color-text);
+  }
 }
 
 .cairn-BreadcrumbsSeparator {
@@ -81,13 +129,24 @@
 }
 
 .cairn-BreadcrumbsLink,
+.cairn-BreadcrumbsStatic,
 .cairn-BreadcrumbsCurrent {
   display: block;
+  width: 100%;
+  min-width: 0;
   max-width: 100%;
   padding: var(--cairn-space-1) calc(var(--cairn-space-1) * 1.5);
   overflow: hidden;
   border-radius: var(--cairn-radius-item);
-  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  .cairn-BreadcrumbsItem[data-clipped="true"] > & {
+    mask-image: linear-gradient(to left, transparent, black var(--cairn-space-3));
+  }
+}
+
+.cairn-BreadcrumbsText {
+  display: inline-block;
   white-space: nowrap;
 }
 
@@ -97,6 +156,7 @@
   background: transparent;
   color: var(--cairn-color-text-muted);
   font: inherit;
+  text-align: start;
   text-decoration: none;
   cursor: pointer;
   transition-duration: var(--cairn-duration-fast);
@@ -108,7 +168,17 @@
   }
 }
 
+.cairn-BreadcrumbsStatic {
+  color: var(--cairn-color-text-muted);
+}
+
 .cairn-BreadcrumbsCurrent {
   color: var(--cairn-color-text);
   font-weight: var(--cairn-weight-medium);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cairn-BreadcrumbsItem {
+    transition: none;
+  }
 }

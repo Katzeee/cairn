@@ -209,3 +209,21 @@
     color: var(--cairn-color-text-subtle);
   }
 }
+
+.cairn-ListContent {
+  min-width: 0;
+  padding: var(--cairn-space-3) var(--list-section-inset, var(--cairn-space-4));
+
+  &[data-max-height] {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  &[data-max-height="sm"] {
+    max-height: 13rem;
+  }
+
+  &[data-max-height="md"] {
+    max-height: 20rem;
+  }
+}

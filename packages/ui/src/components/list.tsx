@@ -158,4 +158,21 @@ function Item({ children, description, trailing, control, icon, href, selected =
   );
 }
 
-export const List = { Root, Section, Item };
+export type ListContentProps = Readonly<{
+  children: ReactNode;
+  maxHeight?: "sm" | "md";
+}>;
+
+// Embedded rich content inside a grouped section, sharing its inset, surface, and dividers.
+function Content({ children, maxHeight }: ListContentProps) {
+  const grouped = useContext(InSection);
+  return (
+    <li className="cairn-ListItem" data-grouped={grouped || undefined}>
+      <div className="cairn-ListContent" data-max-height={maxHeight}>
+        {children}
+      </div>
+    </li>
+  );
+}
+
+export const List = { Root, Section, Item, Content };

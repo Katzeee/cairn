@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import {
   activeSuggestionId,
+  edgeSuggestionId,
   pageSuggestionId,
   revealSuggestionScrollTop,
+  stepSuggestionId,
   suggestionAction,
   type SuggestionKeyboardEvent,
 } from "./suggestion-navigation.js";
@@ -46,7 +48,17 @@ describe("suggestion selection and viewport", () => {
   it("retains the selected identity across reordering and chooses a valid fallback after removal", () => {
     expect(activeSuggestionId([{ id: "c" }, { id: "a" }, { id: "b" }], "b")).toBe("b");
     expect(activeSuggestionId([{ id: "c" }, { id: "a" }], "b")).toBe("c");
+    expect(activeSuggestionId([{ id: "c", disabled: true }, { id: "a" }], "c")).toBe("a");
     expect(activeSuggestionId([], "b")).toBeNull();
+  });
+
+  it("skips disabled items when stepping or jumping to edges", () => {
+    const items = [{ id: "a", disabled: true }, { id: "b" }, { id: "c", disabled: true }, { id: "d" }];
+    expect(stepSuggestionId(items, "b", 1)).toBe("d");
+    expect(stepSuggestionId(items, "d", 1)).toBe("b");
+    expect(stepSuggestionId(items, "b", -1)).toBe("d");
+    expect(edgeSuggestionId(items, "first")).toBe("b");
+    expect(edgeSuggestionId(items, "last")).toBe("d");
   });
 
   it("moves by the visible height with variable-height rows and stops at the ends", () => {

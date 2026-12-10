@@ -9,6 +9,7 @@ export type CairnMessages = Readonly<{
   primaryNavigation: string;
   moreActions: string;
   breadcrumb: string;
+  showMoreBreadcrumbs: (count: number) => string;
   openOptions: string;
   noMatchesFound: string;
   resizeInspector: string;
@@ -34,6 +35,7 @@ export const defaultCairnMessages: CairnMessages = {
   primaryNavigation: "Primary",
   moreActions: "More actions",
   breadcrumb: "Breadcrumb",
+  showMoreBreadcrumbs: (count) => `Show ${count} more`,
   openOptions: "Open options",
   noMatchesFound: "No matches found.",
   resizeInspector: "Resize inspector",

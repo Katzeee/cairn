@@ -51,7 +51,7 @@ export {
   type ListDetailRootProps,
 } from "./components/list-detail.js";
 export { Inspector, type InspectorMainProps, type InspectorPanelProps, type InspectorRootProps } from "./components/inspector.js";
-export { List, type ListItemProps, type ListRootProps } from "./components/list.js";
+export { List, type ListContentProps, type ListItemProps, type ListRootProps, type ListSectionProps } from "./components/list.js";
 export {
   Outline,
   type OutlineBulletProps,
@@ -85,7 +85,7 @@ export { Link, type LinkProps } from "./components/link.js";
 export { Badge, type BadgeProps } from "./components/badge.js";
 export { Chip, type ChipProps } from "./components/chip.js";
 export { Status, type StatusProps } from "./components/status.js";
-export { Breadcrumbs, type BreadcrumbItem } from "./components/breadcrumbs.js";
+export { Breadcrumbs, type BreadcrumbItem, type BreadcrumbsProps } from "./components/breadcrumbs.js";
 export { Button, IconButton, type ButtonProps, type ButtonVariant, type IconButtonProps } from "./components/button.js";
 export { Callout, type CalloutActionProps, type CalloutRootProps } from "./components/callout.js";
 export { Card, type CardLinkProps, type CardProps, type CardVariant } from "./components/card.js";
@@ -137,7 +137,14 @@ export {
   useSuggestionList,
   type SuggestionItem,
   type SuggestionListController,
+  type SuggestionListProps,
 } from "./components/suggestion-list/suggestion-list.js";
+export {
+  CommandPalette,
+  PickerPopover,
+  type CommandPaletteProps,
+  type PickerPopoverProps,
+} from "./components/suggestion-list/command-palette.js";
 export {
   defaultSuggestionKeyBindings,
   type SuggestionAction,

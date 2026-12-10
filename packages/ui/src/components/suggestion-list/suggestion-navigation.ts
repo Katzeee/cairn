@@ -1,5 +1,14 @@
+// Purpose: Pure keyboard routing, active-item fallback, and viewport scroll math shared by suggestion lists, pickers, and command palettes.
+
 export type SuggestionAction =
-  "accept" | "dismiss" | "next" | "previous" | "nextPage" | "previousPage" | "first" | "last";
+  | "accept"
+  | "dismiss"
+  | "next"
+  | "previous"
+  | "nextPage"
+  | "previousPage"
+  | "first"
+  | "last";
 
 export type SuggestionKeyBinding = Readonly<{
   action: SuggestionAction | null;
@@ -18,6 +27,8 @@ export type SuggestionKeyboardEvent = Readonly<{
   shiftKey: boolean;
   isComposing: boolean;
 }>;
+
+export type SuggestionCandidate = Readonly<{ id: string; disabled?: boolean }>;
 
 export const defaultSuggestionKeyBindings: readonly SuggestionKeyBinding[] = [
   { key: "ArrowDown", action: "next" },
@@ -50,10 +61,41 @@ export function suggestionAction(
 }
 
 export function activeSuggestionId(
-  items: readonly Readonly<{ id: string }>[],
+  items: readonly SuggestionCandidate[],
   preferredId: string | null,
 ): string | null {
-  return preferredId !== null && items.some((item) => item.id === preferredId) ? preferredId : (items[0]?.id ?? null);
+  const enabled = items.filter((item) => !item.disabled);
+  if (preferredId !== null && enabled.some((item) => item.id === preferredId)) {
+    return preferredId;
+  }
+  return enabled[0]?.id ?? null;
+}
+
+export function stepSuggestionId(
+  items: readonly SuggestionCandidate[],
+  currentId: string | null,
+  direction: -1 | 1,
+): string | null {
+  const enabled = items.filter((item) => !item.disabled);
+  if (enabled.length === 0) {
+    return null;
+  }
+  const index = enabled.findIndex((item) => item.id === currentId);
+  if (index === -1) {
+    return (direction === 1 ? enabled[0] : enabled[enabled.length - 1])!.id;
+  }
+  return enabled[(index + direction + enabled.length) % enabled.length]!.id;
+}
+
+export function edgeSuggestionId(
+  items: readonly SuggestionCandidate[],
+  edge: "first" | "last",
+): string | null {
+  const enabled = items.filter((item) => !item.disabled);
+  if (enabled.length === 0) {
+    return null;
+  }
+  return (edge === "first" ? enabled[0] : enabled[enabled.length - 1])!.id;
 }
 
 export type SuggestionRowGeometry = Readonly<{ id: string; top: number; height: number }>;

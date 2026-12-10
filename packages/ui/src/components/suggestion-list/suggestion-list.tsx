@@ -1,11 +1,24 @@
-import { useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+// Purpose: Provides the shared keyboard-driven suggestion list hook, listbox renderer, and caret-anchored popup.
+
+import {
+  Fragment,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type PointerEvent,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { createPortal } from "react-dom";
 
 import { usePortalContainer } from "../internal/portal-container.js";
 import {
   activeSuggestionId,
+  edgeSuggestionId,
   pageSuggestionId,
   revealSuggestionScrollTop,
+  stepSuggestionId,
   suggestionAction,
   type SuggestionKeyBinding,
   type SuggestionKeyboardEvent,
@@ -16,7 +29,10 @@ export type SuggestionItem = Readonly<{
   id: string;
   label: string;
   description?: string;
+  group?: string;
   leading?: ReactNode;
+  trailing?: ReactNode;
+  disabled?: boolean;
 }>;
 
 type SuggestionOptions<Item extends SuggestionItem> = Readonly<{
@@ -53,6 +69,9 @@ export function useSuggestionList<Item extends SuggestionItem>(options: Suggesti
     }
     const top = list.getBoundingClientRect().top + list.clientTop;
     return current.current.items.flatMap((item) => {
+      if (item.disabled) {
+        return [];
+      }
       const element = list.ownerDocument.getElementById(optionId(item.id));
       if (element === null || !list.contains(element)) {
         return [];
@@ -80,11 +99,14 @@ export function useSuggestionList<Item extends SuggestionItem>(options: Suggesti
   const accept = (item: Item) => {
     const state = current.current;
     const latest = state.items.find((candidate) => candidate.id === item.id);
-    if (state.sessionKey !== null && latest !== undefined && state.canAccept?.(latest) !== false) {
+    if (state.sessionKey !== null && latest !== undefined && !latest.disabled && state.canAccept?.(latest) !== false) {
       state.onAccept(latest);
     }
   };
   const select = (id: string) => {
+    if (current.current.activeId === id) {
+      return;
+    }
     current.current.activeId = id;
     setSelection({ id, sessionKey: current.current.sessionKey });
   };
@@ -101,9 +123,11 @@ export function useSuggestionList<Item extends SuggestionItem>(options: Suggesti
       state.onDismiss();
       return true;
     }
-    const index = state.items.findIndex((item) => item.id === state.activeId);
-    const item = state.items[index];
+    const item = state.items.find((candidate) => candidate.id === state.activeId && !candidate.disabled);
     if (item === undefined) {
+      if (action === "accept") {
+        return true;
+      }
       state.onDismiss();
       return false;
     }
@@ -112,13 +136,17 @@ export function useSuggestionList<Item extends SuggestionItem>(options: Suggesti
         accept(item);
         break;
       case "next":
-      case "previous":
-        select(state.items[(index + (action === "next" ? 1 : -1) + state.items.length) % state.items.length]!.id);
+      case "previous": {
+        const nextId = stepSuggestionId(state.items, item.id, action === "next" ? 1 : -1);
+        if (nextId !== null) select(nextId);
         break;
+      }
       case "first":
-      case "last":
-        select(state.items[action === "first" ? 0 : state.items.length - 1]!.id);
+      case "last": {
+        const edgeId = edgeSuggestionId(state.items, action);
+        if (edgeId !== null) select(edgeId);
         break;
+      }
       case "nextPage":
       case "previousPage":
         select(
@@ -128,10 +156,112 @@ export function useSuggestionList<Item extends SuggestionItem>(options: Suggesti
     }
     return true;
   };
-  return { activeId, accept, handleKeyDown, listId, listRef, optionId };
+  return { activeId, accept, select, handleKeyDown, listId, listRef, optionId };
 }
 
 export type SuggestionListController<Item extends SuggestionItem> = ReturnType<typeof useSuggestionList<Item>>;
+
+export type SuggestionListBodyProps<Item extends SuggestionItem> = Readonly<{
+  controller: SuggestionListController<Item>;
+  items: readonly Item[];
+  label: string;
+  emptyLabel: string;
+  renderItem?: (item: Item, active: boolean) => ReactNode;
+}>;
+
+/** Shared overlay-scrolled listbox rendered by SuggestionList, PickerPopover, and CommandPalette. */
+export function SuggestionListBody<Item extends SuggestionItem>({
+  controller,
+  items,
+  label,
+  emptyLabel,
+  renderItem,
+}: SuggestionListBodyProps<Item>) {
+  const lastPointer = useRef<Readonly<{ x: number; y: number }>>({ x: -1, y: -1 });
+
+  const handlePointerMove = (item: Item) => (event: PointerEvent<HTMLButtonElement>) => {
+    if (item.disabled) return;
+    if (lastPointer.current.x === event.clientX && lastPointer.current.y === event.clientY) return;
+    lastPointer.current = { x: event.clientX, y: event.clientY };
+    controller.select(item.id);
+  };
+
+  return (
+    <div
+      aria-label={label}
+      className="cairn-SuggestionList"
+      id={controller.listId}
+      ref={controller.listRef}
+      role="listbox"
+    >
+      {items.length === 0 ? (
+        <div className="cairn-SuggestionEmpty" role="status">
+          {emptyLabel}
+        </div>
+      ) : (
+        items.map((item, index) => {
+          const active = !item.disabled && item.id === controller.activeId;
+          const previousGroup = index > 0 ? items[index - 1]?.group : undefined;
+          const showGroup = item.group !== undefined && item.group !== previousGroup;
+          return (
+            <Fragment key={item.id}>
+              {showGroup ? (
+                <div className="cairn-SuggestionGroup" role="presentation">
+                  {item.group}
+                </div>
+              ) : null}
+              <button
+                aria-disabled={item.disabled || undefined}
+                aria-selected={active}
+                className="cairn-PopupItem cairn-SuggestionItem"
+                data-disabled={item.disabled ? "" : undefined}
+                data-highlighted={active ? "" : undefined}
+                disabled={item.disabled}
+                id={controller.optionId(item.id)}
+                onClick={() => controller.accept(item)}
+                onMouseDown={(event) => event.preventDefault()}
+                onPointerMove={handlePointerMove(item)}
+                role="option"
+                tabIndex={-1}
+                type="button"
+              >
+                {renderItem?.(item, active) ?? (
+                  <>
+                    {item.leading === undefined ? null : (
+                      <span aria-hidden className="cairn-SuggestionLeading" data-ui="suggestion-leading">
+                        {item.leading}
+                      </span>
+                    )}
+                    <span className="cairn-SuggestionText">
+                      <span className="cairn-SuggestionLabel">{item.label}</span>
+                      {item.description === undefined ? null : (
+                        <span className="cairn-SuggestionDescription">{item.description}</span>
+                      )}
+                    </span>
+                    {item.trailing === undefined ? null : (
+                      <span className="cairn-SuggestionTrailing">{item.trailing}</span>
+                    )}
+                  </>
+                )}
+              </button>
+            </Fragment>
+          );
+        })
+      )}
+    </div>
+  );
+}
+
+export type SuggestionListProps<Item extends SuggestionItem> = Readonly<{
+  controller: SuggestionListController<Item>;
+  emptyLabel: string;
+  heading?: string;
+  items: readonly Item[];
+  label: string;
+  size?: "sm" | "md";
+  panelRef: RefObject<HTMLDivElement | null>;
+  renderItem?: (item: Item, active: boolean) => ReactNode;
+}>;
 
 export function SuggestionList<Item extends SuggestionItem>({
   controller,
@@ -139,71 +269,29 @@ export function SuggestionList<Item extends SuggestionItem>({
   heading,
   items,
   label,
+  size = "sm",
   panelRef,
   renderItem,
-}: Readonly<{
-  controller: SuggestionListController<Item>;
-  emptyLabel: string;
-  heading: string;
-  items: readonly Item[];
-  label: string;
-  panelRef: RefObject<HTMLDivElement | null>;
-  renderItem?: (item: Item, active: boolean) => ReactNode;
-}>) {
+}: SuggestionListProps<Item>) {
   const { anchorRef, container } = usePortalContainer();
   return (
     <>
       <span hidden ref={anchorRef} />
       {createPortal(
-        <div className="cairn-SuggestionPopup" onMouseDown={(event) => event.preventDefault()} ref={panelRef}>
-          <div className="cairn-SuggestionHeading">{heading}</div>
-          <div
-            aria-label={label}
-            className="cairn-SuggestionList"
-            id={controller.listId}
-            ref={controller.listRef}
-            role="listbox"
-          >
-            {items.length === 0 ? (
-              <div className="cairn-SuggestionEmpty" role="status">
-                {emptyLabel}
-              </div>
-            ) : (
-              items.map((item) => {
-                const active = item.id === controller.activeId;
-                return (
-                  <button
-                    aria-selected={active}
-                    className="cairn-PopupItem cairn-SuggestionItem"
-                    data-highlighted={active ? "" : undefined}
-                    id={controller.optionId(item.id)}
-                    key={item.id}
-                    onClick={() => controller.accept(item)}
-                    onMouseDown={(event) => event.preventDefault()}
-                    role="option"
-                    tabIndex={-1}
-                    type="button"
-                  >
-                    {renderItem?.(item, active) ?? (
-                      <>
-                        {item.leading === undefined ? null : (
-                          <span aria-hidden className="cairn-SuggestionLeading" data-ui="suggestion-leading">
-                            {item.leading}
-                          </span>
-                        )}
-                        <span className="cairn-SuggestionText">
-                          <span className="cairn-SuggestionLabel">{item.label}</span>
-                          {item.description === undefined ? null : (
-                            <span className="cairn-SuggestionDescription">{item.description}</span>
-                          )}
-                        </span>
-                      </>
-                    )}
-                  </button>
-                );
-              })
-            )}
-          </div>
+        <div
+          className="cairn-SuggestionPopup"
+          data-size={size}
+          onMouseDown={(event) => event.preventDefault()}
+          ref={panelRef}
+        >
+          {heading === undefined || heading === "" ? null : <div className="cairn-SuggestionHeading">{heading}</div>}
+          <SuggestionListBody
+            controller={controller}
+            emptyLabel={emptyLabel}
+            items={items}
+            label={label}
+            renderItem={renderItem}
+          />
         </div>,
         container ?? document.body,
       )}

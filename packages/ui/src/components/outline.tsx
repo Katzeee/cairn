@@ -1,7 +1,7 @@
 // Purpose: Renders hierarchical document rows with inline content and disclosure controls.
 
 import { ChevronRight } from "lucide-react";
-import type { CSSProperties, MouseEvent, ReactNode, Ref } from "react";
+import { useId, type CSSProperties, type MouseEvent, type ReactNode, type Ref } from "react";
 
 import { ContextMenuAnchor } from "./context-menu.js";
 import { Icon, type IconGlyph } from "./icon.js";
@@ -410,4 +410,48 @@ function Property({ label, trailing, children }: OutlinePropertyProps) {
   );
 }
 
-export const Outline = { Root, Item, Placeholder, Bullet, Header, Property };
+export type OutlineHiddenSectionProps = Readonly<{
+  label: string;
+  toggleLabel?: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  disabled?: boolean;
+  children?: ReactNode;
+}>;
+
+// A quiet hairline disclosure strip above visible outline rows that reveals its label on hover/focus
+// and expands an inline cluster of hidden items.
+function HiddenSection({
+  label,
+  toggleLabel,
+  open,
+  onOpenChange,
+  disabled = false,
+  children,
+}: OutlineHiddenSectionProps) {
+  const contentId = useId();
+  const accessibleLabel = toggleLabel ?? label;
+  return (
+    <div className="cairn-OutlineHiddenSection" data-open={open || undefined}>
+      <button
+        aria-controls={open ? contentId : undefined}
+        aria-expanded={open}
+        aria-label={accessibleLabel}
+        className="cairn-OutlineHiddenToggle cairn-Focusable"
+        disabled={disabled}
+        onClick={() => onOpenChange(!open)}
+        title={accessibleLabel}
+        type="button"
+      >
+        <span className="cairn-OutlineHiddenLabel">{label}</span>
+      </button>
+      {open ? (
+        <div className="cairn-OutlineHiddenItems" id={contentId}>
+          {children}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export const Outline = { Root, Item, Placeholder, Bullet, Header, Property, HiddenSection };

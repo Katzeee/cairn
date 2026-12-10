@@ -56,6 +56,7 @@ export {
   Outline,
   type OutlineBulletProps,
   type OutlineHeaderProps,
+  type OutlineHiddenSectionProps,
   type OutlineInset,
   type OutlineItemProps,
   type OutlinePlaceholderProps,

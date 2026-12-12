@@ -139,6 +139,7 @@ export {
   type SuggestionItem,
   type SuggestionListController,
   type SuggestionListProps,
+  type SuggestionOptions,
 } from "./components/suggestion-list/suggestion-list.js";
 export {
   CommandPalette,
@@ -150,6 +151,8 @@ export {
   defaultSuggestionKeyBindings,
   type SuggestionAction,
   type SuggestionKeyBinding,
+  type SuggestionKeyboardEvent,
+  type SuggestionModifiers,
 } from "./components/suggestion-list/suggestion-navigation.js";
 
 export { LegalPage, type LegalPageProps } from "./components/legal-page.js";

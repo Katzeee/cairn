@@ -19,16 +19,41 @@ export type SuggestionKeyBinding = Readonly<{
   shift?: boolean;
 }>;
 
-export type SuggestionKeyboardEvent = Readonly<{
-  key: string;
+export type SuggestionModifiers = Readonly<{
   altKey: boolean;
   ctrlKey: boolean;
   metaKey: boolean;
   shiftKey: boolean;
-  isComposing: boolean;
 }>;
 
+export type SuggestionKeyboardEvent = SuggestionModifiers &
+  Readonly<{
+    key: string;
+    isComposing: boolean;
+  }>;
+
 export type SuggestionCandidate = Readonly<{ id: string; disabled?: boolean }>;
+
+export type SuggestionSelection = Readonly<{ sessionKey: string | null; id: string | null }>;
+
+const NO_SUGGESTION_MODIFIERS: SuggestionModifiers = {
+  altKey: false,
+  ctrlKey: false,
+  metaKey: false,
+  shiftKey: false,
+};
+
+/** Extracts a plain modifier snapshot from a keyboard or pointer event. */
+export function suggestionModifiers(event?: Partial<SuggestionModifiers>): SuggestionModifiers {
+  return event === undefined
+    ? NO_SUGGESTION_MODIFIERS
+    : {
+        altKey: Boolean(event.altKey),
+        ctrlKey: Boolean(event.ctrlKey),
+        metaKey: Boolean(event.metaKey),
+        shiftKey: Boolean(event.shiftKey),
+      };
+}
 
 export const defaultSuggestionKeyBindings: readonly SuggestionKeyBinding[] = [
   { key: "ArrowDown", action: "next" },
@@ -63,12 +88,33 @@ export function suggestionAction(
 export function activeSuggestionId(
   items: readonly SuggestionCandidate[],
   preferredId: string | null,
+  defaultId: string | null = null,
 ): string | null {
   const enabled = items.filter((item) => !item.disabled);
   if (preferredId !== null && enabled.some((item) => item.id === preferredId)) {
     return preferredId;
   }
+  if (defaultId !== null && enabled.some((item) => item.id === defaultId)) {
+    return defaultId;
+  }
   return enabled[0]?.id ?? null;
+}
+
+/** Resolves the active item while keeping explicit user selection separate from the default highlight. */
+export function resolveSuggestionSelection(
+  selection: SuggestionSelection,
+  sessionKey: string | null,
+  items: readonly SuggestionCandidate[],
+  defaultId: string | null = null,
+): Readonly<{ activeId: string | null; nextSelection: SuggestionSelection }> {
+  const explicitId = selection.sessionKey === sessionKey ? selection.id : null;
+  const activeId = activeSuggestionId(items, explicitId, defaultId);
+  const retainedId = explicitId !== null && explicitId === activeId ? explicitId : null;
+  const nextSelection =
+    selection.sessionKey === sessionKey && selection.id === retainedId
+      ? selection
+      : { sessionKey, id: retainedId };
+  return { activeId, nextSelection };
 }
 
 export function stepSuggestionId(

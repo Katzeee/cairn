@@ -14,15 +14,18 @@ import { createPortal } from "react-dom";
 
 import { usePortalContainer } from "../internal/portal-container.js";
 import {
-  activeSuggestionId,
   edgeSuggestionId,
   pageSuggestionId,
+  resolveSuggestionSelection,
   revealSuggestionScrollTop,
   stepSuggestionId,
   suggestionAction,
+  suggestionModifiers,
   type SuggestionKeyBinding,
   type SuggestionKeyboardEvent,
+  type SuggestionModifiers,
   type SuggestionRowGeometry,
+  type SuggestionSelection,
 } from "./suggestion-navigation.js";
 
 export type SuggestionItem = Readonly<{
@@ -35,32 +38,40 @@ export type SuggestionItem = Readonly<{
   disabled?: boolean;
 }>;
 
-type SuggestionOptions<Item extends SuggestionItem> = Readonly<{
+export type SuggestionOptions<Item extends SuggestionItem> = Readonly<{
   items: readonly Item[];
   sessionKey: string | null;
+  /** Item id highlighted by default until the user moves selection explicitly. */
+  defaultActiveId?: string | null;
   keyBindings?: readonly SuggestionKeyBinding[];
   canAccept?: (item: Item) => boolean;
-  onAccept: (item: Item) => void;
+  /** Invoked when the user accepts an item via keyboard or pointer, with active modifier flags. */
+  onAccept: (item: Item, modifiers: SuggestionModifiers) => void;
   onDismiss: () => void;
 }>;
 
 export function useSuggestionList<Item extends SuggestionItem>(options: SuggestionOptions<Item>) {
   const listId = useId();
   const listRef = useRef<HTMLDivElement | null>(null);
-  const [selection, setSelection] = useState<Readonly<{ sessionKey: string | null; id: string | null }>>({
+  const [selection, setSelection] = useState<SuggestionSelection>({
     sessionKey: null,
     id: null,
   });
-  const activeId = activeSuggestionId(options.items, selection.sessionKey === options.sessionKey ? selection.id : null);
+  const { activeId, nextSelection } = resolveSuggestionSelection(
+    selection,
+    options.sessionKey,
+    options.items,
+    options.defaultActiveId ?? null,
+  );
   const current = useRef({ ...options, activeId });
   current.current = { ...options, activeId };
   const optionId = (id: string) => `${listId}-${encodeURIComponent(id)}`;
 
   useLayoutEffect(() => {
-    if (selection.sessionKey !== options.sessionKey || selection.id !== activeId) {
-      setSelection({ id: activeId, sessionKey: options.sessionKey });
+    if (nextSelection !== selection) {
+      setSelection(nextSelection);
     }
-  }, [activeId, options.sessionKey, selection]);
+  }, [nextSelection, selection]);
 
   const rowGeometry = (): SuggestionRowGeometry[] => {
     const list = listRef.current;
@@ -96,19 +107,24 @@ export function useSuggestionList<Item extends SuggestionItem>(options: Suggesti
     }
   }, [activeId, options.items, options.sessionKey]);
 
-  const accept = (item: Item) => {
+  const accept = (item: Item, modifiers?: Partial<SuggestionModifiers>) => {
     const state = current.current;
     const latest = state.items.find((candidate) => candidate.id === item.id);
     if (state.sessionKey !== null && latest !== undefined && !latest.disabled && state.canAccept?.(latest) !== false) {
-      state.onAccept(latest);
+      state.onAccept(latest, suggestionModifiers(modifiers));
     }
   };
   const select = (id: string) => {
-    if (current.current.activeId === id) {
+    const state = current.current;
+    if (
+      state.sessionKey === null ||
+      state.activeId === id ||
+      !state.items.some((candidate) => candidate.id === id && !candidate.disabled)
+    ) {
       return;
     }
-    current.current.activeId = id;
-    setSelection({ id, sessionKey: current.current.sessionKey });
+    state.activeId = id;
+    setSelection({ id, sessionKey: state.sessionKey });
   };
   const handleKeyDown = (event: SuggestionKeyboardEvent): boolean => {
     const state = current.current;
@@ -133,7 +149,7 @@ export function useSuggestionList<Item extends SuggestionItem>(options: Suggesti
     }
     switch (action) {
       case "accept":
-        accept(item);
+        accept(item, event);
         break;
       case "next":
       case "previous": {
@@ -218,7 +234,7 @@ export function SuggestionListBody<Item extends SuggestionItem>({
                 data-highlighted={active ? "" : undefined}
                 disabled={item.disabled}
                 id={controller.optionId(item.id)}
-                onClick={() => controller.accept(item)}
+                onClick={(event) => controller.accept(item, event)}
                 onMouseDown={(event) => event.preventDefault()}
                 onPointerMove={handlePointerMove(item)}
                 role="option"

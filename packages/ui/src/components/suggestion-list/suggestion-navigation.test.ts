@@ -4,9 +4,12 @@ import {
   activeSuggestionId,
   edgeSuggestionId,
   pageSuggestionId,
+  resolveSuggestionSelection,
   revealSuggestionScrollTop,
   stepSuggestionId,
   suggestionAction,
+  suggestionModifiers,
+  type SuggestionKeyBinding,
   type SuggestionKeyboardEvent,
 } from "./suggestion-navigation.js";
 
@@ -42,6 +45,34 @@ describe("suggestion keyboard routing", () => {
     expect(suggestionAction(key("Enter", { ctrlKey: true, shiftKey: true }), bindings)).toBeNull();
     expect(suggestionAction(key("Tab"), bindings)).toBe("next");
   });
+  it("supports opt-in modified accept chords while preserving IME and unbound modifiers", () => {
+    const bindings: readonly SuggestionKeyBinding[] = [
+      { key: "Enter", shift: true, action: "accept" },
+      { key: "Tab", shift: true, action: "accept" },
+      { key: "Enter", control: true, action: "accept" },
+      { key: "Enter", meta: true, action: "accept" },
+      { key: "Enter", control: true, shift: true, action: "accept" },
+      { key: "Enter", meta: true, shift: true, action: "accept" },
+    ];
+    expect(suggestionAction(key("Enter", { shiftKey: true }), bindings)).toBe("accept");
+    expect(suggestionAction(key("Tab", { shiftKey: true }), bindings)).toBe("accept");
+    expect(suggestionAction(key("Enter", { ctrlKey: true }), bindings)).toBe("accept");
+    expect(suggestionAction(key("Enter", { metaKey: true }), bindings)).toBe("accept");
+    expect(suggestionAction(key("Enter", { ctrlKey: true, shiftKey: true }), bindings)).toBe("accept");
+    expect(suggestionAction(key("Enter", { metaKey: true, shiftKey: true }), bindings)).toBe("accept");
+    expect(suggestionAction(key("Enter", { altKey: true }), bindings)).toBeNull();
+    expect(suggestionAction(key("Enter", { shiftKey: true, isComposing: true }), bindings)).toBeNull();
+  });
+
+  it("extracts plain modifier snapshots without leaking source events", () => {
+    expect(suggestionModifiers()).toEqual({ altKey: false, ctrlKey: false, metaKey: false, shiftKey: false });
+    expect(suggestionModifiers(key("Enter", { ctrlKey: true, shiftKey: true }))).toEqual({
+      altKey: false,
+      ctrlKey: true,
+      metaKey: false,
+      shiftKey: true,
+    });
+  });
 });
 
 describe("suggestion selection and viewport", () => {
@@ -50,6 +81,51 @@ describe("suggestion selection and viewport", () => {
     expect(activeSuggestionId([{ id: "c" }, { id: "a" }], "b")).toBe("c");
     expect(activeSuggestionId([{ id: "c", disabled: true }, { id: "a" }], "c")).toBe("a");
     expect(activeSuggestionId([], "b")).toBeNull();
+  });
+
+  it("prefers defaultId over the first enabled item when no explicit selection exists", () => {
+    const items = [{ id: "create" }, { id: "match-1" }, { id: "match-2" }];
+    expect(activeSuggestionId(items, null, "match-1")).toBe("match-1");
+    expect(activeSuggestionId(items, "create", "match-1")).toBe("create");
+    expect(activeSuggestionId(items, "removed", "match-1")).toBe("match-1");
+    expect(activeSuggestionId([{ id: "create" }, { id: "match-1", disabled: true }], null, "match-1")).toBe("create");
+    expect(activeSuggestionId(items, null, "missing")).toBe("create");
+  });
+
+  it("tracks explicit user selection separately from defaultActiveId across async updates and session changes", () => {
+    // Initial loading render: only Create is present -> activeId is Create, but no explicit selection is locked.
+    const loading = resolveSuggestionSelection({ sessionKey: null, id: null }, "s1", [{ id: "create" }], "create");
+    expect(loading.activeId).toBe("create");
+    expect(loading.nextSelection).toEqual({ sessionKey: "s1", id: null });
+
+    // Async matches arrive in the same session -> defaultActiveId takes effect cleanly instead of staying stuck on Create.
+    const loadedItems = [{ id: "create" }, { id: "m1" }, { id: "m2" }];
+    const loaded = resolveSuggestionSelection(loading.nextSelection, "s1", loadedItems, "m1");
+    expect(loaded.activeId).toBe("m1");
+    expect(loaded.nextSelection).toBe(loading.nextSelection);
+
+    // Once the user explicitly moves to Create, later updates keep Create active.
+    const explicitCreate = { sessionKey: "s1", id: "create" } as const;
+    const afterUserUp = resolveSuggestionSelection(
+      explicitCreate,
+      "s1",
+      [{ id: "create" }, { id: "m0" }, { id: "m1" }],
+      "m0",
+    );
+    expect(afterUserUp.activeId).toBe("create");
+    expect(afterUserUp.nextSelection).toBe(explicitCreate);
+
+    // Removing an explicitly chosen item falls back to defaultId and clears stale selection so it won't resurrect later.
+    const afterRemoval = resolveSuggestionSelection({ sessionKey: "s1", id: "m2" }, "s1", [{ id: "create" }, { id: "m1" }], "m1");
+    expect(afterRemoval.activeId).toBe("m1");
+    expect(afterRemoval.nextSelection).toEqual({ sessionKey: "s1", id: null });
+    const afterReturn = resolveSuggestionSelection(afterRemoval.nextSelection, "s1", loadedItems, "m1");
+    expect(afterReturn.activeId).toBe("m1");
+
+    // Switching sessionKey resets explicit selection to the new session's defaultActiveId.
+    const nextSession = resolveSuggestionSelection(explicitCreate, "s2", loadedItems, "m1");
+    expect(nextSession.activeId).toBe("m1");
+    expect(nextSession.nextSelection).toEqual({ sessionKey: "s2", id: null });
   });
 
   it("skips disabled items when stepping or jumping to edges", () => {

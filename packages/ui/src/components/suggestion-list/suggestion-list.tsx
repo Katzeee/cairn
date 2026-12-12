@@ -171,7 +171,7 @@ export function useSuggestionList<Item extends SuggestionItem>(options: Suggesti
     }
     return true;
   };
-  return { activeId, accept, select, handleKeyDown, listId, listRef, optionId };
+  return { activeId, selectedId: nextSelection.id, accept, select, handleKeyDown, listId, listRef, optionId };
 }
 
 export type SuggestionListController<Item extends SuggestionItem> = ReturnType<typeof useSuggestionList<Item>>;

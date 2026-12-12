@@ -83,6 +83,7 @@ export function SuggestionListFixture() {
       >
         Reset session
       </button>
+      <pre data-testid="selected-id">{controller.selectedId ?? ""}</pre>
       <pre data-testid="accepted">{accepted === null ? "" : JSON.stringify(accepted)}</pre>
       <SuggestionList
         controller={controller}

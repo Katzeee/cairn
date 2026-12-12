@@ -25,8 +25,10 @@ acceptanceTest(
     const selectAlice = page.getByRole("button", { name: "Select Alice" });
     const reset = page.getByRole("button", { name: "Reset session" });
 
-    // 1. Untouched default switches to Andrew when async results arrive.
+    // 1. Untouched default has selectedId="" and switches to Andrew when async results arrive.
+    assert.strictEqual(await page.getByTestId("selected-id").textContent(), "");
     await refresh.click();
+    assert.strictEqual(await page.getByTestId("selected-id").textContent(), "");
     await input.focus();
     await page.keyboard.press("Enter");
     assert.deepStrictEqual(await readAccepted(page), {
@@ -34,12 +36,29 @@ acceptanceTest(
       modifiers: { altKey: false, ctrlKey: false, metaKey: false, shiftKey: false },
     });
 
-    // 2. Moving pointer directly onto already-default Alice locks Alice across refresh.
+    // 2. Moving pointer directly onto already-default Alice records selectedId="alice" and locks Alice across refresh.
     await reset.click();
+    assert.strictEqual(await page.getByTestId("selected-id").textContent(), "");
     const aliceOption = page.getByRole("option", { name: "Alice" });
     const bounds = await aliceOption.boundingBox();
     assert.ok(bounds !== null);
     await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    assert.strictEqual(await page.getByTestId("selected-id").textContent(), "alice");
+    await refresh.click();
+    await input.focus();
+    await page.keyboard.press("Enter");
+    assert.deepStrictEqual(await readAccepted(page), {
+      id: "alice",
+      modifiers: { altKey: false, ctrlKey: false, metaKey: false, shiftKey: false },
+    });
+
+    // 2b. ArrowUp to Create then ArrowDown back to Alice records selectedId="alice" even though Alice is defaultActiveId.
+    await reset.click();
+    await input.focus();
+    await page.keyboard.press("ArrowUp");
+    assert.strictEqual(await page.getByTestId("selected-id").textContent(), "create");
+    await page.keyboard.press("ArrowDown");
+    assert.strictEqual(await page.getByTestId("selected-id").textContent(), "alice");
     await refresh.click();
     await input.focus();
     await page.keyboard.press("Enter");

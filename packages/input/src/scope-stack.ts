@@ -25,8 +25,6 @@ export type FocusScope<TData = unknown> = Readonly<{
   onKeyDown?: (event: KeyEventLike, context: ScopeDispatchContext<TData>) => boolean;
   /** Handles spatial navigation bubbled from a descendant scope that hit its local boundary. */
   onChildNavigate?: (direction: NavDirection, childScopeId: string, origin?: CursorLocation) => boolean;
-  /** Handles range-selection expansion bubbled from a descendant scope that hit its local boundary. */
-  onChildExpandSelection?: (direction: "up" | "down", childScopeId: string, origin?: CursorLocation) => boolean;
   /** Invoked when another non-ancestor, non-descendant surface becomes active. */
   onDeactivate?: (nextActiveId: string | undefined) => void;
   data?: TData;
@@ -157,30 +155,6 @@ export class FocusScopeRegistry<TData = unknown> {
         break;
       }
       if (parent.onChildNavigate?.(direction, childId, origin) === true) {
-        return true;
-      }
-      childId = parentId;
-      current = parent;
-    }
-    return false;
-  }
-
-  /** Bubbles a boundary selection-expansion request from a child scope up its ancestor chain until handled. */
-  dispatchChildExpandSelection(fromScopeId: string, direction: "up" | "down", origin?: CursorLocation): boolean {
-    const visited = new Set<string>([fromScopeId]);
-    let childId = fromScopeId;
-    let current = this.#scopes.get(fromScopeId);
-    while (current?.parentId !== undefined) {
-      const parentId = current.parentId;
-      if (visited.has(parentId)) {
-        break;
-      }
-      visited.add(parentId);
-      const parent = this.#scopes.get(parentId);
-      if (parent === undefined) {
-        break;
-      }
-      if (parent.onChildExpandSelection?.(direction, childId, origin) === true) {
         return true;
       }
       childId = parentId;

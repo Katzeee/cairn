@@ -129,22 +129,11 @@ test("FocusScopeRegistry bubbles child boundary navigation up ancestor scopes un
   strictEqual(registry.dispatchChildNavigate("outline", "down"), true);
   deepStrictEqual(calls, ["pane:down:outline"]);
 
-  // Symmetric parent -> child inspection and child selection-expansion bubbling.
+  // Symmetric parent -> child inspection.
   deepStrictEqual(
     registry.getChildren("outline").map((child) => child.id),
     ["field-value"],
   );
-  const expandCalls: string[] = [];
-  registry.register({
-    id: "outline-sel",
-    onChildExpandSelection: (direction, childId, origin) => {
-      expandCalls.push(`${direction}:${childId}:${origin?.itemKey ?? ""}`);
-      return true;
-    },
-  });
-  registry.register({ id: "value-sel", parentId: "outline-sel" });
-  strictEqual(registry.dispatchChildExpandSelection("value-sel", "down", { itemKey: "row-1", slot: "value" }), true);
-  deepStrictEqual(expandCalls, ["down:value-sel:row-1"]);
 });
 
 test("KeySequenceMatcher resolves single-chord and multi-chord sequences and resets on mismatch", () => {

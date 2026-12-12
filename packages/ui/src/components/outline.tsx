@@ -76,7 +76,9 @@ export type OutlineItemProps = Readonly<{
   expanded?: boolean;
   empty?: boolean;
   reference?: boolean;
+  active?: boolean;
   selected?: boolean;
+  contextAnchored?: boolean;
   icon?: IconGlyph;
   hue?: Hue;
   hues?: readonly Hue[];
@@ -92,6 +94,7 @@ export type OutlineItemProps = Readonly<{
   tags?: ReactNode;
   trailing?: ReactNode;
   contextMenu?: ReactNode;
+  onContextMenuOpenChange?: (open: boolean) => void;
   children?: ReactNode;
 }>;
 
@@ -102,7 +105,9 @@ function Item({
   expanded = true,
   empty = false,
   reference = false,
+  active = false,
   selected = false,
+  contextAnchored = false,
   icon,
   hue,
   hues,
@@ -118,6 +123,7 @@ function Item({
   tags,
   trailing,
   contextMenu,
+  onContextMenuOpenChange,
   children,
 }: OutlineItemProps) {
   const messages = useCairnMessages();
@@ -151,8 +157,14 @@ function Item({
       data-selected={selected || undefined}
       role="listitem"
     >
-      <ContextMenuAnchor menu={contextMenu}>
-        <div className="cairn-OutlineRow" data-outline-row={itemId} onMouseDown={onRowMouseDown}>
+      <ContextMenuAnchor menu={contextMenu} onOpenChange={onContextMenuOpenChange}>
+        <div
+          className="cairn-OutlineRow"
+          data-active={active || undefined}
+          data-context-anchored={contextAnchored || undefined}
+          data-outline-row={itemId}
+          onMouseDown={onRowMouseDown}
+        >
           <span className="cairn-OutlineChevronSlot">
             {collapsible ? (
               <button

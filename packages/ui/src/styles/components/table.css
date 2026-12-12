@@ -158,10 +158,19 @@
 }
 
 .cairn-TableRow {
-  transition: background-color var(--cairn-duration-fast) var(--cairn-ease-standard);
+  transition:
+    background-color var(--cairn-duration-fast) var(--cairn-ease-standard),
+    outline-color var(--cairn-duration-fast) var(--cairn-ease-standard);
 
-  &[data-interactive="true"]:hover {
+  &[data-interactive="true"]:hover,
+  &[data-active="true"] {
     background-color: var(--cairn-color-hover);
+  }
+
+  &[data-context-anchored="true"] {
+    background-color: var(--cairn-color-hover);
+    outline: var(--cairn-border-width) solid var(--cairn-color-focus-ring);
+    outline-offset: calc(var(--cairn-border-width) * -1);
   }
 
   &[data-selected="true"] {

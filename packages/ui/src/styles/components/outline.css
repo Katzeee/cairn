@@ -25,6 +25,28 @@
 
 .cairn-OutlineItem {
   position: relative;
+  border-radius: var(--cairn-radius-selection);
+  transition: background-color var(--cairn-duration-fast) var(--cairn-ease-standard);
+
+  &[data-selected="true"] {
+    background-color: var(--cairn-color-selected);
+    color: var(--cairn-color-selected-text);
+  }
+
+  /* Prevent double-tinting when an ancestor already wraps the selected subtree. */
+  &[data-selected="true"] &[data-selected="true"] {
+    background-color: transparent;
+  }
+
+  &[data-selected="true"]:has(+ .cairn-OutlineItem[data-selected="true"]) {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  &[data-selected="true"] + &[data-selected="true"] {
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+  }
 }
 
 .cairn-OutlineRow {
@@ -34,12 +56,28 @@
   align-items: flex-start;
   padding-block: calc(var(--cairn-space-1) / 2);
   padding-inline-end: var(--cairn-space-2);
-  border-radius: var(--cairn-radius-item);
-  transition: background-color var(--cairn-duration-fast) var(--cairn-ease-standard);
+  border-radius: var(--cairn-radius-selection);
+  transition:
+    background-color var(--cairn-duration-fast) var(--cairn-ease-standard),
+    box-shadow var(--cairn-duration-fast) var(--cairn-ease-standard);
 
-  .cairn-OutlineItem[data-selected="true"] > & {
-    background-color: var(--cairn-color-selected);
-    color: var(--cairn-color-selected-text);
+  &[data-active="true"] {
+    background-color: var(--cairn-color-hover);
+  }
+
+  .cairn-OutlineItem[data-selected="true"] &[data-active="true"] {
+    background-color: transparent;
+  }
+
+  &[data-context-anchored="true"],
+  &[data-popup-open] {
+    background-color: var(--cairn-color-hover);
+    box-shadow: inset 0 0 0 var(--cairn-border-width) var(--cairn-color-focus-ring);
+  }
+
+  .cairn-OutlineItem[data-selected="true"] &[data-context-anchored="true"],
+  .cairn-OutlineItem[data-selected="true"] &[data-popup-open] {
+    background-color: transparent;
   }
 }
 

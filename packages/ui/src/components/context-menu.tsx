@@ -6,8 +6,19 @@ import type { ReactElement, ReactNode } from "react";
 import { usePortalContainer } from "./internal/portal-container.js";
 import { CheckboxItem, Group, Item, Label, RadioGroup, RadioItem, Separator, Sub, SubTrigger } from "./internal/menu-parts.js";
 
-function Root({ children }: Readonly<{ children: ReactNode }>) {
-  return <BaseContextMenu.Root>{children}</BaseContextMenu.Root>;
+export type ContextMenuRootProps = Readonly<{
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  children: ReactNode;
+}>;
+
+function Root({ open, defaultOpen, onOpenChange, children }: ContextMenuRootProps) {
+  return (
+    <BaseContextMenu.Root defaultOpen={defaultOpen} onOpenChange={onOpenChange} open={open}>
+      {children}
+    </BaseContextMenu.Root>
+  );
 }
 
 function Trigger({ children }: Readonly<{ children: ReactElement }>) {
@@ -29,10 +40,14 @@ function Content({ children }: Readonly<{ children: ReactNode }>) {
 }
 
 // Attaches a menu to a component's existing DOM element without wrapping its layout or descendants.
-export function ContextMenuAnchor({ children, menu }: Readonly<{ children: ReactElement; menu?: ReactNode }>) {
+export function ContextMenuAnchor({
+  children,
+  menu,
+  onOpenChange,
+}: Readonly<{ children: ReactElement; menu?: ReactNode; onOpenChange?: (open: boolean) => void }>) {
   if (menu == null) return children;
   return (
-    <Root>
+    <Root onOpenChange={onOpenChange}>
       <Trigger>{children}</Trigger>
       <Content>{menu}</Content>
     </Root>

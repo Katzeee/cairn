@@ -11,7 +11,7 @@ const boundaries = [
   {
     entry: "index.ts",
     forbiddenFiles: [/^catalog\//u],
-    forbiddenPackages: [/^@tauri-apps\//u, /^electron$/u, /^@cairn\/host-/u],
+    forbiddenPackages: [/^@tauri-apps\//u, /^electron$/u, /^@cairn\/host-/u, /^@cairn\/input(?:\/|$)/u],
   },
 ];
 

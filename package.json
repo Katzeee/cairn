@@ -11,7 +11,7 @@
     "apps/*"
   ],
   "scripts": {
-    "build": "npm run build --workspace=@cairn/design-tokens && npm run build --workspace=@cairn/ui && npm run build --workspace=@cairn/showcase",
+    "build": "npm run build --workspace=@cairn/design-tokens && npm run build --workspace=@cairn/input && npm run build --workspace=@cairn/ui && npm run build --workspace=@cairn/showcase",
     "showcase": "npm run dev --workspace=@cairn/showcase",
     "test": "npm run build && npm run verify:entries && npm run test --workspaces --if-present",
     "verify:entries": "node scripts/verify-entry-boundaries.mjs",

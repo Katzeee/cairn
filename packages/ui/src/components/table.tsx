@@ -65,16 +65,27 @@ function Body({ children }: TableBodyProps) {
 
 export type TableRowProps = ElementProps<"tr"> &
   Readonly<{
+    active?: boolean;
     selected?: boolean;
+    contextAnchored?: boolean;
     interactive?: boolean;
     children: ReactNode;
   }>;
 
-function Row({ selected = false, interactive = false, children, ...props }: TableRowProps) {
+function Row({
+  active = false,
+  selected = false,
+  contextAnchored = false,
+  interactive = false,
+  children,
+  ...props
+}: TableRowProps) {
   return (
     <tr
       {...props}
       className="cairn-TableRow"
+      data-active={active || undefined}
+      data-context-anchored={contextAnchored || undefined}
       data-interactive={interactive || props.onClick !== undefined || undefined}
       data-selected={selected || undefined}
     >

@@ -1,9 +1,10 @@
-// Purpose: Pure Vim modal state machine supporting Normal/Insert/Visual/Visual-Line/Operator-Pending, hybrid Normal dispatch, counts, registers, and dot repeat.
+// Purpose: Pure Vim modal state machine with unified host-key passthrough, two-phase execution commit, explicit line targets, visual span tracking, and dot repeat.
 
 import { isComposingEvent, type KeyEventLike } from "../types.js";
 import {
   appendCountDigit,
   effectiveCount,
+  hasExplicitCount,
   hasPendingBuffer,
   isHostModifierChord,
   isModifierOnlyKey,
@@ -20,8 +21,10 @@ import {
 import { DEFAULT_VIM_REGISTER, isValidRegisterName } from "./registers.js";
 import type {
   VimAction,
+  VimExecutionOutcome,
   VimFindCharMotion,
   VimInputContext,
+  VimItemMotion,
   VimMode,
   VimOperator,
   VimState,
@@ -29,6 +32,7 @@ import type {
   VimTextMotion,
   VimTextObject,
   VimTextOperator,
+  VimVisualSpan,
 } from "./types.js";
 
 export function createVimState(initialMode: "normal" | "insert" = "normal"): VimState {
@@ -36,8 +40,10 @@ export function createVimState(initialMode: "normal" | "insert" = "normal"): Vim
 }
 
 function cleanState(state: VimState, mode: VimMode, extras: Partial<VimState> = {}): VimState {
+  const preserveVisual = mode === "visual" || mode === "visual-line";
   return {
     mode,
+    visualSpan: preserveVisual ? state.visualSpan : undefined,
     lastFind: state.lastFind,
     lastChange: state.lastChange,
     activeInsertEntry: mode === "insert" ? state.activeInsertEntry : undefined,
@@ -45,7 +51,7 @@ function cleanState(state: VimState, mode: VimMode, extras: Partial<VimState> = 
   };
 }
 
-/** Clears pending counts, operators, prefixes, and registers; optionally exits active modes back to Normal. */
+/** Clears pending counts, operators, prefixes, registers, and unconfirmed execution; optionally exits active modes to Normal. */
 export function resetVimPending(state: VimState, options: Readonly<{ exitToNormal?: boolean }> = {}): VimState {
   const nextMode: VimMode =
     options.exitToNormal === true || state.mode === "operator-pending" ? "normal" : state.mode;
@@ -53,7 +59,51 @@ export function resetVimPending(state: VimState, options: Readonly<{ exitToNorma
 }
 
 export function forceVimMode(state: VimState, mode: "normal" | "insert" | "visual" | "visual-line"): VimState {
-  return cleanState(state, mode, { activeInsertEntry: undefined });
+  const visualSpan: VimVisualSpan | undefined =
+    mode === "visual-line"
+      ? { kind: "lines", delta: 0 }
+      : mode === "visual"
+        ? { kind: "chars", motions: [] }
+        : undefined;
+  return cleanState(state, mode, { activeInsertEntry: undefined, visualSpan });
+}
+
+/**
+ * Confirms whether the host successfully resolved and applied the action staged by `stepVim`.
+ * Failed motions/objects (`applied: false`) leave mode in Normal and preserve the previous `.` repeat entry.
+ */
+export function commitVimExecution(state: VimState, outcome: VimExecutionOutcome): VimState {
+  const pending = state.pendingExecution;
+  if (pending === undefined) {
+    return state;
+  }
+  const base: VimState = { ...state, pendingExecution: undefined };
+  if (!outcome.applied) {
+    return base;
+  }
+  const repeatBase = pending.repeatAction ?? pending.action;
+  const effectiveRepeat =
+    outcome.visualLineCount !== undefined
+      ? withRepeatOverride(repeatBase, outcome.visualLineCount)
+      : repeatBase;
+
+  if (pending.entersInsert) {
+    if (outcome.insertedText !== undefined) {
+      return cleanState(base, "normal", {
+        lastChange: { kind: "insert", entry: effectiveRepeat, insertedText: outcome.insertedText },
+      });
+    }
+    return cleanState(base, "insert", { activeInsertEntry: effectiveRepeat });
+  }
+  if (pending.recordsChange) {
+    const replayText = "replayText" in effectiveRepeat ? effectiveRepeat.replayText : undefined;
+    const nextChange =
+      replayText !== undefined
+        ? { kind: "insert" as const, entry: effectiveRepeat, insertedText: replayText }
+        : { kind: "action" as const, action: effectiveRepeat };
+    return cleanState(base, base.mode, { lastChange: nextChange });
+  }
+  return base;
 }
 
 /** Attaches text typed during the active or just-exited Insert session so `.` can replay insert-entering changes. */
@@ -84,7 +134,26 @@ function emitResult(state: VimState, handled: boolean, actions: readonly VimActi
   return { state, handled, actions };
 }
 
-function completeTextOperator(
+function stageExecution(
+  state: VimState,
+  action: VimAction,
+  options: Readonly<{ entersInsert: boolean; recordsChange: boolean; repeatAction?: VimAction }>,
+): VimStepResult {
+  return emitResult(
+    cleanState(state, "normal", {
+      pendingExecution: {
+        action,
+        entersInsert: options.entersInsert,
+        recordsChange: options.recordsChange,
+        repeatAction: options.repeatAction,
+      },
+    }),
+    true,
+    [action],
+  );
+}
+
+function stageTextOperator(
   state: VimState,
   operator: VimTextOperator,
   motion: VimTextMotion | VimTextObject,
@@ -102,45 +171,52 @@ function completeTextOperator(
     count: effectiveCount(base),
     register: base.pendingRegister ?? DEFAULT_VIM_REGISTER,
   };
-  if (operator === "change") {
-    return emitResult(cleanState(base, "insert", { activeInsertEntry: action }), true, [action]);
-  }
-  const nextLastChange = operator === "delete" ? { kind: "action" as const, action } : base.lastChange;
-  return emitResult(cleanState(base, "normal", { lastChange: nextLastChange }), true, [action]);
+  return stageExecution(base, action, {
+    entersInsert: operator === "change",
+    recordsChange: operator === "delete",
+  });
 }
 
-function completeItemOperator(
+function stageItemOperator(
   state: VimState,
   operator: VimOperator,
   scope: "current" | "motion",
   context: VimInputContext,
-  motion?: "up" | "down" | "first" | "last",
+  motion?: VimItemMotion,
+  explicitLine?: number,
 ): VimStepResult {
   if (context.readOnly === true && operator !== "yank") {
     return emitResult(cleanState(state, "normal"), true);
   }
+  const register = state.pendingRegister ?? DEFAULT_VIM_REGISTER;
   const action: VimAction =
     motion === undefined
-      ? {
-          type: "item-operator",
-          operator,
-          scope,
-          count: effectiveCount(state),
-          register: state.pendingRegister ?? DEFAULT_VIM_REGISTER,
-        }
-      : {
-          type: "item-operator",
-          operator,
-          scope,
-          motion,
-          count: effectiveCount(state),
-          register: state.pendingRegister ?? DEFAULT_VIM_REGISTER,
-        };
-  if (operator === "change") {
-    return emitResult(cleanState(state, "insert", { activeInsertEntry: action }), true, [action]);
+      ? { type: "item-operator", operator, scope, count: effectiveCount(state), register }
+      : explicitLine !== undefined
+        ? { type: "item-operator", operator, scope, motion, line: explicitLine, count: 1, register }
+        : { type: "item-operator", operator, scope, motion, count: effectiveCount(state), register };
+  return stageExecution(state, action, {
+    entersInsert: operator === "change",
+    recordsChange: operator !== "yank",
+  });
+}
+
+function nextVisualSpanForVertical(span: VimVisualSpan | undefined, direction: "up" | "down", count: number): VimVisualSpan | undefined {
+  if (span?.kind !== "lines") {
+    return span;
   }
-  const nextLastChange = operator === "yank" ? state.lastChange : { kind: "action" as const, action };
-  return emitResult(cleanState(state, "normal", { lastChange: nextLastChange }), true, [action]);
+  return { kind: "lines", delta: span.delta + (direction === "down" ? count : -count) };
+}
+
+function nextVisualSpanForMotion(span: VimVisualSpan | undefined, motion: VimTextMotion | VimTextObject, count: number): VimVisualSpan | undefined {
+  if (span?.kind !== "chars") {
+    return span;
+  }
+  const added: (VimTextMotion | VimTextObject)[] = [];
+  for (let i = 0; i < count; i++) {
+    added.push(motion);
+  }
+  return { kind: "chars", motions: [...span.motions, ...added] };
 }
 
 function handleEscape(state: VimState, context: VimInputContext): VimStepResult {
@@ -179,29 +255,11 @@ function handlePendingPrefix(state: VimState, event: KeyEventLike, context: VimI
     return emitResult(resetVimPending(state), true);
   }
 
-  if (prefix === "ctrl-w") {
-    const dir =
-      !event.metaKey && !event.altKey
-        ? event.ctrlKey && event.key === "w"
-          ? "next"
-          : parseRegionDirection(event.key)
-        : undefined;
-    const nextState = cleanState(state, state.mode === "operator-pending" ? "normal" : state.mode);
-    return dir === undefined
-      ? emitResult(nextState, true)
-      : emitResult(nextState, true, [{ type: "region-focus", direction: dir }]);
-  }
-
-  if (isHostModifierChord(event)) {
-    return emitResult(resetVimPending(state), false);
-  }
-
   if (prefix === "r") {
     if (!isPrintableSingleKey(event) || !context.hasTextEditable || context.readOnly === true) {
       return emitResult(cleanState(state, "normal"), true);
     }
-    const action: VimAction = { type: "replace-char", char: event.key, count };
-    return emitResult(cleanState(state, "normal", { lastChange: { kind: "action", action } }), true, [action]);
+    return stageExecution(state, { type: "replace-char", char: event.key, count }, { entersInsert: false, recordsChange: true });
   }
 
   if (prefix === "f" || prefix === "F" || prefix === "t" || prefix === "T") {
@@ -215,10 +273,11 @@ function handlePendingPrefix(state: VimState, event: KeyEventLike, context: VimI
       char: event.key,
     };
     if (state.mode === "operator-pending" && state.operator !== undefined && isTextOperator(state.operator)) {
-      return completeTextOperator(state, state.operator, motion, context, motion);
+      return stageTextOperator(state, state.operator, motion, context, motion);
     }
     const extend = state.mode === "visual";
-    return emitResult(cleanState(state, extend ? "visual" : "normal", { lastFind: motion }), true, [
+    const visualSpan = extend ? nextVisualSpanForMotion(state.visualSpan, motion, count) : undefined;
+    return emitResult(cleanState(state, extend ? "visual" : "normal", { lastFind: motion, visualSpan }), true, [
       { type: "text-motion", motion, count, extend },
     ]);
   }
@@ -230,24 +289,32 @@ function handlePendingPrefix(state: VimState, event: KeyEventLike, context: VimI
     }
     const object: VimTextObject = { kind: "text-object", scope: prefix === "i" ? "inner" : "around", target };
     if (state.mode === "operator-pending" && state.operator !== undefined && isTextOperator(state.operator)) {
-      return completeTextOperator(state, state.operator, object, context);
+      return stageTextOperator(state, state.operator, object, context);
     }
     if (state.mode === "visual") {
-      return emitResult(cleanState(state, "visual"), true, [{ type: "select-text-object", object, count }]);
+      return emitResult(
+        cleanState(state, "visual", { visualSpan: nextVisualSpanForMotion(state.visualSpan, object, count) }),
+        true,
+        [{ type: "select-text-object", object, count }],
+      );
     }
     return emitResult(cleanState(state, "normal"), true);
   }
 
   if (prefix === "g") {
     if (event.key === "g") {
+      const explicit = hasExplicitCount(state);
       if (state.mode === "operator-pending" && state.operator !== undefined) {
-        return completeItemOperator(state, state.operator, "motion", context, "first");
+        return explicit
+          ? stageItemOperator(state, state.operator, "motion", context, "line", count)
+          : stageItemOperator(state, state.operator, "motion", context, "first");
       }
       const extend = state.mode === "visual" || state.mode === "visual-line";
       const nextMode = extend ? state.mode : "normal";
-      return emitResult(cleanState(state, nextMode), true, [
-        { type: "spatial-move", direction: "first", count, extend },
-      ]);
+      const action: VimAction = explicit
+        ? { type: "goto-line", line: count, extend }
+        : { type: "spatial-move", direction: "first", count: 1, extend };
+      return emitResult(cleanState(state, nextMode), true, [action]);
     }
     return emitResult(resetVimPending(state), true);
   }
@@ -273,33 +340,32 @@ function handleOperatorPending(state: VimState, event: KeyEventLike, context: Vi
     return emitResult({ ...state, count: appendCountDigit(state.count, Number(key)) }, true);
   }
 
-  // Doubled operator (`dd`, `yy`, `cc`, `>>`, `<<`) operates linewise / on current item(s).
   if (parseOperatorKey(key) === operator) {
-    return completeItemOperator(state, operator, "current", context);
+    return stageItemOperator(state, operator, "current", context);
   }
 
-  if (key === "j" || key === "k" || key === "G") {
-    const motion = key === "j" ? "down" : key === "k" ? "up" : "last";
-    return completeItemOperator(state, operator, "motion", context, motion);
+  if (key === "j" || key === "k") {
+    return stageItemOperator(state, operator, "motion", context, key === "j" ? "down" : "up");
+  }
+  if (key === "G") {
+    return hasExplicitCount(state)
+      ? stageItemOperator(state, operator, "motion", context, "line", effectiveCount(state))
+      : stageItemOperator(state, operator, "motion", context, "last");
   }
   if (key === "g") {
     return emitResult({ ...state, pendingPrefix: "g" }, true);
   }
 
   if (context.hasTextEditable && isTextOperator(operator)) {
-    if (key === "i" || key === "a") {
-      return emitResult({ ...state, pendingPrefix: key }, true);
-    }
-    if (key === "f" || key === "F" || key === "t" || key === "T") {
+    if (key === "i" || key === "a" || key === "f" || key === "F" || key === "t" || key === "T") {
       return emitResult({ ...state, pendingPrefix: key }, true);
     }
     if ((key === ";" || key === ",") && state.lastFind !== undefined) {
-      const motion = repeatFindMotion(state.lastFind, key === ",");
-      return completeTextOperator(state, operator, motion, context);
+      return stageTextOperator(state, operator, repeatFindMotion(state.lastFind, key === ","), context);
     }
     const textMotion = parseSimpleTextMotion(key);
     if (textMotion !== undefined) {
-      return completeTextOperator(state, operator, textMotion, context);
+      return stageTextOperator(state, operator, textMotion, context);
     }
   }
 
@@ -319,13 +385,17 @@ function handleVisual(state: VimState, event: KeyEventLike, context: VimInputCon
   }
   if (key === "v") {
     return linewise && context.hasTextEditable
-      ? emitResult(cleanState(state, "visual"), true, [{ type: "enter-visual", linewise: false }])
+      ? emitResult(cleanState(state, "visual", { visualSpan: { kind: "chars", motions: [] } }), true, [
+          { type: "enter-visual", linewise: false },
+        ])
       : emitResult(cleanState(state, "normal"), true, [{ type: "clear-selection" }]);
   }
   if (key === "V") {
     return linewise
       ? emitResult(cleanState(state, "normal"), true, [{ type: "clear-selection" }])
-      : emitResult(cleanState(state, "visual-line"), true, [{ type: "enter-visual", linewise: true }]);
+      : emitResult(cleanState(state, "visual-line", { visualSpan: { kind: "lines", delta: 0 } }), true, [
+          { type: "enter-visual", linewise: true },
+        ]);
   }
   if (key === "o") {
     return emitResult(cleanState(state, state.mode), true, [{ type: "visual-swap-anchor" }]);
@@ -340,17 +410,22 @@ function handleVisual(state: VimState, event: KeyEventLike, context: VimInputCon
     if (context.readOnly === true && mappedOp !== "yank") {
       return emitResult(cleanState(state, "normal"), true, [{ type: "clear-selection" }]);
     }
-    const action: VimAction = {
-      type: "visual-operator",
-      operator: mappedOp,
-      linewise,
-      register: state.pendingRegister ?? DEFAULT_VIM_REGISTER,
-    };
-    if (mappedOp === "change") {
-      return emitResult(cleanState(state, "insert", { activeInsertEntry: action }), true, [action]);
-    }
-    const nextLastChange = mappedOp === "yank" ? state.lastChange : { kind: "action" as const, action };
-    return emitResult(cleanState(state, "normal", { lastChange: nextLastChange }), true, [action]);
+    const register = state.pendingRegister ?? DEFAULT_VIM_REGISTER;
+    const lineCount = linewise
+      ? Math.abs(state.visualSpan?.kind === "lines" ? state.visualSpan.delta : 0) + 1
+      : undefined;
+    const charMotions = !linewise && state.visualSpan?.kind === "chars" ? state.visualSpan.motions : undefined;
+    const action: VimAction = linewise
+      ? { type: "visual-operator", operator: mappedOp, linewise: true, lineCount, register }
+      : { type: "visual-operator", operator: mappedOp, linewise: false, charMotions, register };
+    const repeatAction: VimAction = linewise
+      ? { type: "item-operator", operator: mappedOp, scope: "current", count: lineCount ?? 1, register }
+      : action;
+    return stageExecution(state, action, {
+      entersInsert: mappedOp === "change",
+      recordsChange: mappedOp !== "yank",
+      repeatAction,
+    });
   }
 
   if (key === "p" || key === "P") {
@@ -363,7 +438,7 @@ function handleVisual(state: VimState, event: KeyEventLike, context: VimInputCon
       count,
       register: state.pendingRegister ?? DEFAULT_VIM_REGISTER,
     };
-    return emitResult(cleanState(state, "normal", { lastChange: { kind: "action", action } }), true, [action]);
+    return stageExecution(state, action, { entersInsert: false, recordsChange: true });
   }
 
   if (key === "j" || key === "k") {
@@ -372,12 +447,17 @@ function handleVisual(state: VimState, event: KeyEventLike, context: VimInputCon
       !linewise && context.hasTextEditable
         ? { type: "hybrid-vertical-move", direction, count, extend: true }
         : { type: "spatial-move", direction, count, extend: true };
-    return emitResult(cleanState(state, state.mode), true, [action]);
+    return emitResult(
+      cleanState(state, state.mode, { visualSpan: nextVisualSpanForVertical(state.visualSpan, direction, count) }),
+      true,
+      [action],
+    );
   }
   if (key === "G") {
-    return emitResult(cleanState(state, state.mode), true, [
-      { type: "spatial-move", direction: "last", count, extend: true },
-    ]);
+    const action: VimAction = hasExplicitCount(state)
+      ? { type: "goto-line", line: count, extend: true }
+      : { type: "spatial-move", direction: "last", count: 1, extend: true };
+    return emitResult(cleanState(state, state.mode), true, [action]);
   }
   if (key === "g") {
     return emitResult({ ...state, pendingPrefix: "g" }, true);
@@ -389,13 +469,19 @@ function handleVisual(state: VimState, event: KeyEventLike, context: VimInputCon
     }
     if ((key === ";" || key === ",") && state.lastFind !== undefined) {
       const motion = repeatFindMotion(state.lastFind, key === ",");
-      return emitResult(cleanState(state, "visual"), true, [{ type: "text-motion", motion, count, extend: true }]);
+      return emitResult(
+        cleanState(state, "visual", { visualSpan: nextVisualSpanForMotion(state.visualSpan, motion, count) }),
+        true,
+        [{ type: "text-motion", motion, count, extend: true }],
+      );
     }
     const textMotion = parseSimpleTextMotion(key);
     if (textMotion !== undefined) {
-      return emitResult(cleanState(state, "visual"), true, [
-        { type: "text-motion", motion: textMotion, count, extend: true },
-      ]);
+      return emitResult(
+        cleanState(state, "visual", { visualSpan: nextVisualSpanForMotion(state.visualSpan, textMotion, count) }),
+        true,
+        [{ type: "text-motion", motion: textMotion, count, extend: true }],
+      );
     }
   } else if (key === "h" || key === "l") {
     return emitResult(cleanState(state, state.mode), true, [
@@ -403,7 +489,7 @@ function handleVisual(state: VimState, event: KeyEventLike, context: VimInputCon
     ]);
   }
 
-  return emitResult(state, isPrintableSingleKey(event));
+  return emitResult(cleanState(state, state.mode), isPrintableSingleKey(event));
 }
 
 function handleNormal(state: VimState, event: KeyEventLike, context: VimInputContext): VimStepResult {
@@ -418,7 +504,6 @@ function handleNormal(state: VimState, event: KeyEventLike, context: VimInputCon
     return emitResult({ ...state, count: appendCountDigit(state.count, Number(key)) }, true);
   }
 
-  // Single-layer hybrid Normal navigation.
   if (key === "j" || key === "k") {
     const direction = key === "j" ? "down" : "up";
     const action: VimAction = context.hasTextEditable
@@ -427,9 +512,10 @@ function handleNormal(state: VimState, event: KeyEventLike, context: VimInputCon
     return emitResult(cleanState(state, "normal"), true, [action]);
   }
   if (key === "G") {
-    return emitResult(cleanState(state, "normal"), true, [
-      { type: "spatial-move", direction: "last", count, extend: false },
-    ]);
+    const action: VimAction = hasExplicitCount(state)
+      ? { type: "goto-line", line: count, extend: false }
+      : { type: "spatial-move", direction: "last", count: 1, extend: false };
+    return emitResult(cleanState(state, "normal"), true, [action]);
   }
   if (key === "g" || key === "z") {
     return emitResult({ ...state, pendingPrefix: key }, true);
@@ -467,18 +553,22 @@ function handleNormal(state: VimState, event: KeyEventLike, context: VimInputCon
     }
   }
 
-  // Visual modes.
   if (key === "v") {
     const linewise = !context.hasTextEditable;
-    return emitResult(cleanState(state, linewise ? "visual-line" : "visual"), true, [
-      { type: "enter-visual", linewise },
-    ]);
+    return emitResult(
+      cleanState(state, linewise ? "visual-line" : "visual", {
+        visualSpan: linewise ? { kind: "lines", delta: 0 } : { kind: "chars", motions: [] },
+      }),
+      true,
+      [{ type: "enter-visual", linewise }],
+    );
   }
   if (key === "V") {
-    return emitResult(cleanState(state, "visual-line"), true, [{ type: "enter-visual", linewise: true }]);
+    return emitResult(cleanState(state, "visual-line", { visualSpan: { kind: "lines", delta: 0 } }), true, [
+      { type: "enter-visual", linewise: true },
+    ]);
   }
 
-  // Operators entering Operator-Pending mode.
   const operator = parseOperatorKey(key);
   if (operator !== undefined) {
     return emitResult(
@@ -492,7 +582,6 @@ function handleNormal(state: VimState, event: KeyEventLike, context: VimInputCon
     );
   }
 
-  // Insert entry commands.
   const insertPlacement =
     key === "i"
       ? "before"
@@ -512,40 +601,51 @@ function handleNormal(state: VimState, event: KeyEventLike, context: VimInputCon
     if (context.readOnly === true || (!isRowOpen && !context.hasTextEditable)) {
       return emitResult(cleanState(state, "normal"), true);
     }
-    const action: VimAction = { type: "enter-insert", placement: insertPlacement, count };
-    return emitResult(cleanState(state, "insert", { activeInsertEntry: action }), true, [action]);
+    return stageExecution(
+      state,
+      { type: "enter-insert", placement: insertPlacement, count },
+      { entersInsert: true, recordsChange: false },
+    );
   }
 
-  // Single-key edit shorthands & registers.
   if (key === "x" || key === "X" || key === "D" || key === "C" || key === "s" || key === "Y") {
     if (!context.hasTextEditable) {
       return emitResult(cleanState(state, "normal"), true);
     }
     const op: VimTextOperator = key === "Y" ? "yank" : key === "C" || key === "s" ? "change" : "delete";
     const motion: VimTextMotion = key === "X" ? "left" : key === "x" || key === "s" ? "right" : "line-end";
-    return completeTextOperator(state, op, motion, context);
+    return stageTextOperator(state, op, motion, context);
   }
   if (key === "S") {
-    return completeItemOperator(state, "change", "current", context);
+    return stageItemOperator(state, "change", "current", context);
   }
   if (key === "r") {
-    return emitResult(context.hasTextEditable && context.readOnly !== true ? { ...state, pendingPrefix: "r" } : cleanState(state, "normal"), true);
+    return emitResult(
+      context.hasTextEditable && context.readOnly !== true ? { ...state, pendingPrefix: "r" } : cleanState(state, "normal"),
+      true,
+    );
   }
   if (key === "~" || key === "J") {
     if (context.readOnly === true || (key === "~" && !context.hasTextEditable)) {
       return emitResult(cleanState(state, "normal"), true);
     }
     const action: VimAction = key === "~" ? { type: "toggle-case", count } : { type: "join-lines", count };
-    return emitResult(cleanState(state, "normal", { lastChange: { kind: "action", action } }), true, [action]);
+    return stageExecution(state, action, { entersInsert: false, recordsChange: true });
   }
   if (key === "p" || key === "P") {
     if (context.readOnly === true) {
       return emitResult(cleanState(state, "normal"), true);
     }
-    const action: VimAction = { type: "paste", placement: key === "p" ? "after" : "before", count, register };
-    return emitResult(cleanState(state, "normal", { lastChange: { kind: "action", action } }), true, [action]);
+    return stageExecution(
+      state,
+      { type: "paste", placement: key === "p" ? "after" : "before", count, register },
+      { entersInsert: false, recordsChange: true },
+    );
   }
   if (key === "u") {
+    if (context.readOnly === true) {
+      return emitResult(cleanState(state, "normal"), true);
+    }
     return emitResult(cleanState(state, "normal"), true, [{ type: "undo", count }]);
   }
   if (key === ".") {
@@ -557,7 +657,8 @@ function handleNormal(state: VimState, event: KeyEventLike, context: VimInputCon
       state.lastChange.kind === "action"
         ? withRepeatOverride(state.lastChange.action, overrideCount)
         : withRepeatOverride(state.lastChange.entry, overrideCount, state.lastChange.insertedText);
-    return emitResult(cleanState(state, "normal"), true, [replayed]);
+    // Replaying with an explicit count (e.g. `3.`) retains that count for subsequent uncounted `.` repeats (Neovim `Redo`).
+    return stageExecution(state, replayed, { entersInsert: false, recordsChange: true });
   }
 
   return emitResult(cleanState(state, "normal"), isPrintableSingleKey(event));
@@ -569,39 +670,57 @@ export function stepVim(state: VimState, event: KeyEventLike, context: VimInputC
     return emitResult(state, false);
   }
 
+  const activeState = state.pendingExecution === undefined ? state : { ...state, pendingExecution: undefined };
+
   if (isVimEscape(event)) {
-    return handleEscape(state, context);
+    return handleEscape(activeState, context);
   }
 
-  if (state.mode === "insert") {
-    return emitResult(state, false);
+  if (activeState.mode === "insert") {
+    return emitResult(activeState, false);
   }
 
-  if (state.pendingPrefix !== undefined) {
-    return handlePendingPrefix(state, event, context);
+  // Unified host-key and Vim-Ctrl gate: explicit Vim Ctrl chords resolve here; ALL other modifier chords
+  // and non-printable special keys (F6, Tab, Enter, Arrow*, etc.) clear pending input and pass through to host.
+  if (activeState.pendingPrefix === "ctrl-w") {
+    if (!event.metaKey && !event.altKey) {
+      const dir = event.ctrlKey && event.key === "w" ? "next" : parseRegionDirection(event.key);
+      if (dir !== undefined) {
+        const nextMode = activeState.mode === "operator-pending" ? "normal" : activeState.mode;
+        return emitResult(cleanState(activeState, nextMode), true, [{ type: "region-focus", direction: dir }]);
+      }
+    }
+    if (isHostModifierChord(event) || event.key.length > 1) {
+      return emitResult(resetVimPending(activeState), false);
+    }
+    return emitResult(resetVimPending(activeState), true);
   }
 
-  // Explicit Vim Ctrl chords in non-Insert modes.
   if (event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) {
-    if (event.key === "r" && state.mode === "normal") {
-      return emitResult(cleanState(state, "normal"), true, [{ type: "redo", count: effectiveCount(state) }]);
-    }
     if (event.key === "w") {
-      const nextMode = state.mode === "operator-pending" ? "normal" : state.mode;
-      return emitResult({ ...cleanState(state, nextMode), pendingPrefix: "ctrl-w" }, true);
+      const nextMode = activeState.mode === "operator-pending" ? "normal" : activeState.mode;
+      return emitResult({ ...cleanState(activeState, nextMode), pendingPrefix: "ctrl-w" }, true);
+    }
+    if (event.key === "r" && activeState.mode === "normal" && activeState.pendingPrefix === undefined) {
+      if (context.readOnly === true) {
+        return emitResult(cleanState(activeState, "normal"), true);
+      }
+      return emitResult(cleanState(activeState, "normal"), true, [{ type: "redo", count: effectiveCount(activeState) }]);
     }
   }
 
-  // Any other host modifier chord passes through untouched after clearing dangling pending buffers.
-  if (isHostModifierChord(event)) {
-    return emitResult(resetVimPending(state), false);
+  if (isHostModifierChord(event) || event.key.length > 1) {
+    return emitResult(resetVimPending(activeState), false);
   }
 
-  if (state.mode === "operator-pending") {
-    return handleOperatorPending(state, event, context);
+  if (activeState.pendingPrefix !== undefined) {
+    return handlePendingPrefix(activeState, event, context);
   }
-  if (state.mode === "visual" || state.mode === "visual-line") {
-    return handleVisual(state, event, context);
+  if (activeState.mode === "operator-pending") {
+    return handleOperatorPending(activeState, event, context);
   }
-  return handleNormal(state, event, context);
+  if (activeState.mode === "visual" || activeState.mode === "visual-line") {
+    return handleVisual(activeState, event, context);
+  }
+  return handleNormal(activeState, event, context);
 }

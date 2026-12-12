@@ -172,6 +172,10 @@ export function appendCountDigit(current: number | undefined, digit: number): nu
   return Math.min(MAX_VIM_COUNT, next);
 }
 
+export function hasExplicitCount(state: VimState): boolean {
+  return state.count !== undefined || state.operatorCount !== undefined;
+}
+
 export function effectiveCount(state: VimState): number {
   const raw = (state.operatorCount ?? 1) * (state.count ?? 1);
   return Math.max(1, Math.min(MAX_VIM_COUNT, raw));
@@ -203,8 +207,11 @@ export function withRepeatOverride(action: VimAction, overrideCount: number | un
       return nextReplay === undefined
         ? { ...action, count: overrideCount ?? action.count }
         : { ...action, count: overrideCount ?? action.count, replayText: nextReplay };
-    case "visual-operator":
-      return nextReplay === undefined ? action : { ...action, replayText: nextReplay };
+    case "visual-operator": {
+      const nextCount = overrideCount ?? action.lineCount;
+      const base = nextCount === undefined ? action : { ...action, lineCount: nextCount };
+      return nextReplay === undefined ? base : { ...base, replayText: nextReplay };
+    }
     case "replace-char":
     case "toggle-case":
     case "join-lines":

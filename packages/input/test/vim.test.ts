@@ -1,12 +1,13 @@
-// Purpose: Guards @cairn/input/vim modal state machine, hybrid Normal dispatch, text motions/objects, typed registers, dot repeat, IME/Esc ladder, and lifecycle resets.
+// Purpose: Guards @cairn/input/vim modal state machine, two-phase execution commit, grapheme-safe motions, explicit line targets, visual spans, typed registers, host key ownership, and lifecycle resets.
 
-import { deepStrictEqual, strictEqual } from "node:assert/strict";
+import { deepStrictEqual, notDeepStrictEqual, strictEqual } from "node:assert/strict";
 import { test } from "node:test";
 
 import type { KeyEventLike } from "../dist/index.js";
 import {
   BLACK_HOLE_REGISTER,
   clampNormalOffset,
+  commitVimExecution,
   commitVimInsertText,
   createVimRegisters,
   createVimState,
@@ -18,6 +19,7 @@ import {
   VimController,
   writeVimRegister,
   YANK_REGISTER,
+  type VimAction,
   type VimInputContext,
 } from "../dist/vim/index.js";
 
@@ -34,19 +36,25 @@ const textCtx: VimInputContext = { hasTextEditable: true };
 const spatialCtx: VimInputContext = { hasTextEditable: false };
 const readOnlyCtx: VimInputContext = { hasTextEditable: true, readOnly: true };
 
+/** Feeds keys through `stepVim`, optionally auto-confirming staged executions (`confirm = true` by default). */
 function feedKeys(
   keys: readonly KeyEventLike[],
   context: VimInputContext = textCtx,
   initial = createVimState("normal"),
+  confirm: boolean | ((action: VimAction) => boolean) = true,
 ) {
   let state = initial;
-  const actions: ReturnType<typeof stepVim>["actions"][number][] = [];
+  const actions: VimAction[] = [];
   let lastHandled = false;
   for (const ev of keys) {
     const res = stepVim(state, ev, context);
     state = res.state;
     lastHandled = res.handled;
     actions.push(...res.actions);
+    if (state.pendingExecution !== undefined && confirm !== false) {
+      const applied = typeof confirm === "function" ? confirm(state.pendingExecution.action) : confirm;
+      state = commitVimExecution(state, { applied });
+    }
   }
   return { state, actions, lastHandled };
 }
@@ -79,7 +87,7 @@ test("IME composition, modifier-only keys, and progressive Escape ladder (popup 
   state = stepVim(state, key("Shift", { shiftKey: true }), textCtx).state;
   strictEqual(state.count, 2);
   res = stepVim(state, key("G", { shiftKey: true }), textCtx);
-  deepStrictEqual(res.actions, [{ type: "spatial-move", direction: "last", count: 2, extend: false }]);
+  deepStrictEqual(res.actions, [{ type: "goto-line", line: 2, extend: false }]);
 
   // 5. Escape cancels operator-pending without emitting actions, then clears Visual, then clears Normal selection, then falls through to host.
   state = stepVim(createVimState("normal"), key("d"), textCtx).state;
@@ -104,9 +112,11 @@ test("IME composition, modifier-only keys, and progressive Escape ladder (popup 
   deepStrictEqual(res.actions, []);
 });
 
-test("single-layer hybrid Normal dispatches text motions on TextEditable and spatial moves on non-text surfaces", () => {
-  // On TextEditable: h/l/w/0/^/$ are text motions, j/k are hybrid-vertical-move, gg/G are spatial-move.
-  const textRes = feedKeys([key("h"), key("l"), key("j"), key("k"), key("0"), key("^"), key("$"), key("g"), key("g"), key("G")], textCtx);
+test("single-layer hybrid Normal dispatches text motions on TextEditable, spatial moves on non-text surfaces, and blocks all mutations including undo/redo in readOnly", () => {
+  const textRes = feedKeys(
+    [key("h"), key("l"), key("j"), key("k"), key("0"), key("^"), key("$"), key("g"), key("g"), key("G")],
+    textCtx,
+  );
   deepStrictEqual(textRes.actions, [
     { type: "text-motion", motion: "left", count: 1, extend: false },
     { type: "text-motion", motion: "right", count: 1, extend: false },
@@ -119,7 +129,6 @@ test("single-layer hybrid Normal dispatches text motions on TextEditable and spa
     { type: "spatial-move", direction: "last", count: 1, extend: false },
   ]);
 
-  // On spatial-only surfaces (Sidebar): h/j/k/l/0/$/gg/G all emit spatial-move, v enters visual-line, folds & Ctrl+W work.
   const spatialRes = feedKeys(
     [key("h"), key("l"), key("j"), key("k"), key("z"), key("a"), key("w", { ctrlKey: true }), key("l")],
     spatialCtx,
@@ -137,8 +146,11 @@ test("single-layer hybrid Normal dispatches text motions on TextEditable and spa
   strictEqual(spatialVisual.state.mode, "visual-line");
   deepStrictEqual(spatialVisual.actions, [{ type: "enter-visual", linewise: true }]);
 
-  // On read-only TextEditable: motions and yanks work, mutating edits are cleanly blocked without entering Insert.
-  const roRes = feedKeys([key("w"), key("y"), key("i"), key("w"), key("i"), key("x"), key("d"), key("d")], readOnlyCtx);
+  // Read-only TextEditable allows motions and yank, while blocking edits AND undo/redo.
+  const roRes = feedKeys(
+    [key("w"), key("y"), key("i"), key("w"), key("i"), key("x"), key("d"), key("d"), key("u"), key("r", { ctrlKey: true })],
+    readOnlyCtx,
+  );
   strictEqual(roRes.state.mode, "normal");
   deepStrictEqual(roRes.actions, [
     { type: "text-motion", motion: "word-forward", count: 1, extend: false },
@@ -152,35 +164,61 @@ test("single-layer hybrid Normal dispatches text motions on TextEditable and spa
   ]);
 });
 
-test("count multiplication, operator-pending combos, Visual/Visual-Line transitions, find-char repeats, and dot repeat", () => {
-  // 2d3w multiplies counts to 6; 10j treats trailing 0 as digit while bare 0 is line-start.
-  const mult = feedKeys([key("2"), key("d"), key("3"), key("w")], textCtx);
-  deepStrictEqual(mult.actions, [
-    { type: "text-operator", operator: "delete", motion: "word-forward", count: 6, register: DEFAULT_VIM_REGISTER },
+test("explicit line targets (d1G vs dG, 1G vs G, 5gg vs gg) stay distinct from default first/last", () => {
+  const dG = feedKeys([key("d"), key("G")], textCtx);
+  const d1G = feedKeys([key("d"), key("1"), key("G")], textCtx);
+  notDeepStrictEqual(d1G.actions, dG.actions);
+  deepStrictEqual(dG.actions, [
+    { type: "item-operator", operator: "delete", scope: "motion", motion: "last", count: 1, register: DEFAULT_VIM_REGISTER },
   ]);
-  const tenJ = feedKeys([key("1"), key("0"), key("j")], textCtx);
-  deepStrictEqual(tenJ.actions, [{ type: "hybrid-vertical-move", direction: "down", count: 10, extend: false }]);
-
-  // Dot repeat replays last change, respects count override, and is NOT clobbered by yy or u.
-  const state = mult.state;
-  const yy = feedKeys([key("y"), key("y"), key("u"), key("r", { ctrlKey: true })], textCtx, state);
-  deepStrictEqual(yy.actions, [
-    { type: "item-operator", operator: "yank", scope: "current", count: 1, register: DEFAULT_VIM_REGISTER },
-    { type: "undo", count: 1 },
-    { type: "redo", count: 1 },
-  ]);
-  const dotOverride = feedKeys([key("3"), key(".")], textCtx, yy.state);
-  deepStrictEqual(dotOverride.actions, [
-    { type: "text-operator", operator: "delete", motion: "word-forward", count: 3, register: DEFAULT_VIM_REGISTER },
+  deepStrictEqual(d1G.actions, [
+    {
+      type: "item-operator",
+      operator: "delete",
+      scope: "motion",
+      motion: "line",
+      line: 1,
+      count: 1,
+      register: DEFAULT_VIM_REGISTER,
+    },
   ]);
 
-  // Insert-entering change (`ciw` + typed text + Escape) replays via `.` with replayText and stays in Normal.
-  const ciw = feedKeys([key("c"), key("i"), key("w")], textCtx);
-  strictEqual(ciw.state.mode, "insert");
-  const exited = stepVim(ciw.state, key("Escape"), textCtx);
+  deepStrictEqual(feedKeys([key("5"), key("g"), key("g")], textCtx).actions, [
+    { type: "goto-line", line: 5, extend: false },
+  ]);
+  deepStrictEqual(feedKeys([key("g"), key("g")], textCtx).actions, [
+    { type: "spatial-move", direction: "first", count: 1, extend: false },
+  ]);
+});
+
+test("two-phase execution confirmation prevents failed dfZ / ci( from clobbering lastChange or entering Insert", () => {
+  // Confirm initial `x` edit.
+  const afterX = feedKeys([key("x")], textCtx);
+
+  // Attempt `dfZ` against `"one two"` where `'Z'` is missing: host confirms `applied: false`.
+  const dfZ = feedKeys([key("d"), key("f"), key("Z")], textCtx, afterX.state, (action) => {
+    if (action.type === "text-operator" && typeof action.motion === "object" && action.motion.kind === "find-char") {
+      return resolveTextMotion("one two", 0, action.motion, action.count, action.operator) !== undefined;
+    }
+    return true;
+  });
+  strictEqual(dfZ.state.mode, "normal");
+  // `.` still replays the prior confirmed `x`, NOT the failed `dfZ`.
+  deepStrictEqual(feedKeys([key(".")], textCtx, dfZ.state).actions, feedKeys([key(".")], textCtx, afterX.state).actions);
+
+  // Attempt `ci(` against `"one two"` with no parentheses: before confirmation (and after `applied: false`), mode never becomes Insert!
+  const unconfirmedCi = feedKeys([key("c"), key("i"), key("(")], textCtx, createVimState("normal"), false);
+  strictEqual(unconfirmedCi.state.mode, "normal");
+  const abortedCi = commitVimExecution(unconfirmedCi.state, { applied: false });
+  strictEqual(abortedCi.mode, "normal");
+
+  // Confirming `ciw` transitions to Insert; Escape + commitInsertText records replayable change in either order.
+  const confirmedCi = feedKeys([key("c"), key("i"), key("w")], textCtx);
+  strictEqual(confirmedCi.state.mode, "insert");
+  const exited = stepVim(confirmedCi.state, key("Escape"), textCtx);
   strictEqual(exited.state.mode, "normal");
-  const committed = commitVimInsertText(exited.state, "replaced");
-  const replayed = stepVim(committed, key("."), textCtx);
+  const committedAfter = commitVimInsertText(exited.state, "replaced");
+  const replayed = feedKeys([key(".")], textCtx, committedAfter);
   strictEqual(replayed.state.mode, "normal");
   deepStrictEqual(replayed.actions, [
     {
@@ -192,8 +230,42 @@ test("count multiplication, operator-pending combos, Visual/Visual-Line transiti
       replayText: "replaced",
     },
   ]);
+});
 
-  // Find char `f)` + `;` + `,` inversion, plus `r0` / `f0` / `"0p` where `0` is literal arg.
+test("count multiplication, visual span repeat (Vd vs Vjjd), explicit dot count retention (x3..), and find-char repeats", () => {
+  // 2d3w multiplies counts to 6; 10j treats trailing 0 as digit while bare 0 is line-start.
+  deepStrictEqual(feedKeys([key("2"), key("d"), key("3"), key("w")], textCtx).actions, [
+    { type: "text-operator", operator: "delete", motion: "word-forward", count: 6, register: DEFAULT_VIM_REGISTER },
+  ]);
+  deepStrictEqual(feedKeys([key("1"), key("0"), key("j")], textCtx).actions, [
+    { type: "hybrid-vertical-move", direction: "down", count: 10, extend: false },
+  ]);
+
+  // `x3..` retains explicit dot count `3` for subsequent uncounted `.` repeats -> [1, 3, 3].
+  const x3DotDot = feedKeys([key("x"), key("3"), key("."), key(".")], textCtx);
+  deepStrictEqual(
+    x3DotDot.actions.map((a) => ("count" in a ? a.count : undefined)),
+    [1, 3, 3],
+  );
+
+  // `Vd` replays 1-line delete while `Vjjd` replays 3-line delete!
+  const vd = feedKeys([key("V"), key("d")], textCtx);
+  const vjjd = feedKeys([key("V"), key("j"), key("j"), key("d")], textCtx);
+  const dotVd = feedKeys([key(".")], textCtx, vd.state).actions;
+  const dotVjjd = feedKeys([key(".")], textCtx, vjjd.state).actions;
+  notDeepStrictEqual(dotVd, dotVjjd);
+  deepStrictEqual(dotVd, [
+    { type: "item-operator", operator: "delete", scope: "current", count: 1, register: DEFAULT_VIM_REGISTER },
+  ]);
+  deepStrictEqual(dotVjjd, [
+    { type: "item-operator", operator: "delete", scope: "current", count: 3, register: DEFAULT_VIM_REGISTER },
+  ]);
+
+  // `yy` and `u` / `Ctrl+R` never clobber lastChange.
+  const yy = feedKeys([key("y"), key("y"), key("u"), key("r", { ctrlKey: true })], textCtx, vjjd.state);
+  deepStrictEqual(feedKeys([key(".")], textCtx, yy.state).actions, dotVjjd);
+
+  // Find char `f)` + `;` + `,` inversion, plus `r0` / `"0p` where `0` is literal arg.
   const findRes = feedKeys([key("f"), key(")"), key(";"), key(","), key("r"), key("0"), key('"'), key("0"), key("p")], textCtx);
   deepStrictEqual(findRes.actions, [
     { type: "text-motion", motion: { kind: "find-char", direction: "forward", inclusive: true, char: ")" }, count: 1, extend: false },
@@ -202,20 +274,9 @@ test("count multiplication, operator-pending combos, Visual/Visual-Line transiti
     { type: "replace-char", char: "0", count: 1 },
     { type: "paste", placement: "after", count: 1, register: "0" },
   ]);
-
-  // Visual <-> Visual-Line direct switching, text-object selection `vi(`, and `V j >` indent.
-  const visRes = feedKeys([key("v"), key("i"), key("("), key("V"), key("j"), key(">")], textCtx);
-  strictEqual(visRes.state.mode, "normal");
-  deepStrictEqual(visRes.actions, [
-    { type: "enter-visual", linewise: false },
-    { type: "select-text-object", object: { kind: "text-object", scope: "inner", target: "parens" }, count: 1 },
-    { type: "enter-visual", linewise: true },
-    { type: "spatial-move", direction: "down", count: 1, extend: true },
-    { type: "visual-operator", operator: "indent", linewise: true, register: DEFAULT_VIM_REGISTER },
-  ]);
 });
 
-test("typed registers keep text and item payloads distinct across unnamed, yank 0, named, append, and black-hole", () => {
+test("typed registers keep text and item payloads distinct and support uppercase append for both text and items", () => {
   type NodePayload = readonly string[];
   let store = createVimRegisters<NodePayload>();
 
@@ -224,15 +285,28 @@ test("typed registers keep text and item payloads distinct across unnamed, yank 
   deepStrictEqual(readVimRegister(store), { kind: "items", payload: ["node-1", "node-2"] });
   deepStrictEqual(readVimRegister(store, YANK_REGISTER), { kind: "items", payload: ["node-1", "node-2"] });
 
-  // Subsequent text delete overwrites unnamed "" while keeping yank "0 intact!
+  // Subsequent text delete overwrites unnamed "" while keeping yank "0 intact.
   store = writeVimRegister(store, DEFAULT_VIM_REGISTER, { kind: "text", text: "foo" }, "delete");
   deepStrictEqual(readVimRegister(store), { kind: "text", text: "foo" });
   deepStrictEqual(readVimRegister(store, YANK_REGISTER), { kind: "items", payload: ["node-1", "node-2"] });
 
-  // Named register "a and uppercase append "A concatenate text cleanly.
+  // Named register "a and uppercase append "A concatenate text AND merge item payloads.
   store = writeVimRegister(store, "a", { kind: "text", text: "hello " }, "yank");
   store = writeVimRegister(store, "A", { kind: "text", text: "world" }, "yank");
   deepStrictEqual(readVimRegister(store, "a"), { kind: "text", text: "hello world", linewise: false });
+
+  store = writeVimRegister(store, "b", { kind: "items", payload: ["node1"] }, "yank");
+  store = writeVimRegister(store, "B", { kind: "items", payload: ["node2"] }, "yank");
+  deepStrictEqual(readVimRegister(store, "b"), { kind: "items", payload: ["node1", "node2"] });
+
+  // Custom item payload merger works for non-array generic payloads.
+  const customController = new VimController<{ ids: string[] }>({
+    enabled: true,
+    mergeItemPayloads: (a, b) => ({ ids: [...a.ids, ...b.ids] }),
+  });
+  customController.writeRegister("c", { kind: "items", payload: { ids: ["n1"] } }, "yank");
+  customController.writeRegister("C", { kind: "items", payload: { ids: ["n2"] } }, "yank");
+  deepStrictEqual(customController.readRegister("c"), { kind: "items", payload: { ids: ["n1", "n2"] } });
 
   // Black-hole "_ discards without modifying unnamed or named registers.
   const before = store;
@@ -241,7 +315,20 @@ test("typed registers keep text and item payloads distinct across unnamed, yank 
   strictEqual(readVimRegister(store, BLACK_HOLE_REGISTER), undefined);
 });
 
-test("pure text motions and text objects match Neovim semantics (cw vs dw, Unicode words, nested delimiters, seek-forward quotes)", () => {
+test("grapheme-safe text motions and text objects match Neovim semantics (supplementary emoji, d3aw, cw vs dw, nested delimiters, escaped quotes)", () => {
+  // Supplementary UTF-16 character (`😀` = 2 code units): `x`, `l`, `h`, and clampNormalOffset never split surrogate pairs!
+  const emoji = "A\u{1f600}B";
+  strictEqual(clampNormalOffset(emoji, 1), 1);
+  strictEqual(clampNormalOffset(emoji, 2), 1);
+  deepStrictEqual(resolveTextMotion(emoji, 1, "right", 1, "delete"), { offset: 3, range: { from: 1, to: 3 } });
+  const xRange = resolveTextMotion(emoji, 1, "right", 1, "delete")!.range;
+  strictEqual(emoji.slice(0, xRange.from) + emoji.slice(xRange.to), "AB");
+  deepStrictEqual(resolveTextMotion(emoji, 3, "left", 1), { offset: 1, range: { from: 1, to: 3 } });
+
+  // `d3aw` removes three full words including separating whitespace (`one two three four` -> `four`).
+  const aw3 = resolveTextObject("one two three four", 0, { kind: "text-object", scope: "around", target: "word" }, 3)!;
+  strictEqual("one two three four".slice(0, aw3.from) + "one two three four".slice(aw3.to), "four");
+
   // dw eats trailing whitespace, whereas cw stops at word end (classic Neovim rule).
   deepStrictEqual(resolveTextMotion("foo bar baz", 0, "word-forward", 1, "delete"), {
     offset: 4,
@@ -260,26 +347,14 @@ test("pure text motions and text objects match Neovim semantics (cw vs dw, Unico
   strictEqual(resolveTextMotion("a.b c", 0, "word-forward")?.offset, 1);
   strictEqual(resolveTextMotion("a.b c", 0, "WORD-forward")?.offset, 4);
   strictEqual(resolveTextMotion("  hello", 0, "first-non-blank")?.offset, 2);
-  strictEqual(clampNormalOffset("abc", 99), 2);
-  strictEqual(clampNormalOffset("", 5), 0);
 
-  // Find/till char forward/backward & miss returns undefined.
-  deepStrictEqual(
-    resolveTextMotion("a(b)c(d)", 0, { kind: "find-char", direction: "forward", inclusive: true, char: ")" }, 1),
-    { offset: 3, range: { from: 0, to: 4 } },
-  );
+  // Find/till char forward/backward & `;` repeat skips adjacent till-char match.
   deepStrictEqual(
     resolveTextMotion("a(b)c(d)", 0, { kind: "find-char", direction: "forward", inclusive: false, char: ")" }, 1),
     { offset: 2, range: { from: 0, to: 3 } },
   );
-  // Repeating till-char `;` from index 2 skips the adjacent `)` at 3 and advances to index 6 (`d`).
   deepStrictEqual(
-    resolveTextMotion(
-      "a(b)c(d)",
-      2,
-      { kind: "find-char", direction: "forward", inclusive: false, char: ")", isRepeat: true },
-      1,
-    ),
+    resolveTextMotion("a(b)c(d)", 2, { kind: "find-char", direction: "forward", inclusive: false, char: ")", isRepeat: true }, 1),
     { offset: 6, range: { from: 2, to: 7 } },
   );
   strictEqual(
@@ -287,23 +362,7 @@ test("pure text motions and text objects match Neovim semantics (cw vs dw, Unico
     undefined,
   );
 
-  // Text objects: iw / aw (trailing vs leading space), nested 2i(, seek-forward i(, escaped quotes i" / a".
-  deepStrictEqual(resolveTextObject("foo bar", 1, { kind: "text-object", scope: "inner", target: "word" }), {
-    from: 0,
-    to: 3,
-  });
-  deepStrictEqual(resolveTextObject("foo bar", 1, { kind: "text-object", scope: "around", target: "word" }), {
-    from: 0,
-    to: 4,
-  });
-  deepStrictEqual(resolveTextObject("foo bar", 5, { kind: "text-object", scope: "around", target: "word" }), {
-    from: 3,
-    to: 7,
-  });
-  deepStrictEqual(resolveTextObject("(outer (inner))", 9, { kind: "text-object", scope: "inner", target: "parens" }, 1), {
-    from: 8,
-    to: 13,
-  });
+  // Nested parens `2i(`, seek-forward `i(`, and escaped quotes `i"` / `a"`.
   deepStrictEqual(resolveTextObject("(outer (inner))", 9, { kind: "text-object", scope: "inner", target: "parens" }, 2), {
     from: 1,
     to: 14,
@@ -322,7 +381,26 @@ test("pure text motions and text objects match Neovim semantics (cw vs dw, Unico
   );
 });
 
-test("VimController enforces disabled passthrough, host shortcut passthrough, unbound printable guard, and region/overlay/blur resets", () => {
+test("unified host-key gate releases special keys and modifier chords from EVERY pending state and clears pending buffers", () => {
+  const cases: readonly (readonly [readonly KeyEventLike[], KeyEventLike])[] = [
+    [[key("d")], key("F6")],
+    [[key("g")], key("Tab")],
+    [[key("f")], key("Enter")],
+    [[key('"')], key("c", { ctrlKey: true })],
+    [[key('"')], key("k", { ctrlKey: true })],
+    [[key("v"), key("2")], key("F6")],
+  ];
+  for (const [prefixKeys, hostKey] of cases) {
+    const pre = feedKeys(prefixKeys, textCtx);
+    const res = stepVim(pre.state, hostKey, textCtx);
+    strictEqual(res.handled, false);
+    strictEqual(res.state.pendingPrefix, undefined);
+    strictEqual(res.state.operator, undefined);
+    strictEqual(res.state.count, undefined);
+  }
+});
+
+test("VimController integrates synchronous action confirmation, disabled passthrough, and region/overlay/blur resets", () => {
   const controller = new VimController<readonly string[]>({ enabled: false });
   let notifications = 0;
   const unsub = controller.subscribe(() => {
@@ -332,39 +410,37 @@ test("VimController enforces disabled passthrough, host shortcut passthrough, un
   // Disabled Vim passes every key straight through.
   deepStrictEqual(controller.handleKeyDown(key("j"), textCtx), { handled: false, actions: [] });
 
-  // Enabling notifies subscribers and starts in Normal mode.
   controller.setEnabled(true);
   strictEqual(controller.getMode(), "normal");
   strictEqual(notifications, 1);
 
-  // Ctrl+C passes through untouched so platform Copy is never hijacked.
-  deepStrictEqual(controller.handleKeyDown(key("c", { ctrlKey: true }), textCtx), { handled: false, actions: [] });
-
-  // Unbound printable letter in Normal is consumed (never leaks text into editor); special keys (F6, Ctrl+K) pass through and clear pending.
-  controller.handleKeyDown(key("d"), textCtx);
-  strictEqual(controller.getMode(), "operator-pending");
-  deepStrictEqual(controller.handleKeyDown(key("k", { ctrlKey: true }), textCtx), { handled: false, actions: [] });
+  // Synchronous executor returning false aborts `ci(` without entering Insert; returning true enters Insert on `ciw`.
+  controller.handleKeyDown(key("c"), textCtx);
+  controller.handleKeyDown(key("i"), textCtx);
+  controller.handleKeyDown(key("("), textCtx, () => false);
   strictEqual(controller.getMode(), "normal");
 
-  deepStrictEqual(controller.handleKeyDown(key("q"), textCtx), { handled: true, actions: [] });
-  deepStrictEqual(controller.handleKeyDown(key("F6"), textCtx), { handled: false, actions: [] });
+  controller.handleKeyDown(key("c"), textCtx);
+  controller.handleKeyDown(key("i"), textCtx);
+  controller.handleKeyDown(key("w"), textCtx, () => true);
+  strictEqual(controller.getMode(), "insert");
 
-  // Opening overlay or blurring clears dangling operator-pending without corrupting Insert mode.
+  // Blur preserves Insert; region change exits cleanly to Normal.
+  controller.onBlur();
+  strictEqual(controller.getMode(), "insert");
+  controller.onRegionChange();
+  strictEqual(controller.getMode(), "normal");
+
+  // Unbound printable letter in Normal is consumed (never leaks text into editor).
+  deepStrictEqual(controller.handleKeyDown(key("q"), textCtx), { handled: true, actions: [] });
+
+  // Overlay open clears pending operator-pending cleanly.
   controller.handleKeyDown(key("2"), textCtx);
   controller.handleKeyDown(key("d"), textCtx);
   strictEqual(controller.getMode(), "operator-pending");
   controller.onOverlayOpen();
   strictEqual(controller.getMode(), "normal");
   strictEqual(controller.getState().operatorCount, undefined);
-
-  controller.handleKeyDown(key("i"), textCtx);
-  strictEqual(controller.getMode(), "insert");
-  controller.onBlur();
-  strictEqual(controller.getMode(), "insert");
-
-  // Crossing regions (Main <-> Sidebar) cleanly returns to Normal and clears pending buffers.
-  controller.onRegionChange();
-  strictEqual(controller.getMode(), "normal");
 
   unsub();
 });

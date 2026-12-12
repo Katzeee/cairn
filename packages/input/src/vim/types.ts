@@ -1,4 +1,4 @@
-// Purpose: Declares framework-agnostic Vim modes, operators, motions, text objects, typed registers, input contexts, and emitted actions.
+// Purpose: Declares framework-agnostic Vim modes, operators, motions, text objects, typed registers, execution confirmation contracts, and emitted actions.
 
 import type { NavDirection } from "../types.js";
 
@@ -64,6 +64,8 @@ export type VimRegisterStore<TItemPayload = unknown> = Readonly<{
   named: Readonly<Record<string, VimRegisterEntry<TItemPayload>>>;
 }>;
 
+export type VimItemPayloadMerger<TItemPayload> = (existing: TItemPayload, incoming: TItemPayload) => TItemPayload;
+
 export type VimTextBoundaryHint = Readonly<{
   up?: boolean;
   down?: boolean;
@@ -75,7 +77,7 @@ export type VimTextBoundaryHint = Readonly<{
 export type VimInputContext = Readonly<{
   /** True when keyboard focus sits inside a TextEditable surface; false for spatial-only views like a sidebar tree. */
   hasTextEditable: boolean;
-  /** True when the focused text surface rejects edits while still allowing motions and yank/visual selection. */
+  /** True when the focused surface rejects edits while still allowing motions and yank/visual selection. */
   readOnly?: boolean;
   /** True while an inline completion or suggestion popup is open (first Escape dismisses popup without leaving Insert). */
   hasActivePopup?: boolean;
@@ -85,11 +87,14 @@ export type VimInputContext = Readonly<{
   textBoundary?: VimTextBoundaryHint;
 }>;
 
+export type VimItemMotion = "up" | "down" | "first" | "last" | "line";
+
 export type VimAction =
   | Readonly<{ type: "text-motion"; motion: VimTextMotion; count: number; extend: boolean }>
   | Readonly<{ type: "select-text-object"; object: VimTextObject; count: number }>
   | Readonly<{ type: "hybrid-vertical-move"; direction: "up" | "down"; count: number; extend: boolean }>
   | Readonly<{ type: "spatial-move"; direction: NavDirection; count: number; extend: boolean }>
+  | Readonly<{ type: "goto-line"; line: number; extend: boolean }>
   | Readonly<{ type: "enter-insert"; placement: VimInsertPlacement; count: number; replayText?: string }>
   | Readonly<{ type: "exit-insert" }>
   | Readonly<{ type: "dismiss-popup" }>
@@ -108,7 +113,8 @@ export type VimAction =
       type: "item-operator";
       operator: VimOperator;
       scope: "current" | "motion";
-      motion?: "up" | "down" | "first" | "last";
+      motion?: VimItemMotion;
+      line?: number;
       count: number;
       register: string;
       replayText?: string;
@@ -117,6 +123,8 @@ export type VimAction =
       type: "visual-operator";
       operator: VimOperator;
       linewise: boolean;
+      lineCount?: number;
+      charMotions?: readonly (VimTextMotion | VimTextObject)[];
       register: string;
       replayText?: string;
     }>
@@ -142,6 +150,26 @@ export type VimPendingPrefix =
   | "quote"
   | "ctrl-w";
 
+export type VimVisualSpan =
+  | Readonly<{ kind: "lines"; delta: number }>
+  | Readonly<{ kind: "chars"; motions: readonly (VimTextMotion | VimTextObject)[] }>;
+
+export type VimPendingExecution = Readonly<{
+  action: VimAction;
+  entersInsert: boolean;
+  recordsChange: boolean;
+  repeatAction?: VimAction;
+}>;
+
+export type VimExecutionOutcome = Readonly<{
+  /** True when the host resolved and applied the emitted action; false when no range matched or the edit was aborted. */
+  applied: boolean;
+  /** Exact number of lines covered by a visual-line operation when measured by the host (e.g., after V + G). */
+  visualLineCount?: number;
+  /** Optional text inserted when confirming an insert-entering edit. */
+  insertedText?: string;
+}>;
+
 export type VimRepeatableChange =
   | Readonly<{ kind: "action"; action: VimAction }>
   | Readonly<{ kind: "insert"; entry: VimAction; insertedText: string }>;
@@ -153,6 +181,8 @@ export type VimState = Readonly<{
   operatorCount?: number;
   pendingPrefix?: VimPendingPrefix;
   pendingRegister?: string;
+  visualSpan?: VimVisualSpan;
+  pendingExecution?: VimPendingExecution;
   lastFind?: VimFindCharMotion;
   lastChange?: VimRepeatableChange;
   activeInsertEntry?: VimAction;

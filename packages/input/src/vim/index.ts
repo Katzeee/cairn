@@ -1,7 +1,19 @@
-// Purpose: Exposes the public @cairn/input/vim pure Vim modal engine, text-motion resolvers, typed registers, and controller.
+// Purpose: Exposes the public @cairn/input/vim pure Vim modal engine, execution confirmation, text-motion resolvers, typed registers, and controller.
 
-export { VimController, type VimControllerOptions, type VimHandleResult } from "./controller.js";
-export { commitVimInsertText, createVimState, forceVimMode, resetVimPending, stepVim } from "./engine.js";
+export {
+  VimController,
+  type VimActionExecutor,
+  type VimControllerOptions,
+  type VimHandleResult,
+} from "./controller.js";
+export {
+  commitVimExecution,
+  commitVimInsertText,
+  createVimState,
+  forceVimMode,
+  resetVimPending,
+  stepVim,
+} from "./engine.js";
 export {
   BLACK_HOLE_REGISTER,
   createVimRegisters,
@@ -20,12 +32,16 @@ export {
 } from "./text-motions.js";
 export type {
   VimAction,
+  VimExecutionOutcome,
   VimFindCharMotion,
   VimFoldAction,
   VimInputContext,
   VimInsertPlacement,
+  VimItemMotion,
+  VimItemPayloadMerger,
   VimMode,
   VimOperator,
+  VimPendingExecution,
   VimPendingPrefix,
   VimRegionDirection,
   VimRegisterEntry,
@@ -39,4 +55,5 @@ export type {
   VimTextObject,
   VimTextObjectTarget,
   VimTextOperator,
+  VimVisualSpan,
 } from "./types.js";

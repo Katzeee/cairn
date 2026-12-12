@@ -1,6 +1,6 @@
-// Purpose: Implements pure, payload-typed Vim registers supporting unnamed, yank, named, append, and black-hole registers.
+// Purpose: Implements pure, payload-typed Vim registers supporting unnamed, yank, named, append (text and item payloads), and black-hole registers.
 
-import type { VimRegisterEntry, VimRegisterStore } from "./types.js";
+import type { VimItemPayloadMerger, VimRegisterEntry, VimRegisterStore } from "./types.js";
 
 export const DEFAULT_VIM_REGISTER = '"';
 export const BLACK_HOLE_REGISTER = "_";
@@ -25,6 +25,7 @@ export function writeVimRegister<TItemPayload>(
   register: string,
   entry: VimRegisterEntry<TItemPayload>,
   source: "yank" | "delete" | "change",
+  mergeItems?: VimItemPayloadMerger<TItemPayload>,
 ): VimRegisterStore<TItemPayload> {
   if (register === BLACK_HOLE_REGISTER) {
     return store;
@@ -42,15 +43,22 @@ export function writeVimRegister<TItemPayload>(
         text: existing.text + entry.text,
         linewise: existing.linewise === true || entry.linewise === true,
       };
+    } else if (existing?.kind === "items" && entry.kind === "items") {
+      if (mergeItems !== undefined) {
+        storedEntry = { kind: "items", payload: mergeItems(existing.payload, entry.payload) };
+      } else if (Array.isArray(existing.payload) && Array.isArray(entry.payload)) {
+        storedEntry = { kind: "items", payload: [...existing.payload, ...entry.payload] as TItemPayload };
+      }
     }
     nextNamed = { ...store.named, [slot]: storedEntry };
   } else if (/^[a-z]$/u.test(register)) {
     nextNamed = { ...store.named, [register]: entry };
   }
 
-  const nextYank = source === "yank" && (register === DEFAULT_VIM_REGISTER || register === YANK_REGISTER)
-    ? storedEntry
-    : store.yank;
+  const nextYank =
+    source === "yank" && (register === DEFAULT_VIM_REGISTER || register === YANK_REGISTER)
+      ? storedEntry
+      : store.yank;
 
   return {
     unnamed: storedEntry,

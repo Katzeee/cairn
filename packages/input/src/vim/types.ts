@@ -89,6 +89,8 @@ export type VimInputContext = Readonly<{
 
 export type VimItemMotion = "up" | "down" | "first" | "last" | "line";
 
+export type VimItemTarget = "current" | "up" | "down" | "first" | "last";
+
 export type VimAction =
   | Readonly<{ type: "text-motion"; motion: VimTextMotion; count: number; extend: boolean }>
   | Readonly<{ type: "select-text-object"; object: VimTextObject; count: number }>
@@ -124,9 +126,18 @@ export type VimAction =
       operator: VimOperator;
       linewise: boolean;
       lineCount?: number;
-      charMotions?: readonly (VimTextMotion | VimTextObject)[];
+      charCount?: number;
       register: string;
       replayText?: string;
+    }>
+  | Readonly<{
+      type: "visual-paste";
+      linewise: boolean;
+      lineCount?: number;
+      charCount?: number;
+      count: number;
+      register: string;
+      preserveRegister: boolean;
     }>
   | Readonly<{ type: "replace-char"; char: string; count: number }>
   | Readonly<{ type: "toggle-case"; count: number }>
@@ -150,29 +161,77 @@ export type VimPendingPrefix =
   | "quote"
   | "ctrl-w";
 
-export type VimVisualSpan =
-  | Readonly<{ kind: "lines"; delta: number }>
-  | Readonly<{ kind: "chars"; motions: readonly (VimTextMotion | VimTextObject)[] }>;
+/** Relative anchor/head coordinates for pure Visual-Line and Visual-Char area tracking (overridden by host measurement on commit). */
+export type VimVisualSpan = Readonly<{
+  kind: "lines" | "chars";
+  anchor: number;
+  head: number;
+}>;
+
+/** Unlowered command intent shared by initial execution and `.` replay so count semantics (repeat vs absolute line) stay lossless. */
+export type VimRepeatableCommand =
+  | Readonly<{
+      kind: "text-operator";
+      operator: VimTextOperator;
+      motion: VimTextMotion | VimTextObject;
+      count: number;
+      register: string;
+    }>
+  | Readonly<{
+      kind: "item-operator";
+      operator: VimOperator;
+      target: VimItemTarget;
+      explicitCount?: number;
+      register: string;
+    }>
+  | Readonly<{
+      kind: "visual-operator";
+      operator: VimOperator;
+      linewise: boolean;
+      spanCount: number;
+      register: string;
+    }>
+  | Readonly<{
+      kind: "visual-paste";
+      linewise: boolean;
+      spanCount: number;
+      count: number;
+      register: string;
+      preserveRegister: boolean;
+    }>
+  | Readonly<{
+      kind: "enter-insert";
+      placement: VimInsertPlacement;
+      count: number;
+    }>
+  | Readonly<{ kind: "replace-char"; char: string; count: number }>
+  | Readonly<{ kind: "toggle-case"; count: number }>
+  | Readonly<{ kind: "join-lines"; count: number }>
+  | Readonly<{ kind: "paste"; placement: "after" | "before"; count: number; register: string }>;
 
 export type VimPendingExecution = Readonly<{
   action: VimAction;
+  command: VimRepeatableCommand;
   entersInsert: boolean;
   recordsChange: boolean;
-  repeatAction?: VimAction;
+  insertedText?: string;
 }>;
 
 export type VimExecutionOutcome = Readonly<{
   /** True when the host resolved and applied the emitted action; false when no range matched or the edit was aborted. */
   applied: boolean;
-  /** Exact number of lines covered by a visual-line operation when measured by the host (e.g., after V + G). */
+  /** Exact number of lines covered by a visual-line operation when measured by the host (e.g., after V + G or V99j). */
   visualLineCount?: number;
+  /** Exact number of graphemes covered by a characterwise visual operation when measured by the host (e.g., after v + f) or v + iw). */
+  visualCharCount?: number;
   /** Optional text inserted when confirming an insert-entering edit. */
   insertedText?: string;
 }>;
 
-export type VimRepeatableChange =
-  | Readonly<{ kind: "action"; action: VimAction }>
-  | Readonly<{ kind: "insert"; entry: VimAction; insertedText: string }>;
+export type VimRepeatableChange = Readonly<{
+  command: VimRepeatableCommand;
+  insertedText?: string;
+}>;
 
 export type VimState = Readonly<{
   mode: VimMode;
@@ -185,7 +244,7 @@ export type VimState = Readonly<{
   pendingExecution?: VimPendingExecution;
   lastFind?: VimFindCharMotion;
   lastChange?: VimRepeatableChange;
-  activeInsertEntry?: VimAction;
+  activeInsertEntry?: VimRepeatableCommand;
   awaitingInsertTextCommit?: boolean;
 }>;
 

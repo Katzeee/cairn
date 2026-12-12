@@ -305,7 +305,10 @@ function resolveWordObject(
   }
 
   if (!around) {
-    for (let n = 1; n < count && toIdx < len; n++) {
+    for (let n = 1; n < count; n++) {
+      if (toIdx >= len) {
+        return undefined;
+      }
       const nextCls = classifyGrapheme(units[toIdx]!.text, bigWord);
       while (toIdx < len && classifyGrapheme(units[toIdx]!.text, bigWord) === nextCls) {
         toIdx++;
@@ -318,18 +321,22 @@ function resolveWordObject(
   }
 
   // `aw` / `aW`: each counted unit covers one non-space run plus its accompanying whitespace (trailing preferred, else leading).
-  const consumeAroundUnit = (startIdx: number): { nextTo: number; hadTrailingSpace: boolean } => {
+  const consumeAroundUnit = (startIdx: number): { nextTo: number; hadTrailingSpace: boolean } | undefined => {
+    if (startIdx >= len) {
+      return undefined;
+    }
     let cur = startIdx;
     const cls = classifyGrapheme(units[cur]!.text, bigWord);
     if (cls === "space") {
       while (cur < len && classifyGrapheme(units[cur]!.text, bigWord) === "space") {
         cur++;
       }
-      if (cur < len) {
-        const wordCls = classifyGrapheme(units[cur]!.text, bigWord);
-        while (cur < len && classifyGrapheme(units[cur]!.text, bigWord) === wordCls) {
-          cur++;
-        }
+      if (cur >= len) {
+        return undefined;
+      }
+      const wordCls = classifyGrapheme(units[cur]!.text, bigWord);
+      while (cur < len && classifyGrapheme(units[cur]!.text, bigWord) === wordCls) {
+        cur++;
       }
       return { nextTo: cur, hadTrailingSpace: true };
     }
@@ -344,10 +351,16 @@ function resolveWordObject(
   };
 
   const firstUnit = consumeAroundUnit(fromIdx);
+  if (firstUnit === undefined) {
+    return undefined;
+  }
   let hadTrailingSpace = firstUnit.hadTrailingSpace;
   toIdx = firstUnit.nextTo;
-  for (let n = 1; n < count && toIdx < len; n++) {
+  for (let n = 1; n < count; n++) {
     const step = consumeAroundUnit(toIdx);
+    if (step === undefined) {
+      return undefined;
+    }
     toIdx = step.nextTo;
     hadTrailingSpace = step.hadTrailingSpace;
   }

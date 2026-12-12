@@ -164,9 +164,10 @@ test("single-layer hybrid Normal dispatches text motions on TextEditable, spatia
   ]);
 });
 
-test("explicit line targets (d1G vs dG, 1G vs G, 5gg vs gg) stay distinct from default first/last", () => {
+test("explicit line targets (d1G vs dG, 1G vs G, 5gg vs gg) and counted dot repeats share one command resolver", () => {
   const dG = feedKeys([key("d"), key("G")], textCtx);
   const d1G = feedKeys([key("d"), key("1"), key("G")], textCtx);
+  const d3G = feedKeys([key("d"), key("3"), key("G")], textCtx);
   notDeepStrictEqual(d1G.actions, dG.actions);
   deepStrictEqual(dG.actions, [
     { type: "item-operator", operator: "delete", scope: "motion", motion: "last", count: 1, register: DEFAULT_VIM_REGISTER },
@@ -189,6 +190,25 @@ test("explicit line targets (d1G vs dG, 1G vs G, 5gg vs gg) stay distinct from d
   deepStrictEqual(feedKeys([key("g"), key("g")], textCtx).actions, [
     { type: "spatial-move", direction: "first", count: 1, extend: false },
   ]);
+
+  // Uncounted `.` after `dG` keeps default last-line target; `1.` / `3.` after `dG`/`dgg`/`d4G`/`d4gg` rebind absolute destination line.
+  const dotAfterDg = feedKeys([key("4"), key("G"), key(".")], textCtx, dG.state);
+  deepStrictEqual(dotAfterDg.actions.at(-1), dG.actions[0]);
+
+  for (const seq of [
+    [key("d"), key("G")],
+    [key("d"), key("g"), key("g")],
+    [key("d"), key("4"), key("G")],
+    [key("d"), key("4"), key("g"), key("g")],
+  ]) {
+    const initial = feedKeys([...seq, key("4"), key("G")], textCtx);
+    const dot1 = feedKeys([key("1"), key(".")], textCtx, initial.state);
+    deepStrictEqual(dot1.actions, d1G.actions);
+    // Subsequent uncounted `.` retains the explicit line destination `1` just like Vim 9.1.
+    deepStrictEqual(feedKeys([key(".")], textCtx, dot1.state).actions, d1G.actions);
+    const dot3 = feedKeys([key("3"), key(".")], textCtx, initial.state);
+    deepStrictEqual(dot3.actions, d3G.actions);
+  }
 });
 
 test("two-phase execution confirmation prevents failed dfZ / ci( from clobbering lastChange or entering Insert", () => {
@@ -248,17 +268,52 @@ test("count multiplication, visual span repeat (Vd vs Vjjd), explicit dot count 
     [1, 3, 3],
   );
 
-  // `Vd` replays 1-line delete while `Vjjd` replays 3-line delete!
+  // `Vd` replays 1-line delete, `Vjjd` replays 3-line delete, and `Vjjojd` (with anchor swap `o`) replays 2-line delete!
   const vd = feedKeys([key("V"), key("d")], textCtx);
   const vjjd = feedKeys([key("V"), key("j"), key("j"), key("d")], textCtx);
+  const vjjojd = feedKeys([key("V"), key("j"), key("j"), key("o"), key("j"), key("d")], textCtx);
   const dotVd = feedKeys([key(".")], textCtx, vd.state).actions;
   const dotVjjd = feedKeys([key(".")], textCtx, vjjd.state).actions;
+  const dotVjjojd = feedKeys([key(".")], textCtx, vjjojd.state).actions;
   notDeepStrictEqual(dotVd, dotVjjd);
   deepStrictEqual(dotVd, [
     { type: "item-operator", operator: "delete", scope: "current", count: 1, register: DEFAULT_VIM_REGISTER },
   ]);
   deepStrictEqual(dotVjjd, [
     { type: "item-operator", operator: "delete", scope: "current", count: 3, register: DEFAULT_VIM_REGISTER },
+  ]);
+  deepStrictEqual(dotVjjojd, [
+    { type: "item-operator", operator: "delete", scope: "current", count: 2, register: DEFAULT_VIM_REGISTER },
+  ]);
+
+  // Characterwise visual tracks `(anchor, head)` across `o` anchor swap: `vllold` = 2 chars vs `vllld` = 4 chars, and host `visualCharCount` overrides.
+  const vllold = feedKeys([key("v"), key("l"), key("l"), key("o"), key("l"), key("d")], textCtx);
+  const vllld = feedKeys([key("v"), key("l"), key("l"), key("l"), key("d")], textCtx);
+  deepStrictEqual(feedKeys([key(".")], textCtx, vllold.state).actions, [
+    { type: "visual-operator", operator: "delete", linewise: false, charCount: 2, register: DEFAULT_VIM_REGISTER },
+  ]);
+  deepStrictEqual(feedKeys([key(".")], textCtx, vllld.state).actions, [
+    { type: "visual-operator", operator: "delete", linewise: false, charCount: 4, register: DEFAULT_VIM_REGISTER },
+  ]);
+  const vfdUnconfirmed = feedKeys([key("v"), key("f"), key(")"), key("d")], textCtx, createVimState("normal"), false);
+  const vfdCommitted = commitVimExecution(vfdUnconfirmed.state, { applied: true, visualCharCount: 4 });
+  deepStrictEqual(feedKeys([key(".")], textCtx, vfdCommitted).actions, [
+    { type: "visual-operator", operator: "delete", linewise: false, charCount: 4, register: DEFAULT_VIM_REGISTER },
+  ]);
+
+  // Visual replace-paste keeps selection span separate from paste repetition count and distinct from Normal paste.
+  const vjjPasteUnconfirmed = feedKeys([key("V"), key("j"), key("j"), key('"'), key("a"), key("p")], textCtx, createVimState("normal"), false);
+  const vjjPaste = commitVimExecution(vjjPasteUnconfirmed.state, { applied: true, visualLineCount: 3 });
+  const normalCopies = feedKeys([key('"'), key("a"), key("3"), key("p")], textCtx);
+  const dotVisualPaste = feedKeys([key(".")], textCtx, vjjPaste).actions;
+  const dotNormalPaste = feedKeys([key(".")], textCtx, normalCopies.state).actions;
+  notDeepStrictEqual(dotVisualPaste, dotNormalPaste);
+  deepStrictEqual(dotVisualPaste, [
+    { type: "visual-paste", linewise: true, lineCount: 3, count: 1, register: "a", preserveRegister: false },
+  ]);
+  const vjj2P = feedKeys([key("V"), key("j"), key("j"), key('"'), key("a"), key("2"), key("P")], textCtx);
+  deepStrictEqual(feedKeys([key(".")], textCtx, vjj2P.state).actions, [
+    { type: "visual-paste", linewise: true, lineCount: 3, count: 2, register: "a", preserveRegister: true },
   ]);
 
   // `yy` and `u` / `Ctrl+R` never clobber lastChange.
@@ -328,6 +383,13 @@ test("grapheme-safe text motions and text objects match Neovim semantics (supple
   // `d3aw` removes three full words including separating whitespace (`one two three four` -> `four`).
   const aw3 = resolveTextObject("one two three four", 0, { kind: "text-object", scope: "around", target: "word" }, 3)!;
   strictEqual("one two three four".slice(0, aw3.from) + "one two three four".slice(aw3.to), "four");
+
+  // Unavailable counted word objects return undefined so `d2aw` / `c2aw` / `d4aw` / `d2iw` / `d2aW` abort without editing or entering Insert.
+  strictEqual(resolveTextObject("only", 0, { kind: "text-object", scope: "around", target: "word" }, 2), undefined);
+  strictEqual(resolveTextObject("only", 0, { kind: "text-object", scope: "inner", target: "word" }, 2), undefined);
+  strictEqual(resolveTextObject("only", 0, { kind: "text-object", scope: "around", target: "WORD" }, 2), undefined);
+  strictEqual(resolveTextObject("one two three", 0, { kind: "text-object", scope: "around", target: "word" }, 4), undefined);
+  strictEqual(resolveTextObject("   ", 0, { kind: "text-object", scope: "around", target: "word" }, 1), undefined);
 
   // dw eats trailing whitespace, whereas cw stops at word end (classic Neovim rule).
   deepStrictEqual(resolveTextMotion("foo bar baz", 0, "word-forward", 1, "delete"), {

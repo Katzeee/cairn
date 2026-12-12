@@ -7,6 +7,7 @@ import type {
   VimFoldAction,
   VimOperator,
   VimRegionDirection,
+  VimRepeatableCommand,
   VimSimpleTextMotion,
   VimState,
   VimTextObjectTarget,
@@ -192,32 +193,141 @@ export function hasPendingBuffer(state: VimState): boolean {
   );
 }
 
-export function withRepeatOverride(action: VimAction, overrideCount: number | undefined, replayText?: string): VimAction {
-  const nextReplay = replayText ?? ("replayText" in action ? action.replayText : undefined);
-  switch (action.type) {
-    case "enter-insert":
-      return nextReplay === undefined
-        ? { ...action, count: overrideCount ?? action.count }
-        : { ...action, count: overrideCount ?? action.count, replayText: nextReplay };
-    case "text-operator":
-      return nextReplay === undefined
-        ? { ...action, count: overrideCount ?? action.count }
-        : { ...action, count: overrideCount ?? action.count, replayText: nextReplay };
+/** Applies an explicit count override (e.g., `1.` or `3.`) to a command according to its grammar count role. */
+export function applyCommandCount(
+  command: VimRepeatableCommand,
+  overrideCount: number | undefined,
+): VimRepeatableCommand {
+  if (overrideCount === undefined) {
+    return command;
+  }
+  switch (command.kind) {
     case "item-operator":
-      return nextReplay === undefined
-        ? { ...action, count: overrideCount ?? action.count }
-        : { ...action, count: overrideCount ?? action.count, replayText: nextReplay };
-    case "visual-operator": {
-      const nextCount = overrideCount ?? action.lineCount;
-      const base = nextCount === undefined ? action : { ...action, lineCount: nextCount };
-      return nextReplay === undefined ? base : { ...base, replayText: nextReplay };
-    }
+      return { ...command, explicitCount: overrideCount };
+    case "visual-operator":
+      return { ...command, spanCount: overrideCount };
+    case "visual-paste":
+    case "text-operator":
+    case "enter-insert":
     case "replace-char":
     case "toggle-case":
     case "join-lines":
     case "paste":
-      return { ...action, count: overrideCount ?? action.count };
-    default:
-      return action;
+      return { ...command, count: overrideCount };
+  }
+}
+
+/** Lowers an unlowered Vim command intent into its emitted `VimAction`; shared identically by first execution and `.` replay. */
+export function resolveVimCommand(command: VimRepeatableCommand, insertedText?: string): VimAction {
+  switch (command.kind) {
+    case "text-operator":
+      return insertedText === undefined
+        ? {
+            type: "text-operator",
+            operator: command.operator,
+            motion: command.motion,
+            count: command.count,
+            register: command.register,
+          }
+        : {
+            type: "text-operator",
+            operator: command.operator,
+            motion: command.motion,
+            count: command.count,
+            register: command.register,
+            replayText: insertedText,
+          };
+    case "item-operator": {
+      const base: VimAction =
+        command.target === "current"
+          ? {
+              type: "item-operator",
+              operator: command.operator,
+              scope: "current",
+              count: command.explicitCount ?? 1,
+              register: command.register,
+            }
+          : command.target === "first" || command.target === "last"
+            ? command.explicitCount !== undefined
+              ? {
+                  type: "item-operator",
+                  operator: command.operator,
+                  scope: "motion",
+                  motion: "line",
+                  line: command.explicitCount,
+                  count: 1,
+                  register: command.register,
+                }
+              : {
+                  type: "item-operator",
+                  operator: command.operator,
+                  scope: "motion",
+                  motion: command.target,
+                  count: 1,
+                  register: command.register,
+                }
+            : {
+                type: "item-operator",
+                operator: command.operator,
+                scope: "motion",
+                motion: command.target,
+                count: command.explicitCount ?? 1,
+                register: command.register,
+              };
+      return insertedText === undefined ? base : { ...base, replayText: insertedText };
+    }
+    case "visual-operator": {
+      const base: VimAction = command.linewise
+        ? {
+            type: "visual-operator",
+            operator: command.operator,
+            linewise: true,
+            lineCount: command.spanCount,
+            register: command.register,
+          }
+        : {
+            type: "visual-operator",
+            operator: command.operator,
+            linewise: false,
+            charCount: command.spanCount,
+            register: command.register,
+          };
+      return insertedText === undefined ? base : { ...base, replayText: insertedText };
+    }
+    case "visual-paste":
+      return command.linewise
+        ? {
+            type: "visual-paste",
+            linewise: true,
+            lineCount: command.spanCount,
+            count: command.count,
+            register: command.register,
+            preserveRegister: command.preserveRegister,
+          }
+        : {
+            type: "visual-paste",
+            linewise: false,
+            charCount: command.spanCount,
+            count: command.count,
+            register: command.register,
+            preserveRegister: command.preserveRegister,
+          };
+    case "enter-insert":
+      return insertedText === undefined
+        ? { type: "enter-insert", placement: command.placement, count: command.count }
+        : { type: "enter-insert", placement: command.placement, count: command.count, replayText: insertedText };
+    case "replace-char":
+      return { type: "replace-char", char: command.char, count: command.count };
+    case "toggle-case":
+      return { type: "toggle-case", count: command.count };
+    case "join-lines":
+      return { type: "join-lines", count: command.count };
+    case "paste":
+      return {
+        type: "paste",
+        placement: command.placement,
+        count: command.count,
+        register: command.register,
+      };
   }
 }

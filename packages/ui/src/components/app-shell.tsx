@@ -47,7 +47,14 @@ type NavigationState = Readonly<{
 }>;
 
 // An expanded shell docks or collapses its sidebar. A narrower shell uses a bar or a drawer.
-type Presentation = "docked" | "collapsed" | "overlay" | "hidden" | "bar";
+export type AppShellNavigationPresentation = "docked" | "collapsed" | "overlay" | "hidden" | "bar";
+type Presentation = AppShellNavigationPresentation;
+
+export type AppShellNavigationHandle = Readonly<{
+  presentation: () => AppShellNavigationPresentation;
+  open: () => void;
+  close: () => void;
+}>;
 
 // Material's navigation bar holds three to five destinations.
 const barCapacity = 5;
@@ -83,6 +90,7 @@ type ShellState = Readonly<{
   desktopWindow: boolean;
   presentation: Presentation;
   overlayOpen: boolean;
+  openNavigation: () => void;
   toggleNavigation: () => void;
   closeOverlay: () => void;
   toggle: RefObject<HTMLButtonElement | null>;
@@ -176,6 +184,11 @@ function Root({ children, scroll = "page", windowChrome, titleBar }: AppShellRoo
   const bar = presentation !== "bar" ? undefined : tier !== "compact" || heightTier === "compact" ? "rail" : "bottom";
   const column = presentation === "docked" ? "sidebar" : bar === "rail" ? "rail" : "none";
 
+  const openNavigation = useCallback(() => {
+    if (navigation === undefined) return;
+    if (drawer) setOverlayRequested(true);
+    else if (tier === "expanded" && navigation.collapsible) navigation.setOpen(true);
+  }, [navigation, drawer, tier]);
   const toggleNavigation = useCallback(() => {
     if (navigation === undefined) return;
     if (drawer) setOverlayRequested((open) => !open);
@@ -207,6 +220,7 @@ function Root({ children, scroll = "page", windowChrome, titleBar }: AppShellRoo
       desktopWindow,
       presentation,
       overlayOpen,
+      openNavigation,
       toggleNavigation,
       closeOverlay,
       toggle,
@@ -219,6 +233,7 @@ function Root({ children, scroll = "page", windowChrome, titleBar }: AppShellRoo
       desktopWindow,
       presentation,
       overlayOpen,
+      openNavigation,
       toggleNavigation,
       closeOverlay,
       mainId,
@@ -433,6 +448,7 @@ export type AppShellNavigationProps = Readonly<{
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   navRef?: RefObject<HTMLElement | null>;
+  handleRef?: RefObject<AppShellNavigationHandle | null>;
   onFocusCapture?: FocusEventHandler<HTMLElement>;
   onKeyDown?: KeyboardEventHandler<HTMLElement>;
 }>;
@@ -459,24 +475,39 @@ function Navigation({
   defaultOpen = true,
   onOpenChange,
   navRef,
+  handleRef,
   onFocusCapture,
   onKeyDown,
 }: AppShellNavigationProps) {
   const messages = useCairnMessages();
   const resolvedLabel = label ?? messages.primaryNavigation;
-  const { registerNavigation, presentation, toggle } = useShell("Navigation");
+  const { registerNavigation, presentation, openNavigation, closeOverlay, toggle } = useShell("Navigation");
   const closed = presentation === "collapsed" || presentation === "hidden";
   const id = useId();
   const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
   const open = controlledOpen ?? uncontrolledOpen;
-  const latest = useRef({ controlledOpen, onOpenChange });
+  const latest = useRef({ controlledOpen, onOpenChange, presentation });
   useLayoutEffect(() => {
-    latest.current = { controlledOpen, onOpenChange };
+    latest.current = { controlledOpen, onOpenChange, presentation };
   });
   const setOpen = useCallback((next: boolean) => {
     if (latest.current.controlledOpen === undefined) setUncontrolledOpen(next);
     latest.current.onOpenChange?.(next);
   }, []);
+  useLayoutEffect(() => {
+    if (handleRef === undefined) return;
+    handleRef.current = {
+      presentation: () => latest.current.presentation,
+      open: openNavigation,
+      close: () => {
+        if (latest.current.presentation === "overlay") closeOverlay();
+        else if (collapsible) setOpen(false);
+      },
+    };
+    return () => {
+      handleRef.current = null;
+    };
+  }, [closeOverlay, collapsible, handleRef, openNavigation, setOpen]);
 
   const [destinations, setDestinations] = useState<ReadonlyMap<string, Destination>>(new Map());
   const register = useCallback((key: string, destination: Destination) => {

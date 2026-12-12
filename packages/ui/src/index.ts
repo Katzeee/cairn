@@ -23,6 +23,8 @@ export {
   type AppShellHistoryProps,
   type AppShellNavActionProps,
   type AppShellNavGroupProps,
+  type AppShellNavigationHandle,
+  type AppShellNavigationPresentation,
   type AppShellNavigationProps,
   type AppShellNavItemProps,
   type AppShellNavNodeProps,

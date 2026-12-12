@@ -41,6 +41,10 @@ test("FocusScopeRegistry dispatches overlays by priority before active surface c
       return false;
     },
   });
+  deepStrictEqual(
+    registry.list().map((s) => s.id),
+    ["shell"],
+  );
   registry.register({
     id: "pane",
     parentId: "shell",

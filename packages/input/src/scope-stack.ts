@@ -57,6 +57,11 @@ export class FocusScopeRegistry<TData = unknown> {
     return this.#scopes.get(scopeId);
   }
 
+  /** Returns all currently registered scopes in registration order. */
+  list(): readonly FocusScope<TData>[] {
+    return [...this.#scopes.values()];
+  }
+
   /** Returns all direct child scopes registered under `parentId`. */
   getChildren(parentId: string): readonly FocusScope<TData>[] {
     const children: FocusScope<TData>[] = [];

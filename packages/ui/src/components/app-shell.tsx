@@ -10,6 +10,8 @@ import {
   useMemo,
   useRef,
   useState,
+  type FocusEventHandler,
+  type KeyboardEventHandler,
   type ReactNode,
   type RefObject,
 } from "react";
@@ -430,6 +432,9 @@ export type AppShellNavigationProps = Readonly<{
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  navRef?: RefObject<HTMLElement | null>;
+  onFocusCapture?: FocusEventHandler<HTMLElement>;
+  onKeyDown?: KeyboardEventHandler<HTMLElement>;
 }>;
 
 type Destination = Readonly<{ icon: boolean }>;
@@ -453,6 +458,9 @@ function Navigation({
   open: controlledOpen,
   defaultOpen = true,
   onOpenChange,
+  navRef,
+  onFocusCapture,
+  onKeyDown,
 }: AppShellNavigationProps) {
   const messages = useCairnMessages();
   const resolvedLabel = label ?? messages.primaryNavigation;
@@ -522,7 +530,12 @@ function Navigation({
       onFocus={() => {
         focused.current = true;
       }}
-      ref={element}
+      onFocusCapture={onFocusCapture}
+      onKeyDown={onKeyDown}
+      ref={(node) => {
+        element.current = node;
+        if (navRef !== undefined) navRef.current = node;
+      }}
     >
       <NavigationContext.Provider value={context}>
         {/* A bar never scrolls, so only a sidebar or a drawer is a scroll region. */}

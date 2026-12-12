@@ -7,6 +7,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./vim": {
+      "types": "./dist/vim/index.d.ts",
+      "import": "./dist/vim/index.js"
     }
   },
   "scripts": {

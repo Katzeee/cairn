@@ -5,36 +5,47 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const sourceRoot = join(repositoryRoot, "packages/ui/src");
-
 const boundaries = [
   {
+    root: join(repositoryRoot, "packages/ui/src"),
     entry: "index.ts",
     forbiddenFiles: [/^catalog\//u],
     forbiddenPackages: [/^@tauri-apps\//u, /^electron$/u, /^@cairn\/host-/u, /^@cairn\/input(?:\/|$)/u],
+  },
+  {
+    root: join(repositoryRoot, "packages/input/src"),
+    entry: "index.ts",
+    forbiddenFiles: [/^vim\//u],
+    forbiddenPackages: [/^@cairn\/ui(?:\/|$)/u, /^react(?:\/|$)/u, /^electron$/u, /^@tauri-apps\//u],
+  },
+  {
+    root: join(repositoryRoot, "packages/input/src"),
+    entry: "vim/index.ts",
+    forbiddenFiles: [],
+    forbiddenPackages: [/^@cairn\/ui(?:\/|$)/u, /^react(?:\/|$)/u, /^electron$/u, /^@tauri-apps\//u],
   },
 ];
 
 const violations = [];
 for (const boundary of boundaries) {
   const seen = new Set();
-  const pending = [join(sourceRoot, boundary.entry)];
+  const pending = [join(boundary.root, boundary.entry)];
   while (pending.length > 0) {
     const path = pending.pop();
     if (seen.has(path)) {
       continue;
     }
     seen.add(path);
-    const local = relative(sourceRoot, path).replaceAll("\\", "/");
+    const local = relative(boundary.root, path).replaceAll("\\", "/");
     if (boundary.forbiddenFiles.some((pattern) => pattern.test(local))) {
-      violations.push(`${boundary.entry} reaches ${local}`);
+      violations.push(`${relative(repositoryRoot, boundary.root)}/${boundary.entry} reaches ${local}`);
       continue;
     }
     for (const specifier of await importsOf(path)) {
       if (specifier.startsWith(".")) {
         pending.push(await resolveSource(join(dirname(path), specifier)));
       } else if (boundary.forbiddenPackages.some((pattern) => pattern.test(specifier))) {
-        violations.push(`${boundary.entry} reaches ${specifier} through ${local}`);
+        violations.push(`${relative(repositoryRoot, boundary.root)}/${boundary.entry} reaches ${specifier} through ${local}`);
       }
     }
   }

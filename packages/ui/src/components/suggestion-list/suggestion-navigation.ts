@@ -117,6 +117,23 @@ export function resolveSuggestionSelection(
   return { activeId, nextSelection };
 }
 
+/** Records an explicit user selection when the session is open and `id` is an enabled item. */
+export function selectSuggestion(
+  selection: SuggestionSelection,
+  sessionKey: string | null,
+  items: readonly SuggestionCandidate[],
+  id: string,
+): SuggestionSelection {
+  if (
+    sessionKey === null ||
+    (selection.sessionKey === sessionKey && selection.id === id) ||
+    !items.some((candidate) => candidate.id === id && !candidate.disabled)
+  ) {
+    return selection;
+  }
+  return { sessionKey, id };
+}
+
 export function stepSuggestionId(
   items: readonly SuggestionCandidate[],
   currentId: string | null,

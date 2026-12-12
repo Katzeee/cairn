@@ -18,6 +18,7 @@ import {
   pageSuggestionId,
   resolveSuggestionSelection,
   revealSuggestionScrollTop,
+  selectSuggestion,
   stepSuggestionId,
   suggestionAction,
   suggestionModifiers,
@@ -63,8 +64,8 @@ export function useSuggestionList<Item extends SuggestionItem>(options: Suggesti
     options.items,
     options.defaultActiveId ?? null,
   );
-  const current = useRef({ ...options, activeId });
-  current.current = { ...options, activeId };
+  const current = useRef({ ...options, activeId, selection: nextSelection });
+  current.current = { ...options, activeId, selection: nextSelection };
   const optionId = (id: string) => `${listId}-${encodeURIComponent(id)}`;
 
   useLayoutEffect(() => {
@@ -116,15 +117,13 @@ export function useSuggestionList<Item extends SuggestionItem>(options: Suggesti
   };
   const select = (id: string) => {
     const state = current.current;
-    if (
-      state.sessionKey === null ||
-      state.activeId === id ||
-      !state.items.some((candidate) => candidate.id === id && !candidate.disabled)
-    ) {
+    const next = selectSuggestion(state.selection, state.sessionKey, state.items, id);
+    if (next === state.selection) {
       return;
     }
-    state.activeId = id;
-    setSelection({ id, sessionKey: state.sessionKey });
+    state.selection = next;
+    state.activeId = next.id;
+    setSelection(next);
   };
   const handleKeyDown = (event: SuggestionKeyboardEvent): boolean => {
     const state = current.current;

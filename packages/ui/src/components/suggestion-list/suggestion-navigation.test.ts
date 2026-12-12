@@ -6,6 +6,7 @@ import {
   pageSuggestionId,
   resolveSuggestionSelection,
   revealSuggestionScrollTop,
+  selectSuggestion,
   stepSuggestionId,
   suggestionAction,
   suggestionModifiers,
@@ -104,8 +105,8 @@ describe("suggestion selection and viewport", () => {
     expect(loaded.activeId).toBe("m1");
     expect(loaded.nextSelection).toBe(loading.nextSelection);
 
-    // Once the user explicitly moves to Create, later updates keep Create active.
-    const explicitCreate = { sessionKey: "s1", id: "create" } as const;
+    // Once the user explicitly selects Create, later updates keep Create active.
+    const explicitCreate = selectSuggestion(loaded.nextSelection, "s1", loadedItems, "create");
     const afterUserUp = resolveSuggestionSelection(
       explicitCreate,
       "s1",
@@ -115,8 +116,42 @@ describe("suggestion selection and viewport", () => {
     expect(afterUserUp.activeId).toBe("create");
     expect(afterUserUp.nextSelection).toBe(explicitCreate);
 
+    // Explicitly selecting the item that is already the default locks it across async refreshes.
+    const initial = resolveSuggestionSelection(
+      { sessionKey: null, id: null },
+      "s1",
+      [{ id: "create" }, { id: "alice" }, { id: "bob" }],
+      "alice",
+    );
+    expect(initial.activeId).toBe("alice");
+    const explicitAlice = selectSuggestion(
+      initial.nextSelection,
+      "s1",
+      [{ id: "create" }, { id: "alice" }, { id: "bob" }],
+      "alice",
+    );
+    expect(explicitAlice).toEqual({ sessionKey: "s1", id: "alice" });
+    expect(
+      selectSuggestion(explicitAlice, "s1", [{ id: "create" }, { id: "alice" }, { id: "bob" }], "alice"),
+    ).toBe(explicitAlice);
+    const afterDefaultShift = resolveSuggestionSelection(
+      explicitAlice,
+      "s1",
+      [{ id: "create" }, { id: "andrew" }, { id: "alice" }, { id: "bob" }],
+      "andrew",
+    );
+    expect(afterDefaultShift.activeId).toBe("alice");
+    expect(afterDefaultShift.nextSelection).toBe(explicitAlice);
+
+    // Closed sessions, missing ids, and disabled items are ignored by selectSuggestion.
+    const withDisabled = [{ id: "create" }, { id: "disabled", disabled: true }];
+    expect(selectSuggestion(initial.nextSelection, null, withDisabled, "create")).toBe(initial.nextSelection);
+    expect(selectSuggestion(initial.nextSelection, "s1", withDisabled, "missing")).toBe(initial.nextSelection);
+    expect(selectSuggestion(initial.nextSelection, "s1", withDisabled, "disabled")).toBe(initial.nextSelection);
+
     // Removing an explicitly chosen item falls back to defaultId and clears stale selection so it won't resurrect later.
-    const afterRemoval = resolveSuggestionSelection({ sessionKey: "s1", id: "m2" }, "s1", [{ id: "create" }, { id: "m1" }], "m1");
+    const explicitM2 = selectSuggestion(loaded.nextSelection, "s1", loadedItems, "m2");
+    const afterRemoval = resolveSuggestionSelection(explicitM2, "s1", [{ id: "create" }, { id: "m1" }], "m1");
     expect(afterRemoval.activeId).toBe("m1");
     expect(afterRemoval.nextSelection).toEqual({ sessionKey: "s1", id: null });
     const afterReturn = resolveSuggestionSelection(afterRemoval.nextSelection, "s1", loadedItems, "m1");

@@ -3,3 +3,4 @@
 import "./app-shell.acceptance.mjs";
 import "./card-image.acceptance.mjs";
 import "./page-structure.acceptance.mjs";
+import "./suggestion-list.acceptance.mjs";

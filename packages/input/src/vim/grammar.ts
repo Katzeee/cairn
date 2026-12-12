@@ -193,7 +193,11 @@ export function hasPendingBuffer(state: VimState): boolean {
   );
 }
 
-/** Applies an explicit count override (e.g., `1.` or `3.`) to a command according to its grammar count role. */
+/**
+ * Applies an explicit count override (e.g., `1.` or `5.`) according to Vim grammar rules:
+ * - Normal commands replace and retain their count slot (absolute line for `G`/`gg`, repeat count otherwise).
+ * - Visual commands ignore any count passed to `.` (`:help visual-repeat`), preserving both measured span and operator count.
+ */
 export function applyCommandCount(
   command: VimRepeatableCommand,
   overrideCount: number | undefined,
@@ -202,11 +206,11 @@ export function applyCommandCount(
     return command;
   }
   switch (command.kind) {
+    case "visual-operator":
+    case "visual-paste":
+      return command;
     case "item-operator":
       return { ...command, explicitCount: overrideCount };
-    case "visual-operator":
-      return { ...command, spanCount: overrideCount };
-    case "visual-paste":
     case "text-operator":
     case "enter-insert":
     case "replace-char":
@@ -283,6 +287,7 @@ export function resolveVimCommand(command: VimRepeatableCommand, insertedText?: 
             operator: command.operator,
             linewise: true,
             lineCount: command.spanCount,
+            count: command.count,
             register: command.register,
           }
         : {
@@ -290,6 +295,7 @@ export function resolveVimCommand(command: VimRepeatableCommand, insertedText?: 
             operator: command.operator,
             linewise: false,
             charCount: command.spanCount,
+            count: command.count,
             register: command.register,
           };
       return insertedText === undefined ? base : { ...base, replayText: insertedText };

@@ -127,6 +127,7 @@ export type VimAction =
       linewise: boolean;
       lineCount?: number;
       charCount?: number;
+      count: number;
       register: string;
       replayText?: string;
     }>
@@ -189,6 +190,7 @@ export type VimRepeatableCommand =
       operator: VimOperator;
       linewise: boolean;
       spanCount: number;
+      count: number;
       register: string;
     }>
   | Readonly<{

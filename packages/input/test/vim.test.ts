@@ -268,7 +268,7 @@ test("count multiplication, visual span repeat (Vd vs Vjjd), explicit dot count 
     [1, 3, 3],
   );
 
-  // `Vd` replays 1-line delete, `Vjjd` replays 3-line delete, and `Vjjojd` (with anchor swap `o`) replays 2-line delete!
+  // `Vd` replays 1-line delete, `Vjjd` replays 3-line delete, and `Vjjojd` (with anchor swap `o`) replays 2-line delete — preserving Visual origin!
   const vd = feedKeys([key("V"), key("d")], textCtx);
   const vjjd = feedKeys([key("V"), key("j"), key("j"), key("d")], textCtx);
   const vjjojd = feedKeys([key("V"), key("j"), key("j"), key("o"), key("j"), key("d")], textCtx);
@@ -277,28 +277,28 @@ test("count multiplication, visual span repeat (Vd vs Vjjd), explicit dot count 
   const dotVjjojd = feedKeys([key(".")], textCtx, vjjojd.state).actions;
   notDeepStrictEqual(dotVd, dotVjjd);
   deepStrictEqual(dotVd, [
-    { type: "item-operator", operator: "delete", scope: "current", count: 1, register: DEFAULT_VIM_REGISTER },
+    { type: "visual-operator", operator: "delete", linewise: true, lineCount: 1, count: 1, register: DEFAULT_VIM_REGISTER },
   ]);
   deepStrictEqual(dotVjjd, [
-    { type: "item-operator", operator: "delete", scope: "current", count: 3, register: DEFAULT_VIM_REGISTER },
+    { type: "visual-operator", operator: "delete", linewise: true, lineCount: 3, count: 1, register: DEFAULT_VIM_REGISTER },
   ]);
   deepStrictEqual(dotVjjojd, [
-    { type: "item-operator", operator: "delete", scope: "current", count: 2, register: DEFAULT_VIM_REGISTER },
+    { type: "visual-operator", operator: "delete", linewise: true, lineCount: 2, count: 1, register: DEFAULT_VIM_REGISTER },
   ]);
 
   // Characterwise visual tracks `(anchor, head)` across `o` anchor swap: `vllold` = 2 chars vs `vllld` = 4 chars, and host `visualCharCount` overrides.
   const vllold = feedKeys([key("v"), key("l"), key("l"), key("o"), key("l"), key("d")], textCtx);
   const vllld = feedKeys([key("v"), key("l"), key("l"), key("l"), key("d")], textCtx);
   deepStrictEqual(feedKeys([key(".")], textCtx, vllold.state).actions, [
-    { type: "visual-operator", operator: "delete", linewise: false, charCount: 2, register: DEFAULT_VIM_REGISTER },
+    { type: "visual-operator", operator: "delete", linewise: false, charCount: 2, count: 1, register: DEFAULT_VIM_REGISTER },
   ]);
   deepStrictEqual(feedKeys([key(".")], textCtx, vllld.state).actions, [
-    { type: "visual-operator", operator: "delete", linewise: false, charCount: 4, register: DEFAULT_VIM_REGISTER },
+    { type: "visual-operator", operator: "delete", linewise: false, charCount: 4, count: 1, register: DEFAULT_VIM_REGISTER },
   ]);
   const vfdUnconfirmed = feedKeys([key("v"), key("f"), key(")"), key("d")], textCtx, createVimState("normal"), false);
   const vfdCommitted = commitVimExecution(vfdUnconfirmed.state, { applied: true, visualCharCount: 4 });
   deepStrictEqual(feedKeys([key(".")], textCtx, vfdCommitted).actions, [
-    { type: "visual-operator", operator: "delete", linewise: false, charCount: 4, register: DEFAULT_VIM_REGISTER },
+    { type: "visual-operator", operator: "delete", linewise: false, charCount: 4, count: 1, register: DEFAULT_VIM_REGISTER },
   ]);
 
   // Visual replace-paste keeps selection span separate from paste repetition count and distinct from Normal paste.
@@ -505,4 +505,195 @@ test("VimController integrates synchronous action confirmation, disabled passthr
   strictEqual(controller.getState().operatorCount, undefined);
 
   unsub();
+});
+
+test("complete repeat matrix across Normal, absolute line targets, Visual-Line/Char, Visual-Paste, and rejected execution matches Vim 9.1 :help visual-repeat", () => {
+  const runController = (
+    seq: string,
+    outcome: Readonly<{ applied: boolean; visualLineCount?: number; visualCharCount?: number; insertedText?: string }> = { applied: true },
+    controller = new VimController({ enabled: true }),
+  ) => {
+    const emitted: VimAction[] = [];
+    for (const ch of seq) {
+      controller.handleKeyDown(key(ch), textCtx, (action) => {
+        emitted.push(action);
+        return outcome;
+      });
+    }
+    return { controller, emitted };
+  };
+
+  // 1. Normal counted commands: `.` preserves count, `1.` replaces with 1, `5..` replaces and retains 5.
+  for (const [seq, initialCount] of [
+    ["3dd", 3],
+    ["2>>", 2],
+    ["2dj", 2],
+    ["2x", 2],
+    ["3dw", 3],
+    ["2rx", 2],
+    ["2~", 2],
+    ["2J", 2],
+    ['"a2p', 2],
+  ] as const) {
+    const { controller, emitted } = runController(seq);
+    const first = emitted.at(-1)!;
+    strictEqual("count" in first ? first.count : undefined, initialCount);
+
+    const dotPlain = runController(".", { applied: true }, controller).emitted[0]!;
+    deepStrictEqual(dotPlain, first);
+
+    const dot1 = runController("1.", { applied: true }, controller).emitted[0]!;
+    strictEqual("count" in dot1 ? dot1.count : undefined, 1);
+
+    const dot55 = runController("5..", { applied: true }, controller).emitted;
+    deepStrictEqual(
+      dot55.map((a) => ("count" in a ? a.count : undefined)),
+      [5, 5],
+    );
+  }
+
+  // 2. Normal insert-entering changes (`ciw`, `3o`, `cG`) preserve replayText while updating count / absolute line on `1.` and `5..`.
+  const ciwRun = runController("ciw", { applied: true, insertedText: "hi" });
+  deepStrictEqual(runController("5..", { applied: true }, ciwRun.controller).emitted, [
+    {
+      type: "text-operator",
+      operator: "change",
+      motion: { kind: "text-object", scope: "inner", target: "word" },
+      count: 5,
+      register: DEFAULT_VIM_REGISTER,
+      replayText: "hi",
+    },
+    {
+      type: "text-operator",
+      operator: "change",
+      motion: { kind: "text-object", scope: "inner", target: "word" },
+      count: 5,
+      register: DEFAULT_VIM_REGISTER,
+      replayText: "hi",
+    },
+  ]);
+
+  const cGRun = runController("cG", { applied: true, insertedText: "top" });
+  deepStrictEqual(runController(".", { applied: true }, cGRun.controller).emitted[0], {
+    type: "item-operator",
+    operator: "change",
+    scope: "motion",
+    motion: "last",
+    count: 1,
+    register: DEFAULT_VIM_REGISTER,
+    replayText: "top",
+  });
+  deepStrictEqual(runController("1..", { applied: true }, cGRun.controller).emitted, [
+    {
+      type: "item-operator",
+      operator: "change",
+      scope: "motion",
+      motion: "line",
+      line: 1,
+      count: 1,
+      register: DEFAULT_VIM_REGISTER,
+      replayText: "top",
+    },
+    {
+      type: "item-operator",
+      operator: "change",
+      scope: "motion",
+      motion: "line",
+      line: 1,
+      count: 1,
+      register: DEFAULT_VIM_REGISTER,
+      replayText: "top",
+    },
+  ]);
+
+  // 3. Visual-Line, Visual-Char, Visual-Shift (`Vjj2>`), Visual-Change, and Visual-Paste ignore ANY count passed to `.` (`:help visual-repeat`).
+  const visualCases: readonly Readonly<{
+    seq: string;
+    outcome: Readonly<{ applied: true; visualLineCount?: number; visualCharCount?: number; insertedText?: string }>;
+    expected: VimAction;
+  }>[] = [
+    {
+      seq: "Vjjd",
+      outcome: { applied: true, visualLineCount: 3 },
+      expected: { type: "visual-operator", operator: "delete", linewise: true, lineCount: 3, count: 1, register: DEFAULT_VIM_REGISTER },
+    },
+    {
+      seq: "V99jd",
+      outcome: { applied: true, visualLineCount: 3 },
+      expected: { type: "visual-operator", operator: "delete", linewise: true, lineCount: 3, count: 1, register: DEFAULT_VIM_REGISTER },
+    },
+    {
+      seq: "Vjj>",
+      outcome: { applied: true, visualLineCount: 3 },
+      expected: { type: "visual-operator", operator: "indent", linewise: true, lineCount: 3, count: 1, register: DEFAULT_VIM_REGISTER },
+    },
+    {
+      seq: "Vjj2>",
+      outcome: { applied: true, visualLineCount: 3 },
+      expected: { type: "visual-operator", operator: "indent", linewise: true, lineCount: 3, count: 2, register: DEFAULT_VIM_REGISTER },
+    },
+    {
+      seq: "Vjj2<",
+      outcome: { applied: true, visualLineCount: 3 },
+      expected: { type: "visual-operator", operator: "outdent", linewise: true, lineCount: 3, count: 2, register: DEFAULT_VIM_REGISTER },
+    },
+    {
+      seq: "Vjjc",
+      outcome: { applied: true, visualLineCount: 3, insertedText: "block" },
+      expected: {
+        type: "visual-operator",
+        operator: "change",
+        linewise: true,
+        lineCount: 3,
+        count: 1,
+        register: DEFAULT_VIM_REGISTER,
+        replayText: "block",
+      },
+    },
+    {
+      seq: "vllold",
+      outcome: { applied: true, visualCharCount: 2 },
+      expected: { type: "visual-operator", operator: "delete", linewise: false, charCount: 2, count: 1, register: DEFAULT_VIM_REGISTER },
+    },
+    {
+      seq: "vllolc",
+      outcome: { applied: true, visualCharCount: 2, insertedText: "xy" },
+      expected: {
+        type: "visual-operator",
+        operator: "change",
+        linewise: false,
+        charCount: 2,
+        count: 1,
+        register: DEFAULT_VIM_REGISTER,
+        replayText: "xy",
+      },
+    },
+    {
+      seq: 'Vjj"a2P',
+      outcome: { applied: true, visualLineCount: 3 },
+      expected: { type: "visual-paste", linewise: true, lineCount: 3, count: 2, register: "a", preserveRegister: true },
+    },
+    {
+      seq: 'vll"a2p',
+      outcome: { applied: true, visualCharCount: 3 },
+      expected: { type: "visual-paste", linewise: false, charCount: 3, count: 2, register: "a", preserveRegister: false },
+    },
+  ];
+
+  for (const tc of visualCases) {
+    const { controller } = runController(tc.seq, tc.outcome);
+    deepStrictEqual(runController(".", { applied: true }, controller).emitted, [tc.expected]);
+    deepStrictEqual(runController("1.", { applied: true }, controller).emitted, [tc.expected]);
+    deepStrictEqual(runController("5..", { applied: true }, controller).emitted, [tc.expected, tc.expected]);
+  }
+
+  // 4. Rejected execution across Normal, Visual, and counted `.` preserves the previously committed change.
+  const base = runController("2x");
+  for (const failedSeq of ["Vjjd", "Vjjc", 'Vjj"ap', "vllold", "dG", "5."]) {
+    runController(failedSeq, { applied: false }, base.controller);
+    strictEqual(base.controller.getMode(), "normal");
+  }
+  deepStrictEqual(runController(".", { applied: true }, base.controller).emitted, [
+    { type: "text-operator", operator: "delete", motion: "right", count: 2, register: DEFAULT_VIM_REGISTER },
+  ]);
 });

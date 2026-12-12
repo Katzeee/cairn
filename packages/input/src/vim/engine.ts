@@ -74,22 +74,8 @@ function finalizeCommandWithOutcome(
   command: VimRepeatableCommand,
   outcome: VimExecutionOutcome,
 ): VimRepeatableCommand {
-  if (command.kind === "visual-operator") {
-    if (command.linewise) {
-      // Visual-line delete/change/indent/outdent repeats identically to `Ndd` / `Ncc` / `N>>` / `N<<`.
-      const lineCount = Math.max(1, outcome.visualLineCount ?? command.spanCount);
-      return {
-        kind: "item-operator",
-        operator: command.operator,
-        target: "current",
-        explicitCount: lineCount,
-        register: command.register,
-      };
-    }
-    const charCount = Math.max(1, outcome.visualCharCount ?? command.spanCount);
-    return { ...command, spanCount: charCount };
-  }
-  if (command.kind === "visual-paste") {
+  // Keep Visual origin intact (`:help visual-repeat`): only calibrate measured span, never collapse into a Normal command.
+  if (command.kind === "visual-operator" || command.kind === "visual-paste") {
     const measured = command.linewise ? outcome.visualLineCount : outcome.visualCharCount;
     return measured !== undefined ? { ...command, spanCount: Math.max(1, measured) } : command;
   }
@@ -431,11 +417,14 @@ function handleVisual(state: VimState, event: KeyEventLike, context: VimInputCon
     if (context.readOnly === true && mappedOp !== "yank") {
       return emitResult(cleanState(state, "normal"), true, [{ type: "clear-selection" }]);
     }
+    // Only shift operators (`>` / `<`) take an operator-level repeat count in Visual mode (`:help v_>`).
+    const opCount = mappedOp === "indent" || mappedOp === "outdent" ? count : 1;
     const command: VimRepeatableCommand = {
       kind: "visual-operator",
       operator: mappedOp,
       linewise,
       spanCount: visualSpanCount(state.visualSpan),
+      count: opCount,
       register: state.pendingRegister ?? DEFAULT_VIM_REGISTER,
     };
     return stageCommand(state, command, {

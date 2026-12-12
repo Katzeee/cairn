@@ -203,6 +203,9 @@ export function stepItemSelection(
     return selectSingleItem(state, fallbackKey);
   }
   const nextIndex = Math.max(0, Math.min(orderedKeys.length - 1, focusIndex + delta));
+  if (nextIndex === focusIndex && existing.anchorKey === anchorKey && existing.focusKey === focusKey) {
+    return state;
+  }
   return selectItemRange(state, orderedKeys, anchorKey, orderedKeys[nextIndex]!);
 }
 

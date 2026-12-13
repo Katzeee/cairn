@@ -57,7 +57,6 @@ export type {
   VimSimpleTextMotion,
   VimState,
   VimStepResult,
-  VimTextBoundaryHint,
   VimTextMotion,
   VimTextObject,
   VimTextObjectTarget,

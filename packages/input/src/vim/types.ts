@@ -68,13 +68,6 @@ export type VimRegisterStore<TItemPayload = unknown> = Readonly<{
 
 export type VimItemPayloadMerger<TItemPayload> = (existing: TItemPayload, incoming: TItemPayload) => TItemPayload;
 
-export type VimTextBoundaryHint = Readonly<{
-  up?: boolean;
-  down?: boolean;
-  start?: boolean;
-  end?: boolean;
-}>;
-
 /** Live capability snapshot of the currently focused surface, supplied by the host on each key event. */
 export type VimInputContext = Readonly<{
   /** True when keyboard focus sits inside a TextEditable surface; false for spatial-only views like a sidebar tree. */
@@ -85,8 +78,6 @@ export type VimInputContext = Readonly<{
   hasActivePopup?: boolean;
   /** True when the outer surface currently holds a non-empty item or text selection in Normal mode. */
   hasSelection?: boolean;
-  /** Optional text caret boundary hints for single-layer hybrid Normal dispatch. */
-  textBoundary?: VimTextBoundaryHint;
 }>;
 
 export type VimItemMotion = "up" | "down" | "first" | "last" | "line";
@@ -96,9 +87,10 @@ export type VimItemTarget = "current" | "up" | "down" | "first" | "last";
 export type VimAction =
   | Readonly<{ type: "text-motion"; motion: VimTextMotion; count: number; extend: boolean }>
   | Readonly<{ type: "select-text-object"; object: VimTextObject; count: number }>
-  | Readonly<{ type: "hybrid-vertical-move"; direction: "up" | "down"; count: number; extend: boolean }>
+  | Readonly<{ type: "display-vertical-move"; direction: "up" | "down"; count: number; extend: boolean }>
   | Readonly<{ type: "spatial-move"; direction: NavDirection; count: number; extend: boolean }>
   | Readonly<{ type: "tree-move"; motion: VimTreeMotion; count: number; extend: boolean }>
+  | Readonly<{ type: "activate" }>
   | Readonly<{ type: "goto-line"; line: number; extend: boolean }>
   | Readonly<{ type: "enter-insert"; placement: VimInsertPlacement; count: number; replayText?: string }>
   | Readonly<{ type: "exit-insert" }>

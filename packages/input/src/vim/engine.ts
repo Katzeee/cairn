@@ -351,6 +351,16 @@ function handlePendingPrefix(state: VimState, event: KeyEventLike, context: VimI
         : { type: "spatial-move", direction: "first", count: 1, extend };
       return emitResult(cleanState(state, nextMode), true, [action]);
     }
+    if (event.key === "j" || event.key === "k") {
+      if (state.mode === "operator-pending") {
+        return emitResult(resetVimPending(state), true);
+      }
+      const extend = state.mode === "visual" || state.mode === "visual-line";
+      const nextMode = extend ? state.mode : "normal";
+      return emitResult(cleanState(state, nextMode), true, [
+        { type: "display-vertical-move", direction: event.key === "j" ? "down" : "up", count, extend },
+      ]);
+    }
     if (event.key === "p") {
       if (state.mode === "operator-pending") {
         return emitResult(resetVimPending(state), true);
@@ -482,14 +492,12 @@ function handleVisual(state: VimState, event: KeyEventLike, context: VimInputCon
 
   if (key === "j" || key === "k") {
     const direction = key === "j" ? "down" : "up";
-    const action: VimAction =
-      !linewise && context.hasTextEditable
-        ? { type: "hybrid-vertical-move", direction, count, extend: true }
-        : { type: "spatial-move", direction, count, extend: true };
     const visualSpan = linewise
       ? advanceVisualSpan(state.visualSpan, "lines", direction === "down" ? count : -count)
       : state.visualSpan;
-    return emitResult(cleanState(state, state.mode, { visualSpan }), true, [action]);
+    return emitResult(cleanState(state, state.mode, { visualSpan }), true, [
+      { type: "spatial-move", direction, count, extend: true },
+    ]);
   }
   if (key === "G") {
     const action: VimAction = hasExplicitCount(state)
@@ -548,11 +556,9 @@ function handleNormal(state: VimState, event: KeyEventLike, context: VimInputCon
   }
 
   if (key === "j" || key === "k") {
-    const direction = key === "j" ? "down" : "up";
-    const action: VimAction = context.hasTextEditable
-      ? { type: "hybrid-vertical-move", direction, count, extend: false }
-      : { type: "spatial-move", direction, count, extend: false };
-    return emitResult(cleanState(state, "normal"), true, [action]);
+    return emitResult(cleanState(state, "normal"), true, [
+      { type: "spatial-move", direction: key === "j" ? "down" : "up", count, extend: false },
+    ]);
   }
   if (key === "G") {
     const action: VimAction = hasExplicitCount(state)
@@ -699,6 +705,10 @@ function handleNormal(state: VimState, event: KeyEventLike, context: VimInputCon
       recordsChange: true,
       insertedText: state.lastChange.insertedText,
     });
+  }
+
+  if (key === " ") {
+    return emitResult(cleanState(state, "normal"), true, [{ type: "activate" }]);
   }
 
   return emitResult(cleanState(state, "normal"), isPrintableSingleKey(event));

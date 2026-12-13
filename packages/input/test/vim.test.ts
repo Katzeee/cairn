@@ -124,8 +124,8 @@ test("single-layer hybrid Normal dispatches text motions on TextEditable, spatia
   deepStrictEqual(textRes.actions, [
     { type: "text-motion", motion: "left", count: 1, extend: false },
     { type: "text-motion", motion: "right", count: 1, extend: false },
-    { type: "hybrid-vertical-move", direction: "down", count: 1, extend: false },
-    { type: "hybrid-vertical-move", direction: "up", count: 1, extend: false },
+    { type: "spatial-move", direction: "down", count: 1, extend: false },
+    { type: "spatial-move", direction: "up", count: 1, extend: false },
     { type: "text-motion", motion: "line-start", count: 1, extend: false },
     { type: "text-motion", motion: "first-non-blank", count: 1, extend: false },
     { type: "text-motion", motion: "line-end", count: 1, extend: false },
@@ -264,7 +264,7 @@ test("count multiplication, visual span repeat (Vd vs Vjjd), explicit dot count 
     { type: "text-operator", operator: "delete", motion: "word-forward", count: 6, register: DEFAULT_VIM_REGISTER },
   ]);
   deepStrictEqual(feedKeys([key("1"), key("0"), key("j")], textCtx).actions, [
-    { type: "hybrid-vertical-move", direction: "down", count: 10, extend: false },
+    { type: "spatial-move", direction: "down", count: 10, extend: false },
   ]);
 
   // `x3..` retains explicit dot count `3` for subsequent uncounted `.` repeats -> [1, 3, 3].
@@ -793,6 +793,15 @@ test("tree structural motions ({, }, gp) honor counts, Visual extension, and ope
   const opRes = feedKeys([key("d"), key("g"), key("p")], textCtx);
   deepStrictEqual(opRes.actions, []);
   strictEqual(opRes.state.mode, "normal");
+
+  // `gj` / `gk` emit display-line vertical moves (distinct from logical `j`/`k`), and `Space` emits `activate` while `r<Space>` still replaces with space.
+  const displayRes = feedKeys([key("g"), key("j"), key("2"), key("g"), key("k"), key(" "), key("r"), key(" ")], textCtx);
+  deepStrictEqual(displayRes.actions, [
+    { type: "display-vertical-move", direction: "down", count: 1, extend: false },
+    { type: "display-vertical-move", direction: "up", count: 2, extend: false },
+    { type: "activate" },
+    { type: "replace-char", char: " ", count: 1 },
+  ]);
 });
 
 test("resolveMultiUnitWordMotion crosses visible units for w/b/e/W/B/E, respects empty stops, and preserves grapheme bounds", () => {

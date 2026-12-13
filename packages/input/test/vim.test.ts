@@ -12,7 +12,9 @@ import {
   createVimRegisters,
   createVimState,
   DEFAULT_VIM_REGISTER,
+  isVimWordMotion,
   readVimRegister,
+  resolveMultiUnitWordMotion,
   resolveTextMotion,
   resolveTextObject,
   stepVim,
@@ -766,4 +768,62 @@ test("two-phase confirmation gates every Visual mode entry (Normal v/V, Visual V
   deepStrictEqual(replay, [
     { type: "text-operator", operator: "delete", motion: "right", count: 1, register: DEFAULT_VIM_REGISTER },
   ]);
+});
+
+test("tree structural motions ({, }, gp) honor counts, Visual extension, and operator-pending safety", () => {
+  const normalRes = feedKeys(
+    [key("{"), key("2"), key("}"), key("g"), key("p"), key("3"), key("g"), key("p")],
+    textCtx,
+  );
+  deepStrictEqual(normalRes.actions, [
+    { type: "tree-move", motion: "prev-sibling", count: 1, extend: false },
+    { type: "tree-move", motion: "next-sibling", count: 2, extend: false },
+    { type: "tree-move", motion: "parent", count: 1, extend: false },
+    { type: "tree-move", motion: "parent", count: 3, extend: false },
+  ]);
+
+  const visualRes = feedKeys([key("V"), key("}"), key("{"), key("g"), key("p")], textCtx);
+  deepStrictEqual(visualRes.actions.slice(1), [
+    { type: "tree-move", motion: "next-sibling", count: 1, extend: true },
+    { type: "tree-move", motion: "prev-sibling", count: 1, extend: true },
+    { type: "tree-move", motion: "parent", count: 1, extend: true },
+  ]);
+
+  // `dgp` resets pending cleanly without emitting a destructive mutation.
+  const opRes = feedKeys([key("d"), key("g"), key("p")], textCtx);
+  deepStrictEqual(opRes.actions, []);
+  strictEqual(opRes.state.mode, "normal");
+});
+
+test("resolveMultiUnitWordMotion crosses visible units for w/b/e/W/B/E, respects empty stops, and preserves grapheme bounds", () => {
+  strictEqual(isVimWordMotion("word-forward"), true);
+  strictEqual(isVimWordMotion("left"), false);
+
+  const units = [
+    { text: "one two three", stopIfEmpty: true },
+    { text: "", stopIfEmpty: false }, // non-text placeholder control: skipped
+    { text: "", stopIfEmpty: true }, // empty outline row: stoppable for w/b, skipped for e
+    { text: "  four five", stopIfEmpty: true },
+    { text: "A😀B", stopIfEmpty: true },
+  ];
+  const read = (i: number) => units[i];
+
+  // Forward `w` crosses from `three` -> empty stoppable row -> `four` (skipping leading spaces & non-text control).
+  deepStrictEqual(resolveMultiUnitWordMotion(units.length, read, 0, 0, "word-forward", 2), { unitIndex: 0, offset: 8 });
+  deepStrictEqual(resolveMultiUnitWordMotion(units.length, read, 0, 8, "word-forward", 1), { unitIndex: 2, offset: 0 });
+  deepStrictEqual(resolveMultiUnitWordMotion(units.length, read, 2, 0, "word-forward", 1), { unitIndex: 3, offset: 2 });
+
+  // Backward `b` crosses from `four` (past leading spaces) -> empty stoppable row -> `three`.
+  deepStrictEqual(resolveMultiUnitWordMotion(units.length, read, 3, 2, "word-backward", 1), { unitIndex: 2, offset: 0 });
+  deepStrictEqual(resolveMultiUnitWordMotion(units.length, read, 2, 0, "word-backward", 1), { unitIndex: 0, offset: 8 });
+
+  // Word-end `e` skips empty units and lands on grapheme-safe ends including emoji.
+  deepStrictEqual(resolveMultiUnitWordMotion(units.length, read, 0, 12, "word-end", 1), { unitIndex: 3, offset: 5 });
+  deepStrictEqual(resolveMultiUnitWordMotion(units.length, read, 3, 10, "word-end", 1), { unitIndex: 4, offset: 0 });
+  deepStrictEqual(resolveMultiUnitWordMotion(units.length, read, 4, 0, "word-end", 1), { unitIndex: 4, offset: 1 });
+  deepStrictEqual(resolveMultiUnitWordMotion(units.length, read, 4, 1, "word-end", 1), { unitIndex: 4, offset: 3 });
+
+  // Clamps cleanly at start of first unit and end of last unit without throwing.
+  deepStrictEqual(resolveMultiUnitWordMotion(units.length, read, 0, 0, "word-backward", 3), { unitIndex: 0, offset: 0 });
+  deepStrictEqual(resolveMultiUnitWordMotion(units.length, read, 4, 3, "word-forward", 2), { unitIndex: 4, offset: 3 });
 });

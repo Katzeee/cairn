@@ -14,6 +14,36 @@ export type TextMotionResult = Readonly<{
   range: TextRange;
 }>;
 
+export type VimWordMotion =
+  | "word-forward"
+  | "word-end"
+  | "word-backward"
+  | "WORD-forward"
+  | "WORD-end"
+  | "WORD-backward";
+
+export type VimTextUnit = Readonly<{
+  text: string;
+  /** When true, an empty/blank unit acts as a stop for `w`/`W`/`b`/`B` (standard outliner/Vim empty-row navigation). */
+  stopIfEmpty?: boolean;
+}>;
+
+export type MultiUnitWordMotionResult = Readonly<{
+  unitIndex: number;
+  offset: number;
+}>;
+
+export function isVimWordMotion(motion: VimTextMotion): motion is VimWordMotion {
+  return (
+    motion === "word-forward" ||
+    motion === "word-end" ||
+    motion === "word-backward" ||
+    motion === "WORD-forward" ||
+    motion === "WORD-end" ||
+    motion === "WORD-backward"
+  );
+}
+
 type GraphemeUnit = Readonly<{
   start: number;
   end: number;
@@ -460,4 +490,150 @@ export function resolveTextObject(
   }
   const quote = QUOTE_CHARS[target];
   return quote === undefined ? undefined : resolveQuoteObject(units, originStart, quote, around);
+}
+
+function stepMultiUnitWordOnce(
+  unitCount: number,
+  readUnit: (index: number) => VimTextUnit | undefined,
+  unitIndex: number,
+  offset: number,
+  motion: VimWordMotion,
+): MultiUnitWordMotionResult {
+  const big = motion === "WORD-forward" || motion === "WORD-end" || motion === "WORD-backward";
+  const current = readUnit(unitIndex);
+  const currentUnits = current === undefined ? [] : segmentGraphemes(current.text);
+  const len = currentUnits.length;
+
+  if (motion === "word-forward" || motion === "WORD-forward") {
+    if (len > 0) {
+      const originIdx = unitIndexAt(currentUnits, offset);
+      const nextIdx = stepWordForwardUnit(currentUnits, originIdx, big);
+      if (nextIdx < len) {
+        return { unitIndex, offset: currentUnits[nextIdx]!.start };
+      }
+    }
+    for (let nextUnit = unitIndex + 1; nextUnit < unitCount; nextUnit++) {
+      const candidate = readUnit(nextUnit);
+      if (candidate === undefined) {
+        continue;
+      }
+      const units = segmentGraphemes(candidate.text);
+      let firstNonSpace = 0;
+      while (firstNonSpace < units.length && classifyGrapheme(units[firstNonSpace]!.text, big) === "space") {
+        firstNonSpace++;
+      }
+      if (firstNonSpace < units.length) {
+        return { unitIndex: nextUnit, offset: units[firstNonSpace]!.start };
+      }
+      if (candidate.stopIfEmpty === true) {
+        return { unitIndex: nextUnit, offset: 0 };
+      }
+    }
+    return { unitIndex, offset: len === 0 ? 0 : currentUnits[len - 1]!.start };
+  }
+
+  if (motion === "word-end" || motion === "WORD-end") {
+    if (len > 0) {
+      const originIdx = unitIndexAt(currentUnits, offset);
+      let i = originIdx + 1;
+      while (i < len && classifyGrapheme(currentUnits[i]!.text, big) === "space") {
+        i++;
+      }
+      if (i < len) {
+        const cls = classifyGrapheme(currentUnits[i]!.text, big);
+        while (i + 1 < len && classifyGrapheme(currentUnits[i + 1]!.text, big) === cls) {
+          i++;
+        }
+        return { unitIndex, offset: currentUnits[i]!.start };
+      }
+    }
+    for (let nextUnit = unitIndex + 1; nextUnit < unitCount; nextUnit++) {
+      const candidate = readUnit(nextUnit);
+      if (candidate === undefined) {
+        continue;
+      }
+      const units = segmentGraphemes(candidate.text);
+      let i = 0;
+      while (i < units.length && classifyGrapheme(units[i]!.text, big) === "space") {
+        i++;
+      }
+      if (i < units.length) {
+        const cls = classifyGrapheme(units[i]!.text, big);
+        while (i + 1 < units.length && classifyGrapheme(units[i + 1]!.text, big) === cls) {
+          i++;
+        }
+        return { unitIndex: nextUnit, offset: units[i]!.start };
+      }
+    }
+    return { unitIndex, offset: len === 0 ? 0 : currentUnits[len - 1]!.start };
+  }
+
+  // Backward (`b` / `B`).
+  if (len > 0) {
+    const originIdx = unitIndexAt(currentUnits, offset);
+    if (originIdx > 0) {
+      let i = originIdx - 1;
+      while (i >= 0 && classifyGrapheme(currentUnits[i]!.text, big) === "space") {
+        i--;
+      }
+      if (i >= 0) {
+        const cls = classifyGrapheme(currentUnits[i]!.text, big);
+        while (i > 0 && classifyGrapheme(currentUnits[i - 1]!.text, big) === cls) {
+          i--;
+        }
+        return { unitIndex, offset: currentUnits[i]!.start };
+      }
+    }
+  }
+  for (let prevUnit = unitIndex - 1; prevUnit >= 0; prevUnit--) {
+    const candidate = readUnit(prevUnit);
+    if (candidate === undefined) {
+      continue;
+    }
+    const units = segmentGraphemes(candidate.text);
+    let i = units.length - 1;
+    while (i >= 0 && classifyGrapheme(units[i]!.text, big) === "space") {
+      i--;
+    }
+    if (i >= 0) {
+      const cls = classifyGrapheme(units[i]!.text, big);
+      while (i > 0 && classifyGrapheme(units[i - 1]!.text, big) === cls) {
+        i--;
+      }
+      return { unitIndex: prevUnit, offset: units[i]!.start };
+    }
+    if (candidate.stopIfEmpty === true) {
+      return { unitIndex: prevUnit, offset: 0 };
+    }
+  }
+  return { unitIndex, offset: 0 };
+}
+
+/**
+ * Resolves Vim word motions (`w`/`W`/`e`/`E`/`b`/`B`) continuously across an ordered sequence of text units,
+ * sharing the exact same grapheme and character-class rules as single-line `resolveTextMotion`.
+ */
+export function resolveMultiUnitWordMotion(
+  unitCount: number,
+  readUnit: (index: number) => VimTextUnit | undefined,
+  startUnit: number,
+  startOffset: number,
+  motion: VimWordMotion,
+  count = 1,
+): MultiUnitWordMotionResult | undefined {
+  if (unitCount <= 0 || startUnit < 0 || startUnit >= unitCount) {
+    return undefined;
+  }
+  const safeCount = Math.max(1, count);
+  let unitIndex = startUnit;
+  let offset = startOffset;
+  for (let step = 0; step < safeCount; step++) {
+    const next = stepMultiUnitWordOnce(unitCount, readUnit, unitIndex, offset, motion);
+    if (next.unitIndex === unitIndex && next.offset === offset) {
+      break;
+    }
+    unitIndex = next.unitIndex;
+    offset = next.offset;
+  }
+  return { unitIndex, offset };
 }

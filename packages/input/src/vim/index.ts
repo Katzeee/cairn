@@ -25,10 +25,15 @@ export {
 } from "./registers.js";
 export {
   clampNormalOffset,
+  isVimWordMotion,
+  resolveMultiUnitWordMotion,
   resolveTextMotion,
   resolveTextObject,
+  type MultiUnitWordMotionResult,
   type TextMotionResult,
   type TextRange,
+  type VimTextUnit,
+  type VimWordMotion,
 } from "./text-motions.js";
 export type {
   VimAction,
@@ -57,5 +62,6 @@ export type {
   VimTextObject,
   VimTextObjectTarget,
   VimTextOperator,
+  VimTreeMotion,
   VimVisualSpan,
 } from "./types.js";

@@ -52,6 +52,8 @@ export type VimInsertPlacement = "before" | "after" | "line-start" | "line-end" 
 
 export type VimFoldAction = "toggle" | "open" | "close" | "open-all" | "close-all";
 
+export type VimTreeMotion = "prev-sibling" | "next-sibling" | "parent";
+
 export type VimRegionDirection = "next" | "previous" | "left" | "right" | "up" | "down";
 
 export type VimRegisterEntry<TItemPayload = unknown> =
@@ -96,6 +98,7 @@ export type VimAction =
   | Readonly<{ type: "select-text-object"; object: VimTextObject; count: number }>
   | Readonly<{ type: "hybrid-vertical-move"; direction: "up" | "down"; count: number; extend: boolean }>
   | Readonly<{ type: "spatial-move"; direction: NavDirection; count: number; extend: boolean }>
+  | Readonly<{ type: "tree-move"; motion: VimTreeMotion; count: number; extend: boolean }>
   | Readonly<{ type: "goto-line"; line: number; extend: boolean }>
   | Readonly<{ type: "enter-insert"; placement: VimInsertPlacement; count: number; replayText?: string }>
   | Readonly<{ type: "exit-insert" }>

@@ -351,6 +351,14 @@ function handlePendingPrefix(state: VimState, event: KeyEventLike, context: VimI
         : { type: "spatial-move", direction: "first", count: 1, extend };
       return emitResult(cleanState(state, nextMode), true, [action]);
     }
+    if (event.key === "p") {
+      if (state.mode === "operator-pending") {
+        return emitResult(resetVimPending(state), true);
+      }
+      const extend = state.mode === "visual" || state.mode === "visual-line";
+      const nextMode = extend ? state.mode : "normal";
+      return emitResult(cleanState(state, nextMode), true, [{ type: "tree-move", motion: "parent", count, extend }]);
+    }
     return emitResult(resetVimPending(state), true);
   }
 
@@ -489,6 +497,11 @@ function handleVisual(state: VimState, event: KeyEventLike, context: VimInputCon
       : { type: "spatial-move", direction: "last", count: 1, extend: true };
     return emitResult(cleanState(state, state.mode), true, [action]);
   }
+  if (key === "{" || key === "}") {
+    return emitResult(cleanState(state, state.mode), true, [
+      { type: "tree-move", motion: key === "{" ? "prev-sibling" : "next-sibling", count, extend: true },
+    ]);
+  }
   if (key === "g") {
     return emitResult({ ...state, pendingPrefix: "g" }, true);
   }
@@ -546,6 +559,11 @@ function handleNormal(state: VimState, event: KeyEventLike, context: VimInputCon
       ? { type: "goto-line", line: count, extend: false }
       : { type: "spatial-move", direction: "last", count: 1, extend: false };
     return emitResult(cleanState(state, "normal"), true, [action]);
+  }
+  if (key === "{" || key === "}") {
+    return emitResult(cleanState(state, "normal"), true, [
+      { type: "tree-move", motion: key === "{" ? "prev-sibling" : "next-sibling", count, extend: false },
+    ]);
   }
   if (key === "g" || key === "z") {
     return emitResult({ ...state, pendingPrefix: key }, true);

@@ -211,13 +211,21 @@ export type VimRepeatableCommand =
   | Readonly<{ kind: "join-lines"; count: number }>
   | Readonly<{ kind: "paste"; placement: "after" | "before"; count: number; register: string }>;
 
-export type VimPendingExecution = Readonly<{
-  action: VimAction;
-  command: VimRepeatableCommand;
-  entersInsert: boolean;
-  recordsChange: boolean;
-  insertedText?: string;
-}>;
+export type VimPendingExecution =
+  | Readonly<{
+      kind: "command";
+      action: VimAction;
+      command: VimRepeatableCommand;
+      entersInsert: boolean;
+      recordsChange: boolean;
+      insertedText?: string;
+    }>
+  | Readonly<{
+      kind: "mode";
+      action: Extract<VimAction, { type: "enter-visual" }>;
+      targetMode: "visual" | "visual-line";
+      fallbackMode: "normal" | "visual" | "visual-line";
+    }>;
 
 export type VimExecutionOutcome = Readonly<{
   /** True when the host resolved and applied the emitted action; false when no range matched or the edit was aborted. */

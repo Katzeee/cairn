@@ -98,6 +98,8 @@ test("IME composition, modifier-only keys, and progressive Escape ladder (popup 
   deepStrictEqual(res.actions, []);
 
   res = stepVim(res.state, key("v"), textCtx);
+  strictEqual(res.state.mode, "normal");
+  res = { ...res, state: commitVimExecution(res.state, { applied: true }) };
   strictEqual(res.state.mode, "visual");
   res = stepVim(res.state, key("[", { ctrlKey: true }), textCtx);
   strictEqual(res.state.mode, "normal");
@@ -143,8 +145,10 @@ test("single-layer hybrid Normal dispatches text motions on TextEditable, spatia
   ]);
 
   const spatialVisual = stepVim(createVimState("normal"), key("v"), spatialCtx);
-  strictEqual(spatialVisual.state.mode, "visual-line");
+  strictEqual(spatialVisual.state.mode, "normal");
   deepStrictEqual(spatialVisual.actions, [{ type: "enter-visual", linewise: true }]);
+  strictEqual(commitVimExecution(spatialVisual.state, { applied: false }).mode, "normal");
+  strictEqual(commitVimExecution(spatialVisual.state, { applied: true }).mode, "visual-line");
 
   // Read-only TextEditable allows motions and yank, while blocking edits AND undo/redo.
   const roRes = feedKeys(
@@ -295,14 +299,16 @@ test("count multiplication, visual span repeat (Vd vs Vjjd), explicit dot count 
   deepStrictEqual(feedKeys([key(".")], textCtx, vllld.state).actions, [
     { type: "visual-operator", operator: "delete", linewise: false, charCount: 4, count: 1, register: DEFAULT_VIM_REGISTER },
   ]);
-  const vfdUnconfirmed = feedKeys([key("v"), key("f"), key(")"), key("d")], textCtx, createVimState("normal"), false);
+  const vfdVisual = feedKeys([key("v"), key("f"), key(")")], textCtx);
+  const vfdUnconfirmed = stepVim(vfdVisual.state, key("d"), textCtx);
   const vfdCommitted = commitVimExecution(vfdUnconfirmed.state, { applied: true, visualCharCount: 4 });
   deepStrictEqual(feedKeys([key(".")], textCtx, vfdCommitted).actions, [
     { type: "visual-operator", operator: "delete", linewise: false, charCount: 4, count: 1, register: DEFAULT_VIM_REGISTER },
   ]);
 
   // Visual replace-paste keeps selection span separate from paste repetition count and distinct from Normal paste.
-  const vjjPasteUnconfirmed = feedKeys([key("V"), key("j"), key("j"), key('"'), key("a"), key("p")], textCtx, createVimState("normal"), false);
+  const vjjPasteVisual = feedKeys([key("V"), key("j"), key("j"), key('"'), key("a")], textCtx);
+  const vjjPasteUnconfirmed = stepVim(vjjPasteVisual.state, key("p"), textCtx);
   const vjjPaste = commitVimExecution(vjjPasteUnconfirmed.state, { applied: true, visualLineCount: 3 });
   const normalCopies = feedKeys([key('"'), key("a"), key("3"), key("p")], textCtx);
   const dotVisualPaste = feedKeys([key(".")], textCtx, vjjPaste).actions;
@@ -690,10 +696,74 @@ test("complete repeat matrix across Normal, absolute line targets, Visual-Line/C
   // 4. Rejected execution across Normal, Visual, and counted `.` preserves the previously committed change.
   const base = runController("2x");
   for (const failedSeq of ["Vjjd", "Vjjc", 'Vjj"ap', "vllold", "dG", "5."]) {
-    runController(failedSeq, { applied: false }, base.controller);
+    for (const ch of failedSeq) {
+      base.controller.handleKeyDown(key(ch), textCtx, (action) =>
+        action.type === "enter-visual" ? { applied: true } : { applied: false },
+      );
+    }
     strictEqual(base.controller.getMode(), "normal");
   }
   deepStrictEqual(runController(".", { applied: true }, base.controller).emitted, [
     { type: "text-operator", operator: "delete", motion: "right", count: 2, register: DEFAULT_VIM_REGISTER },
+  ]);
+});
+
+test("two-phase confirmation gates every Visual mode entry (Normal v/V, Visual V, Visual-Line v) and preserves prior mode, registers, and repeat history on host rejection", () => {
+  const controller = new VimController<readonly string[]>({ enabled: true });
+  controller.writeRegister("a", { kind: "items", payload: ["Hotel"] }, "yank");
+  controller.handleKeyDown(key("x"), textCtx, () => ({ applied: true }));
+
+  // 1. Host rejects `V` (e.g. no live caret or Sidebar) -> stays Normal; follow-up `d` enters operator-pending, NEVER visual-operator.
+  const emittedAfterReject: VimAction[] = [];
+  controller.handleKeyDown(key("V"), spatialCtx, (action) => {
+    emittedAfterReject.push(action);
+    return { applied: false };
+  });
+  strictEqual(controller.getMode(), "normal");
+  strictEqual(controller.getState().visualSpan, undefined);
+  controller.handleKeyDown(key("d"), spatialCtx, (action) => {
+    emittedAfterReject.push(action);
+    return { applied: false };
+  });
+  strictEqual(controller.getMode(), "operator-pending");
+  deepStrictEqual(emittedAfterReject, [{ type: "enter-visual", linewise: true }]);
+  controller.handleKeyDown(key("Escape"), spatialCtx);
+  strictEqual(controller.getMode(), "normal");
+
+  // 2. Host rejects `v` in Normal -> stays Normal; follow-up `"aP` emits Normal paste (never visual-paste) and rejection preserves register/history.
+  const emittedAfterV: VimAction[] = [];
+  for (const ch of ['v', '"', "a", "P"]) {
+    controller.handleKeyDown(key(ch), spatialCtx, (action) => {
+      emittedAfterV.push(action);
+      return { applied: false };
+    });
+  }
+  strictEqual(controller.getMode(), "normal");
+  deepStrictEqual(emittedAfterV, [
+    { type: "enter-visual", linewise: true },
+    { type: "paste", placement: "before", count: 1, register: "a" },
+  ]);
+
+  // 3. Cross-toggle rejection (`v` -> `V` rejected keeps `visual`; `V` -> `v` rejected keeps `visual-line`).
+  controller.handleKeyDown(key("v"), textCtx, () => ({ applied: true }));
+  strictEqual(controller.getMode(), "visual");
+  controller.handleKeyDown(key("V"), textCtx, () => ({ applied: false }));
+  strictEqual(controller.getMode(), "visual");
+  controller.handleKeyDown(key("V"), textCtx, () => ({ applied: true }));
+  strictEqual(controller.getMode(), "visual-line");
+  controller.handleKeyDown(key("v"), textCtx, () => ({ applied: false }));
+  strictEqual(controller.getMode(), "visual-line");
+  controller.handleKeyDown(key("Escape"), textCtx, () => ({ applied: true }));
+  strictEqual(controller.getMode(), "normal");
+
+  // 4. Register `a` and prior `.` history (`x`) are completely untouched by rejected entries/operations.
+  deepStrictEqual(controller.readRegister("a"), { kind: "items", payload: ["Hotel"] });
+  const replay: VimAction[] = [];
+  controller.handleKeyDown(key("."), textCtx, (action) => {
+    replay.push(action);
+    return { applied: true };
+  });
+  deepStrictEqual(replay, [
+    { type: "text-operator", operator: "delete", motion: "right", count: 1, register: DEFAULT_VIM_REGISTER },
   ]);
 });

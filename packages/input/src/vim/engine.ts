@@ -84,7 +84,7 @@ function finalizeCommandWithOutcome(
 
 /**
  * Confirms whether the host successfully resolved and applied the action staged by `stepVim`.
- * Failed motions/objects (`applied: false`) leave mode in Normal and preserve the previous `.` repeat entry.
+ * Failed motions/objects or rejected mode entries (`applied: false`) preserve prior mode and `.` repeat history.
  */
 export function commitVimExecution(state: VimState, outcome: VimExecutionOutcome): VimState {
   const pending = state.pendingExecution;
@@ -92,6 +92,17 @@ export function commitVimExecution(state: VimState, outcome: VimExecutionOutcome
     return state;
   }
   const base: VimState = { ...state, pendingExecution: undefined };
+  if (pending.kind === "mode") {
+    if (!outcome.applied) {
+      return cleanState(base, pending.fallbackMode);
+    }
+    const visualSpan: VimVisualSpan = {
+      kind: pending.targetMode === "visual-line" ? "lines" : "chars",
+      anchor: 0,
+      head: 0,
+    };
+    return cleanState(base, pending.targetMode, { visualSpan });
+  }
   if (!outcome.applied) {
     return base;
   }
@@ -153,12 +164,29 @@ function stageCommand(
   return emitResult(
     cleanState(state, "normal", {
       pendingExecution: {
+        kind: "command",
         action,
         command,
         entersInsert: options.entersInsert,
         recordsChange: options.recordsChange,
         ...(options.insertedText !== undefined ? { insertedText: options.insertedText } : {}),
       },
+    }),
+    true,
+    [action],
+  );
+}
+
+function stageVisualEntry(
+  state: VimState,
+  linewise: boolean,
+  fallbackMode: "normal" | "visual" | "visual-line",
+): VimStepResult {
+  const targetMode: "visual" | "visual-line" = linewise ? "visual-line" : "visual";
+  const action: Extract<VimAction, { type: "enter-visual" }> = { type: "enter-visual", linewise };
+  return emitResult(
+    cleanState(state, fallbackMode, {
+      pendingExecution: { kind: "mode", action, targetMode, fallbackMode },
     }),
     true,
     [action],
@@ -390,17 +418,13 @@ function handleVisual(state: VimState, event: KeyEventLike, context: VimInputCon
   }
   if (key === "v") {
     return linewise && context.hasTextEditable
-      ? emitResult(cleanState(state, "visual", { visualSpan: { kind: "chars", anchor: 0, head: 0 } }), true, [
-          { type: "enter-visual", linewise: false },
-        ])
+      ? stageVisualEntry(state, false, "visual-line")
       : emitResult(cleanState(state, "normal"), true, [{ type: "clear-selection" }]);
   }
   if (key === "V") {
     return linewise
       ? emitResult(cleanState(state, "normal"), true, [{ type: "clear-selection" }])
-      : emitResult(cleanState(state, "visual-line", { visualSpan: { kind: "lines", anchor: 0, head: 0 } }), true, [
-          { type: "enter-visual", linewise: true },
-        ]);
+      : stageVisualEntry(state, true, "visual");
   }
   if (key === "o") {
     return emitResult(cleanState(state, state.mode, { visualSpan: swapVisualSpan(state.visualSpan) }), true, [
@@ -560,19 +584,10 @@ function handleNormal(state: VimState, event: KeyEventLike, context: VimInputCon
   }
 
   if (key === "v") {
-    const linewise = !context.hasTextEditable;
-    return emitResult(
-      cleanState(state, linewise ? "visual-line" : "visual", {
-        visualSpan: { kind: linewise ? "lines" : "chars", anchor: 0, head: 0 },
-      }),
-      true,
-      [{ type: "enter-visual", linewise }],
-    );
+    return stageVisualEntry(state, !context.hasTextEditable, "normal");
   }
   if (key === "V") {
-    return emitResult(cleanState(state, "visual-line", { visualSpan: { kind: "lines", anchor: 0, head: 0 } }), true, [
-      { type: "enter-visual", linewise: true },
-    ]);
+    return stageVisualEntry(state, true, "normal");
   }
 
   const operator = parseOperatorKey(key);

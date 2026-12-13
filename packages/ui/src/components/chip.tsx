@@ -60,6 +60,7 @@ export function Chip({
           event.stopPropagation();
           onRemove();
         }}
+        tabIndex={onSelect !== undefined ? -1 : undefined}
         type="button"
       >
         <Icon glyph={X} size="xs" />

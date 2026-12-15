@@ -185,6 +185,7 @@
   & .cairn-ListItemDescription {
     white-space: normal;
     text-wrap: pretty;
+    overflow-wrap: break-word;
   }
 
   /* A value at the trailing edge reads as content: it wraps within its share of the row and can be

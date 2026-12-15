@@ -595,7 +595,7 @@
     padding: var(--cairn-space-1) var(--cairn-space-2) calc(var(--cairn-space-1) + var(--cairn-safe-area-bottom));
   }
 
-  & :is(.cairn-AppShellNavHeader, .cairn-AppShellNavFooter, .cairn-AppShellNavGroupLabel) {
+  & :is(.cairn-AppShellNavHeader, .cairn-AppShellNavFooter, .cairn-AppShellNavGroupLabel, .cairn-AppShellNavTrailing) {
     display: none;
   }
 

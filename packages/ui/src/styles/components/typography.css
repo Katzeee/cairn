@@ -3,6 +3,10 @@
   margin: 0;
   font-size: var(--text-size, inherit);
   line-height: var(--text-line-height, inherit);
+
+  &:not(.cairn-Truncate, [data-wrap="nowrap"]) {
+    overflow-wrap: break-word;
+  }
 }
 
 .cairn-Heading {
@@ -131,6 +135,8 @@
 }
 
 .cairn-CodeBlock {
+  min-width: 0;
+  max-width: 100%;
   overflow-x: auto;
   margin: 0;
   padding: var(--cairn-space-3) var(--cairn-space-4);

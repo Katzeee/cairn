@@ -32,7 +32,13 @@ export function ScrollRegion({
     // base.css hides the native scrollbars, so Base UI injects no style element.
     <CSPProvider disableStyleElements>
       <ScrollArea.Root className="cairn-ScrollRegion" render={render}>
-        <ScrollArea.Viewport className="cairn-ScrollRegionViewport" id={viewportId} ref={viewportRef} tabIndex={-1}>
+        <ScrollArea.Viewport
+          className="cairn-ScrollRegionViewport"
+          id={viewportId}
+          ref={viewportRef}
+          style={constrainInline ? { overflowX: "hidden" } : undefined}
+          tabIndex={-1}
+        >
           <ScrollArea.Content
             className={cn("cairn-ScrollRegionContent", contentClassName)}
             style={constrainInline ? { minWidth: 0, width: "100%" } : undefined}

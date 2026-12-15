@@ -164,6 +164,7 @@ function List({ label, children }: ListDetailListProps) {
   const shown = layout === "split" || pane === "list";
   return (
     <ScrollRegion
+      constrainInline
       render={
         <section
           aria-label={label}
@@ -203,6 +204,7 @@ function Detail({ label, children }: ListDetailDetailProps) {
   const shown = layout === "split" || pane === "detail";
   return (
     <ScrollRegion
+      constrainInline
       render={
         <section
           aria-label={label ?? messages.details}

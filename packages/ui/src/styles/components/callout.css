@@ -68,10 +68,12 @@
 .cairn-CalloutTitle {
   margin: 0;
   font-weight: var(--cairn-weight-medium);
+  overflow-wrap: break-word;
 }
 
 .cairn-CalloutText {
   margin: 0;
+  overflow-wrap: break-word;
 
   .cairn-CalloutTitle + & {
     color: var(--cairn-color-text-muted);

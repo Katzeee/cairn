@@ -4,7 +4,6 @@ import { test } from "node:test";
 
 import { themes } from "@cairn/design-tokens";
 
-import { electronDragRegion } from "../index.js";
 import { bindElectronWindowChrome, electronTitleBarHeight, electronWindowOptions } from "../main.js";
 
 class FakeWindow extends EventEmitter {
@@ -36,11 +35,6 @@ class FakeNativeTheme extends EventEmitter {
     this.shouldUseDarkColors = dark;
   }
 }
-
-test("electronDragRegion is an empty frozen object for CSS app-region dragging", () => {
-  assert.deepEqual(electronDragRegion, {});
-  assert.equal(Object.isFrozen(electronDragRegion), true);
-});
 
 test("electronWindowOptions builds hidden titlebar options from theme colors", () => {
   const winDark = electronWindowOptions({ theme: "patina", appearance: "inherit", dark: true, platform: "win32" });

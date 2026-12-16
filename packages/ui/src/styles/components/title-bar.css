@@ -13,9 +13,13 @@
   color: var(--cairn-color-text);
 }
 
-/* Every element that moves the window: a title bar, or a shell's top row. */
+/* Every element that forms the window's top row: a title bar, or a shell's top row. */
 [data-window-drag-region] {
   user-select: none;
+}
+
+/* Hosts that move windows through CSS app-region opt in through their drag-region adapter. */
+[data-window-drag-region][data-window-drag-method="css"] {
   -webkit-app-region: drag;
   app-region: drag;
 

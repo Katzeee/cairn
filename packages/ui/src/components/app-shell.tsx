@@ -118,7 +118,8 @@ export type AppShellRootProps = Readonly<{
   scroll?: "page" | "panes";
   // The window's top row is the shell's own: the navigation toggle over the sidebar and each page bar
   // over its pane, clear of the system window controls. Every page then starts with a PageBar. Pass
-  // the host adapter's drag region, or {} where the host moves windows through CSS app-region.
+  // the host adapter's drag region (such as tauriDragRegion or electronDragRegion), or {} for
+  // layout-only chrome without host window dragging.
   windowChrome?: AppShellDragRegion;
   // A separate title bar row above the shell, for apps that keep window chrome apart from pages.
   titleBar?: ReactNode;

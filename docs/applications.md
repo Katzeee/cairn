@@ -79,8 +79,8 @@ Pass inline content to `Outline.Item` when it has `tags`. The text and chips wra
 
 A package under `packages/hosts/` adapts one host's window chrome.
 
-- `@cairn/host-tauri` exports `tauriDragRegion`, which `AppShell.Root` takes as `windowChrome` to draw the window's top row, and a stylesheet the entry point imports after the theme.
-- `@cairn/host-electron` exports `electronDragRegion` for `AppShell.Root` `windowChrome`, and `@cairn/host-electron/main` exports `electronWindowOptions` and `bindElectronWindowChrome` to configure Electron's hidden title bar, overlay controls, background color, and system appearance or focus updates from the chosen theme.
+- `@cairn/host-tauri` exports `tauriDragRegion` (which `AppShell.Root` takes as `windowChrome` or a standalone `TitleBar.Root` spreads) to drag the window through Tauri's script, and a stylesheet the entry point imports after the theme.
+- `@cairn/host-electron` exports `electronDragRegion` (which opts drag regions in to CSS `app-region: drag` for `AppShell.Root` `windowChrome` or a standalone `TitleBar.Root`), and `@cairn/host-electron/main` exports `electronWindowOptions` and `bindElectronWindowChrome` to configure Electron's hidden title bar, overlay controls, background color, and system appearance or focus updates from the chosen theme.
 
 Cairn delivers every style through its stylesheets and injects no inline style or script, so a host can keep a strict content security policy such as `default-src 'self'`. Serve the host's own policy in the application's interface tests and fail on a `securitypolicyviolation` event; the tests then load the view under the rules the host applies.
 

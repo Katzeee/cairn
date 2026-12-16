@@ -1,8 +1,8 @@
 import type { ElementProps } from "./internal/element-props.js";
 import { useWindowActive } from "./internal/window-active.js";
 
-// The system draws the window controls; the title bar only keeps its content clear of them and
-// marks itself as the window's drag region for hosts that move windows from script.
+// The system draws the window controls; the title bar keeps its content clear of them, marks the
+// window's top row, and forwards host drag-region attributes such as tauriDragRegion or electronDragRegion.
 function Root(props: ElementProps<"div">) {
   const active = useWindowActive();
   return <div {...props} className="cairn-TitleBar" data-window-active={active} data-window-drag-region="" />;

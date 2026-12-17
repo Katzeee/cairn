@@ -17,6 +17,10 @@ export type ScrollRegionProps = Readonly<{
   contentClassName?: string;
   // Keeps content locked to the viewport's inline size so rows truncate instead of scrolling sideways.
   constrainInline?: boolean;
+  // Sizes the viewport to its content height instead of filling a parent-sized region.
+  autoHeight?: boolean;
+  // Caps the viewport height when autoHeight is set.
+  maxHeight?: "sm" | "md" | "lg";
   children: ReactNode;
 }>;
 
@@ -26,12 +30,19 @@ export function ScrollRegion({
   viewportRef,
   contentClassName,
   constrainInline = false,
+  autoHeight = false,
+  maxHeight,
   children,
 }: ScrollRegionProps) {
   return (
     // base.css hides the native scrollbars, so Base UI injects no style element.
     <CSPProvider disableStyleElements>
-      <ScrollArea.Root className="cairn-ScrollRegion" render={render}>
+      <ScrollArea.Root
+        className="cairn-ScrollRegion"
+        data-auto-height={autoHeight || undefined}
+        data-max-height={maxHeight}
+        render={render}
+      >
         <ScrollArea.Viewport
           className="cairn-ScrollRegionViewport"
           id={viewportId}
@@ -47,7 +58,12 @@ export function ScrollRegion({
           </ScrollArea.Content>
         </ScrollArea.Viewport>
         <Scrollbar orientation="vertical" />
-        {constrainInline ? null : <Scrollbar orientation="horizontal" />}
+        {constrainInline ? null : (
+          <>
+            <Scrollbar orientation="horizontal" />
+            <ScrollArea.Corner className="cairn-ScrollCorner" />
+          </>
+        )}
       </ScrollArea.Root>
     </CSPProvider>
   );

@@ -3,11 +3,11 @@ import { useState } from "react";
 
 import { Button } from "../../components/button.js";
 import { Icon } from "../../components/icon.js";
+import { CodeBlock } from "../../components/typography.js";
 import { examples } from "../generated/examples.js";
 import { exampleTitle, type ExampleViewport } from "../registry.js";
 import type { DeviceSet } from "./devices.js";
 import { containExampleNavigation } from "./example-document.js";
-import { HighlightedCode } from "./highlighted-code.js";
 import { ViewportPreview } from "./viewport-preview.js";
 
 const collapsedLines = 28;
@@ -59,9 +59,9 @@ export function Example({
               {copied ? "Copied" : "Copy"}
             </Button>
           </div>
-          <pre className="cairn-CatalogCode" tabIndex={0}>
-            <HighlightedCode source={source} />
-          </pre>
+          <CodeBlock aria-label={`${title} source`} language="tsx" variant="flush">
+            {source}
+          </CodeBlock>
           {collapsible ? (
             <div className="cairn-CatalogExampleExpand">
               <Button onClick={() => setExpanded(!expanded)} size="sm" variant="outline">

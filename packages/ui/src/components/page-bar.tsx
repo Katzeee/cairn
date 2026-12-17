@@ -16,7 +16,7 @@ import {
 import { ArrowLeft, ChevronRight, Ellipsis, Search as SearchGlyph } from "lucide-react";
 
 import { WindowChrome } from "./app-shell.js";
-import { Button, IconButton } from "./button.js";
+import { Button, IconButton, type IconButtonProps } from "./button.js";
 import { ContextMenuAnchor } from "./context-menu.js";
 import { DropdownMenu } from "./dropdown-menu.js";
 import { Icon, type IconGlyph } from "./icon.js";
@@ -139,9 +139,9 @@ function arrange(actions: readonly ActionEntry[], widths: Widths, more: number, 
   return { compact: true, shown: ids(shown) };
 }
 
-function MoreActionsButton({ label }: Readonly<{ label: string }>) {
+function MoreActionsButton({ label, ...props }: Readonly<{ label: string }> & Omit<IconButtonProps, "aria-label" | "children">) {
   return (
-    <IconButton aria-label={label} size="sm" variant="ghost">
+    <IconButton {...props} aria-label={label} size="sm" variant="ghost">
       <Icon glyph={Ellipsis} size="sm" />
     </IconButton>
   );
@@ -244,21 +244,41 @@ function Root({ children, rowAlignment = "page", titleDisplay = "inline", divide
     const style = getComputedStyle(element);
     const gap = parseFloat(style.columnGap) || 0;
     const box = element.getBoundingClientRect();
-    const start = box.left + (parseFloat(style.paddingLeft) || 0);
-    const end = box.right - (parseFloat(style.paddingRight) || 0);
+    const tracks = style.gridTemplateColumns.split(" ").map((track) => parseFloat(track) || 0);
+    const start = box.left + (tracks[0] ?? 0) + gap;
+    const end = box.right - (tracks.at(-1) ?? 0) - gap;
     const back = element.querySelector<HTMLElement>(":scope > .cairn-PageBarBack");
     const leading = back === null ? 0 : back.getBoundingClientRect().right - start + gap;
-    const search = element.querySelector<HTMLElement>(":scope > .cairn-PageBarSearch");
-    const searching = search === null ? 0 : search.getBoundingClientRect().width + gap;
+    const middle = [...element.querySelectorAll<HTMLElement>(":scope > :is(.cairn-PageBarSearch, .cairn-PageBarMeta)")].reduce(
+      (sum, node) => sum + node.getBoundingClientRect().width + gap,
+      0,
+    );
     // A large title has a row of its own; its inline copy gives way to the actions.
-    const texts = element.dataset.titleDisplay === "large" ? [] : element.querySelectorAll<HTMLElement>(":scope > :is(.cairn-PageBarTitle, .cairn-PageBarSubtitle)");
+    const texts =
+      element.dataset.titleDisplay === "large"
+        ? []
+        : element.querySelectorAll<HTMLElement>(
+            ":scope > .cairn-PageBarTitle, :scope > .cairn-PageBarTitleRow > .cairn-PageBarTitle, :scope > .cairn-PageBarSubtitle",
+          );
+    const titleRow =
+      element.dataset.titleDisplay === "large"
+        ? null
+        : element.querySelector<HTMLElement>(":scope > .cairn-PageBarTitleRow");
+    const titleExtras =
+      titleRow === null
+        ? 0
+        : [...titleRow.querySelectorAll<HTMLElement>(":scope > :not(.cairn-PageBarTitle)")].reduce(
+            (sum, child) => sum + child.getBoundingClientRect().width + gap,
+            0,
+          );
     // The title stretches across its column, so measure the text it holds rather than the element.
     const range = document.createRange();
     const heading = Math.max(
       0,
       ...[...texts].map((text) => {
         range.selectNodeContents(text);
-        return Math.ceil(range.getBoundingClientRect().width);
+        const width = Math.ceil(range.getBoundingClientRect().width);
+        return text.parentElement === titleRow ? width + titleExtras : width;
       }),
     );
     const widths: Widths = new Map(
@@ -268,7 +288,13 @@ function Root({ children, rowAlignment = "page", titleDisplay = "inline", divide
       }),
     );
     const more = measure.querySelector<HTMLElement>("[data-more]")?.getBoundingClientRect().width ?? 0;
-    const next = arrange(latest.current, widths, more, parseFloat(getComputedStyle(measure).columnGap) || 0, end - start - leading - heading - searching - gap);
+    const next = arrange(
+      latest.current,
+      widths,
+      more,
+      parseFloat(getComputedStyle(measure).columnGap) || 0,
+      end - start - leading - heading - middle - gap,
+    );
     setArrangement((current) =>
       current?.compact === next.compact && current.shown.join() === next.shown.join() ? current : next,
     );
@@ -413,26 +439,32 @@ function Banner({ children }: Readonly<{ children: ReactNode }>) {
 function Title({
   children,
   contextMenu,
+  leading,
   trailing,
-}: Readonly<{ children: ReactNode; contextMenu?: ReactNode; trailing?: ReactNode }>) {
+}: Readonly<{ children: ReactNode; contextMenu?: ReactNode; leading?: ReactNode; trailing?: ReactNode }>) {
   usePageBar("Title");
   const heading = (
     <ContextMenuAnchor menu={contextMenu}>
       <h1 className="cairn-PageBarTitle">{children}</h1>
     </ContextMenuAnchor>
   );
-  if (trailing === undefined) return heading;
+  if (leading === undefined && trailing === undefined) return heading;
   return (
     <div className="cairn-PageBarTitleRow">
+      {leading === undefined ? null : <span className="cairn-PageBarTitleLeading">{leading}</span>}
       {heading}
-      <span className="cairn-PageBarTitleTrailing">{trailing}</span>
+      {trailing === undefined ? null : <span className="cairn-PageBarTitleTrailing">{trailing}</span>}
     </div>
   );
 }
 
-function Subtitle({ children }: Readonly<{ children: ReactNode }>) {
+function Subtitle({ children, title }: Readonly<{ children: ReactNode; title?: string }>) {
   usePageBar("Subtitle");
-  return <div className="cairn-PageBarSubtitle">{children}</div>;
+  return (
+    <div className="cairn-PageBarSubtitle" title={title}>
+      {children}
+    </div>
+  );
 }
 
 // The page's sibling pages, or the views it switches between, ride in the bar's last row, so they
@@ -447,11 +479,12 @@ function PageBarTabNav(props: TabNavRootProps) {
 }
 
 // The tab list of a Tabs.Root that wraps the page, whose panels sit in the page's content.
-function TabList(props: TabsListProps) {
+function TabList({ actions, ...props }: TabsListProps & Readonly<{ actions?: ReactNode }>) {
   usePageBar("TabList");
   return (
     <div className="cairn-PageBarTabs">
       <Tabs.List {...props} />
+      {actions == null ? null : <div className="cairn-PageBarTabsActions">{actions}</div>}
     </div>
   );
 }
@@ -554,6 +587,11 @@ function Action({ label, icon, onSelect, priority = "default", disabled = false 
   return <span hidden ref={marker} />;
 }
 
+function Meta({ children }: Readonly<{ children: ReactNode }>) {
+  usePageBar("Meta");
+  return <div className="cairn-PageBarMeta">{children}</div>;
+}
+
 export const PageBar = {
   Root,
   Back,
@@ -561,6 +599,7 @@ export const PageBar = {
   Banner,
   Title,
   Subtitle,
+  Meta,
   Search,
   Action,
   TabNav: PageBarTabNav,

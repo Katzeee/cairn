@@ -14,35 +14,60 @@
   height: 100%;
   outline: none;
   overscroll-behavior: contain;
+
+  .cairn-ScrollRegion[data-auto-height] > & {
+    container: cairn-scroll-region / inline-size;
+    height: auto;
+    overscroll-behavior: auto;
+  }
+
+  .cairn-ScrollRegion[data-max-height="sm"] > & {
+    max-height: 13rem;
+  }
+
+  .cairn-ScrollRegion[data-max-height="md"] > & {
+    max-height: 20rem;
+  }
+
+  .cairn-ScrollRegion[data-max-height="lg"] > & {
+    max-height: 28rem;
+  }
 }
 
 .cairn-Scrollbar {
-  --scrollbar-inset: calc(var(--cairn-space-1) / 2);
-  --scrollbar-thickness: calc(var(--cairn-space-1) * 1.5);
+  --scrollbar-size: var(--cairn-space-3);
+  --scrollbar-inset: var(--cairn-space-1);
+  --scrollbar-end-inset: var(--cairn-space-2);
 
   z-index: calc(var(--cairn-layer-sticky) + 1);
   display: flex;
-  padding: var(--scrollbar-inset);
   opacity: 0;
-  transition: opacity var(--cairn-duration-panel) var(--cairn-ease-standard);
+  pointer-events: none;
+  transition:
+    opacity var(--cairn-duration-panel) var(--cairn-ease-standard),
+    padding var(--cairn-duration-fast) var(--cairn-ease-standard);
 
   &[data-orientation="vertical"] {
-    width: calc(var(--scrollbar-thickness) + var(--scrollbar-inset) * 2);
+    width: var(--scrollbar-size);
+    padding: var(--scrollbar-end-inset) var(--scrollbar-inset);
   }
 
   &[data-orientation="horizontal"] {
     flex-direction: column;
-    height: calc(var(--scrollbar-thickness) + var(--scrollbar-inset) * 2);
+    height: var(--scrollbar-size);
+    padding: var(--scrollbar-inset) var(--scrollbar-end-inset);
   }
 
-  /* Shown while the region scrolls or the pointer is over it; it thickens under the pointer. */
+  /* Shown while the region scrolls or the pointer is over it; the pill thickens under the pointer
+     without shifting its hit box. */
   &:is([data-hovering], [data-scrolling]) {
     opacity: 1;
+    pointer-events: auto;
     transition-duration: var(--cairn-duration-fast);
   }
 
-  &:hover {
-    --scrollbar-thickness: calc(var(--cairn-space-1) * 2);
+  &:is(:hover, [data-scrolling]) {
+    --scrollbar-inset: calc(var(--cairn-space-1) * 0.625);
   }
 }
 
@@ -52,9 +77,13 @@
   background-color: var(--cairn-color-border-strong);
   transition: background-color var(--cairn-duration-fast) var(--cairn-ease-standard);
 
-  .cairn-Scrollbar:hover > & {
-    background-color: var(--cairn-color-text-disabled);
+  .cairn-Scrollbar:is(:hover, [data-scrolling]) > & {
+    background-color: var(--cairn-color-text-muted);
   }
+}
+
+.cairn-ScrollCorner {
+  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

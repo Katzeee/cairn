@@ -45,6 +45,10 @@ const runtimeVariables = [
   "--active-tab-width",
   "--toast-swipe-movement-x",
   "--toast-swipe-movement-y",
+  "--scroll-area-overflow-x-start",
+  "--scroll-area-overflow-x-end",
+  "--scroll-area-overflow-y-start",
+  "--scroll-area-overflow-y-end",
 ];
 
 const semanticTokens = createPlugin(semanticTokensName, (enabled, options = {}) => (root, result) => {

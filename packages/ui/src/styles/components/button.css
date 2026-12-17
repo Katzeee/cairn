@@ -86,6 +86,9 @@
       --button-background: var(--cairn-color-hover);
       --button-color: var(--cairn-color-text);
     }
+    &[aria-pressed="true"] {
+      --button-color: var(--cairn-accent-text);
+    }
   }
 
   &[data-variant="destructive"] {

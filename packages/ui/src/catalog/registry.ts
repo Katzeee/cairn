@@ -74,7 +74,7 @@ export const components = {
   Text: entry("typography", "Body text in the shared type roles, weights, and tones.", ["Text"], ["text/roles", "text/tones"]),
   Heading: entry("typography", "Semantic headings in the title roles.", ["Heading"], ["heading/roles"]),
   Link: entry("typography", "Navigation within prose and supporting copy.", ["Link"], ["link/prose"]),
-  Code: entry("typography", "Code within prose, or lines of code and output set apart in a block.", ["Code"], ["code/inline", "code/block"]),
+  Code: entry("typography", "Code within prose, or lines of code and output set apart in a block.", ["Code", "CodeBlock"], ["code/inline", "code/block"]),
   Kbd: entry("typography", "Keyboard input and shortcuts.", ["Kbd"], ["kbd/shortcut"]),
 
   Button: entry("components", "Actions ranked by emphasis, in three sizes.", ["Button"], ["button/variants", "button/sizes", "button/states"]),

@@ -39,6 +39,15 @@
   }
 }
 
+.cairn-ListItemLeading {
+  --cairn-glyph-column-size: var(--cairn-icon-size-sm);
+
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+
 .cairn-ListItemAction {
   color: var(--cairn-color-text);
   text-decoration: none;
@@ -94,8 +103,9 @@
 }
 
 .cairn-ListItemTrailing {
+  display: inline-flex;
   flex: none;
-  align-self: start;
+  align-items: center;
 }
 
 .cairn-ListItemControl {
@@ -121,6 +131,25 @@
   flex-direction: column;
   gap: var(--cairn-space-2);
   min-width: 0;
+}
+
+.cairn-ListSectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cairn-space-3);
+  padding-inline: var(--list-section-inset) 0;
+
+  & > .cairn-ListSectionTitle {
+    padding-inline: 0;
+  }
+}
+
+.cairn-ListSectionActions {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--cairn-space-2);
 }
 
 .cairn-ListSectionTitle,

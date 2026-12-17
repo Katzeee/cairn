@@ -137,13 +137,116 @@
 .cairn-CodeBlock {
   min-width: 0;
   max-width: 100%;
-  overflow-x: auto;
-  margin: 0;
-  padding: var(--cairn-space-3) var(--cairn-space-4);
+  overflow: hidden;
   border: var(--cairn-border-width) solid var(--cairn-color-border);
   border-radius: var(--cairn-radius-panel);
   background-color: var(--cairn-color-surface-muted);
   color: var(--cairn-color-text);
+
+  &[data-tone="danger"] {
+    border-color: var(--cairn-tone-border);
+  }
+
+  &[data-variant="flush"] {
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+
+    & .cairn-CodeBlockPre {
+      padding: var(--cairn-space-4) var(--cairn-page-gutter, var(--cairn-page-inset)) var(--cairn-space-6);
+    }
+
+    &[data-tone="danger"] .cairn-CodeBlockPre {
+      color: var(--cairn-tone-text);
+    }
+  }
+
+  &[data-fill] {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+
+    & > .cairn-ScrollRegion {
+      flex: 1;
+    }
+  }
+
+  /* Keep horizontal scroll affordance quietly visible at rest so overflowing code reads as
+     scrollable on desktop pointers without hovering, and fade only the edges that continue. */
+  & .cairn-ScrollRegion[data-has-overflow-x] {
+    & > .cairn-ScrollRegionViewport {
+      --code-fade: var(--cairn-space-5);
+
+      mask-image: linear-gradient(
+        to right,
+        transparent 0,
+        currentcolor min(var(--code-fade), var(--scroll-area-overflow-x-start, 0px)),
+        currentcolor calc(100% - min(var(--code-fade), var(--scroll-area-overflow-x-end, 0px))),
+        transparent 100%
+      );
+      mask-repeat: no-repeat;
+    }
+
+    & .cairn-CodeBlockPre {
+      padding-bottom: calc(var(--cairn-space-3) + var(--cairn-space-3));
+    }
+
+    & > .cairn-Scrollbar[data-orientation="horizontal"] {
+      opacity: 0.5;
+      pointer-events: auto;
+
+      &:is([data-hovering], [data-scrolling], :hover) {
+        opacity: 1;
+      }
+    }
+  }
+}
+
+.cairn-CodeBlockHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cairn-space-2);
+  min-height: calc(var(--cairn-control-height-sm) + var(--cairn-space-2));
+  padding: var(--cairn-space-1) var(--cairn-space-2) var(--cairn-space-1) var(--cairn-space-4);
+  border-bottom: var(--cairn-border-width) solid var(--cairn-color-border);
+  background-color: var(--cairn-color-surface);
+
+  .cairn-CodeBlock[data-tone="danger"] > & {
+    border-bottom-color: var(--cairn-tone-border);
+    background-color: var(--cairn-tone-subtle);
+  }
+}
+
+.cairn-CodeBlockLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--cairn-space-2);
+  min-width: 0;
+  color: var(--cairn-color-text-muted);
+  font-size: var(--cairn-text-caption-size);
+  font-weight: var(--cairn-weight-medium);
+  line-height: var(--cairn-text-caption-line-height);
+
+  .cairn-CodeBlock[data-tone="danger"] & {
+    color: var(--cairn-tone-text);
+  }
+}
+
+.cairn-CodeBlockActions {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--cairn-space-1);
+}
+
+.cairn-CodeBlockPre {
+  width: max-content;
+  min-width: 100%;
+  margin: 0;
+  padding: var(--cairn-space-3) var(--cairn-space-4);
   font-family: var(--cairn-font-code);
   font-size: var(--cairn-text-code-size);
   line-height: var(--cairn-text-code-line-height);
@@ -151,15 +254,79 @@
   white-space: pre;
   user-select: text;
 
+  &[data-wrap] {
+    width: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
   &:focus-visible {
     outline: var(--cairn-focus-outline);
-    outline-offset: var(--cairn-focus-outline-offset);
-    box-shadow: var(--cairn-focus-shadow);
+    outline-offset: calc(-1 * var(--cairn-focus-outline-offset));
+    box-shadow: var(--cairn-focus-shadow-inset);
   }
 
   & > code {
+    display: block;
     font: inherit;
   }
+}
+
+.cairn-CodeBlockLines {
+  --code-gutter-width: 2ch;
+
+  display: flex;
+  flex-direction: column;
+}
+
+.cairn-CodeBlockLine {
+  display: grid;
+  grid-template-columns: var(--code-gutter-width, 2ch) max-content;
+  column-gap: var(--cairn-space-4);
+
+  .cairn-CodeBlockPre[data-wrap] & {
+    grid-template-columns: var(--code-gutter-width, 2ch) minmax(0, 1fr);
+  }
+}
+
+.cairn-CodeBlockLineNumber {
+  color: var(--cairn-color-text-disabled);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  user-select: none;
+}
+
+.cairn-CodeBlockLineText {
+  min-width: 0;
+}
+
+.cairn-SyntaxComment {
+  color: var(--cairn-color-text-muted);
+  font-style: italic;
+}
+
+.cairn-SyntaxPunctuation {
+  color: var(--cairn-color-text-muted);
+}
+
+.cairn-SyntaxTag {
+  color: var(--cairn-accent-solid);
+}
+
+.cairn-SyntaxAttribute {
+  color: var(--cairn-info-solid);
+}
+
+.cairn-SyntaxKeyword {
+  color: var(--cairn-danger-solid);
+}
+
+.cairn-SyntaxString {
+  color: var(--cairn-success-solid);
+}
+
+.cairn-SyntaxLiteral {
+  color: var(--cairn-warning-solid);
 }
 
 .cairn-Kbd {

@@ -1,14 +1,18 @@
 import { createContext, useContext } from "react";
 
 import type { ElementProps } from "./internal/element-props.js";
+import { PageViewportContext } from "./internal/page-viewport.js";
 
 export type PageWidth = "reading" | "standard" | "wide" | "full";
+export type PageLayout = "flow" | "viewport";
 
 export type PageRootProps = ElementProps<"div"> &
   Readonly<{
     // The measure of the page's column: reading for prose and settings, standard for most pages,
     // wide for dashboards, full for content that uses every pixel.
     width?: PageWidth;
+    // Flow scrolls inside the enclosing pane; viewport pins PageBar and gives remaining height to Page.Viewport.
+    layout?: PageLayout;
   }>;
 
 const PageContext = createContext(false);
@@ -20,10 +24,15 @@ export function usePage(part: string) {
 
 // One destination's content: its PageBar, then its content. The region around the page, such as
 // AppShell.Main or a ListDetail pane, scrolls; the page lays out its column, gutter, and rhythm.
-function Root({ width = "standard", ...props }: PageRootProps) {
+function Root({ width = "standard", layout = "flow", ...props }: PageRootProps) {
   return (
     <PageContext.Provider value>
-      <div {...props} className="cairn-Page" data-width={width} />
+      <div
+        {...props}
+        className="cairn-Page"
+        data-layout={layout === "flow" ? undefined : layout}
+        data-width={width}
+      />
     </PageContext.Provider>
   );
 }
@@ -42,4 +51,16 @@ function Content({ spacing = "default", ...props }: PageContentProps) {
   return <div {...props} className="cairn-PageContent" data-spacing={spacing === "default" ? undefined : spacing} />;
 }
 
-export const Page = { Root, Content };
+export type PageViewportProps = ElementProps<"div">;
+
+// Fills the remaining height of a viewport-layout page so its direct child owns the single scroll region.
+function Viewport(props: PageViewportProps) {
+  usePage("Page.Viewport");
+  return (
+    <PageViewportContext.Provider value>
+      <div {...props} className="cairn-PageViewport" />
+    </PageViewportContext.Provider>
+  );
+}
+
+export const Page = { Root, Content, Viewport };

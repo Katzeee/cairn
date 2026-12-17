@@ -35,6 +35,10 @@
   transition-property: background-color, color, box-shadow;
   transition-timing-function: var(--cairn-ease-standard);
 
+  &:has(> .cairn-Icon:only-child) {
+    padding-inline: var(--cairn-space-2);
+  }
+
   &:hover {
     color: var(--cairn-color-text);
   }

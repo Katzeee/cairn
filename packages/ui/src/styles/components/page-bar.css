@@ -1,9 +1,12 @@
-/* The bar follows the page column or the pane's own inset. Its row keeps clear of window controls. */
+/* The bar follows the page column or the pane's own inset. Only the top row reserves window-control
+   clearance via its outer grid tracks; lower rows align directly to the page gutter. */
 .cairn-PageBar {
   --page-bar-row-height: var(--cairn-app-shell-bar-height, calc(var(--cairn-control-height-md) + var(--cairn-space-2) * 2));
   --page-bar-gutter: var(--cairn-page-gutter);
   --page-bar-start: max(var(--page-bar-gutter), var(--cairn-app-shell-bar-start, 0px));
   --page-bar-end: max(var(--page-bar-gutter), var(--cairn-app-shell-bar-end, 0px));
+  --page-bar-start-track: max(0px, calc(var(--page-bar-start) - var(--cairn-space-2)));
+  --page-bar-end-track: max(0px, calc(var(--page-bar-end) - var(--cairn-space-2)));
 
   container: cairn-page-bar / inline-size;
   position: sticky;
@@ -11,16 +14,16 @@
   top: var(--cairn-app-shell-sticky-top, 0px);
   display: grid;
   grid-template:
-    "title search actions" auto
-    "subtitle search actions" auto
-    "banner banner banner" auto
-    "tabs tabs tabs" auto
-    / minmax(0, 1fr) auto auto;
+    ". title search meta actions ." auto
+    ". subtitle search meta actions ." auto
+    "banner banner banner banner banner banner" auto
+    "tabs tabs tabs tabs tabs tabs" auto
+    / var(--page-bar-start-track) minmax(0, 1fr) auto auto auto var(--page-bar-end-track);
   align-content: center;
   align-items: center;
   column-gap: var(--cairn-space-2);
   min-height: var(--page-bar-row-height);
-  padding: var(--cairn-app-shell-bar-padding-block, var(--cairn-space-2)) var(--page-bar-end) var(--cairn-app-shell-bar-padding-block, var(--cairn-space-2)) var(--page-bar-start);
+  padding: var(--cairn-app-shell-bar-padding-block, var(--cairn-space-2)) 0;
   border-bottom: var(--cairn-border-width) solid transparent;
   background-color: var(--cairn-color-canvas);
   transition: border-color var(--cairn-duration-fast) var(--cairn-ease-standard);
@@ -32,11 +35,11 @@
 
   &:has(> .cairn-PageBarBack) {
     grid-template:
-      "back title search actions" auto
-      "back subtitle search actions" auto
-      "banner banner banner banner" auto
-      "tabs tabs tabs tabs" auto
-      / auto minmax(0, 1fr) auto auto;
+      ". back title search meta actions ." auto
+      ". back subtitle search meta actions ." auto
+      "banner banner banner banner banner banner banner" auto
+      "tabs tabs tabs tabs tabs tabs tabs" auto
+      / var(--page-bar-start-track) auto minmax(0, 1fr) auto auto auto var(--page-bar-end-track);
   }
 
   &[data-scrolled="true"]:not([data-divider="none"]) {
@@ -50,16 +53,34 @@
   /* With sibling pages the bar ends on their line, which also marks the edge content scrolls under. */
   &:has(> .cairn-PageBarTabs) {
     padding-bottom: 0;
+    border-bottom-color: var(--cairn-color-border);
+  }
+}
+
+/* The tabs' text lines up with the title; trailing actions align to the page gutter. */
+.cairn-PageBarTabs {
+  grid-area: tabs;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cairn-space-3);
+  min-width: 0;
+  margin-top: var(--cairn-space-2);
+  padding-inline: calc(var(--cairn-page-gutter) - var(--cairn-space-3)) var(--cairn-page-gutter);
+
+  & > :is(.cairn-TabsList, .cairn-TabNav) {
+    flex: 1;
+    min-width: 0;
     border-bottom-color: transparent;
   }
 }
 
-/* The tabs' text lines up with the title. */
-.cairn-PageBarTabs {
-  grid-area: tabs;
-  min-width: 0;
-  margin-top: var(--cairn-space-2);
-  margin-inline: calc(-1 * var(--cairn-space-3));
+.cairn-PageBarTabsActions {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--cairn-space-1);
+  padding-bottom: var(--cairn-space-1);
 }
 
 /* The back button sits in the gutter's edge, so the title keeps the content's line. */
@@ -73,7 +94,7 @@
 .cairn-PageBarBanner {
   grid-area: banner;
   min-width: 0;
-  padding-top: var(--cairn-space-2);
+  padding: var(--cairn-space-2) var(--cairn-page-gutter) 0;
 }
 
 .cairn-PageBarTitle,
@@ -108,6 +129,12 @@
   }
 }
 
+.cairn-PageBarTitleLeading {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+
 .cairn-PageBarTitleTrailing {
   display: inline-flex;
   flex: none;
@@ -122,29 +149,41 @@
   line-height: var(--cairn-text-caption-line-height);
 }
 
+.cairn-PageBarMeta {
+  display: flex;
+  grid-area: meta;
+  align-items: center;
+  padding-right: var(--cairn-space-1);
+  color: var(--cairn-color-text-subtle);
+  font-size: var(--cairn-text-caption-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--cairn-text-caption-line-height);
+  white-space: nowrap;
+}
+
 /* A large title: the row holds the bar's controls and, once the title has scrolled under it, the
    title inline. The title and its subtitle sit below on the content's line; the tabs follow. The
    row's parts stick across the rows the title scrolls through, and the bar itself sticks once only
    the row and the tabs remain. */
 .cairn-PageBar[data-title-display="large"] {
   grid-template:
-    "inline search actions" var(--page-bar-row-height)
-    "banner banner banner" auto
-    "title title title" auto
-    "subtitle subtitle subtitle" auto
-    "tabs tabs tabs" auto
-    / minmax(0, 1fr) auto auto;
+    ". inline search meta actions ." var(--page-bar-row-height)
+    "banner banner banner banner banner banner" auto
+    "title title title title title title" auto
+    "subtitle subtitle subtitle subtitle subtitle subtitle" auto
+    "tabs tabs tabs tabs tabs tabs" auto
+    / var(--page-bar-start-track) minmax(0, 1fr) auto auto auto var(--page-bar-end-track);
   align-content: start;
   padding-block: 0;
 
   &:has(> .cairn-PageBarBack) {
     grid-template:
-      "back inline search actions" var(--page-bar-row-height)
-      "banner banner banner banner" auto
-      "title title title title" auto
-      "subtitle subtitle subtitle subtitle" auto
-      "tabs tabs tabs tabs" auto
-      / auto minmax(0, 1fr) auto auto;
+      ". back inline search meta actions ." var(--page-bar-row-height)
+      "banner banner banner banner banner banner banner" auto
+      "title title title title title title title" auto
+      "subtitle subtitle subtitle subtitle subtitle subtitle subtitle" auto
+      "tabs tabs tabs tabs tabs tabs tabs" auto
+      / var(--page-bar-start-track) auto minmax(0, 1fr) auto auto auto var(--page-bar-end-track);
   }
 
   &::before {
@@ -155,12 +194,11 @@
     grid-column: 1 / -1;
     align-self: start;
     height: var(--page-bar-row-height);
-    margin-inline: calc(-1 * var(--page-bar-start)) calc(-1 * var(--page-bar-end));
     background-color: var(--cairn-color-canvas);
     content: "";
   }
 
-  & > :is(.cairn-PageBarBack, .cairn-PageBarInlineTitle, .cairn-PageBarBreadcrumbs, .cairn-PageBarSearch, .cairn-PageBarActions) {
+  & > :is(.cairn-PageBarBack, .cairn-PageBarInlineTitle, .cairn-PageBarBreadcrumbs, .cairn-PageBarSearch, .cairn-PageBarMeta, .cairn-PageBarActions) {
     position: sticky;
     z-index: 2;
     top: var(--cairn-app-shell-sticky-top, 0px);
@@ -169,10 +207,10 @@
     height: var(--page-bar-row-height);
   }
 
-  & > :is(.cairn-PageBarBanner, .cairn-PageBarTitle, .cairn-PageBarTitleRow, .cairn-PageBarSubtitle) {
+  & > :is(.cairn-PageBarTitle, .cairn-PageBarTitleRow, .cairn-PageBarSubtitle) {
     position: relative;
     z-index: 0;
-    margin-inline: calc(var(--cairn-page-gutter) - var(--page-bar-start)) calc(var(--cairn-page-gutter) - var(--page-bar-end));
+    padding-inline: var(--cairn-page-gutter);
   }
 
   & > :is(.cairn-PageBarTitle, .cairn-PageBarSubtitle),
@@ -198,10 +236,6 @@
     margin-top: var(--cairn-space-1);
     font-size: var(--cairn-text-body-size);
     line-height: var(--cairn-text-body-line-height);
-  }
-
-  & > .cairn-PageBarTabs {
-    margin-inline: calc(var(--cairn-page-gutter) - var(--page-bar-start) - var(--cairn-space-3)) calc(var(--cairn-page-gutter) - var(--page-bar-end) - var(--cairn-space-3));
   }
 }
 
@@ -308,17 +342,18 @@
   }
 
   .cairn-PageBar:has(> .cairn-PageBarSearch[data-open="true"]) {
-    & > :is(.cairn-PageBarBack, .cairn-PageBarBreadcrumbs, .cairn-PageBarInlineTitle, .cairn-PageBarActions),
-    &[data-title-display="inline"] > :is(.cairn-PageBarTitle, .cairn-PageBarSubtitle) {
+    & > :is(.cairn-PageBarBack, .cairn-PageBarBreadcrumbs, .cairn-PageBarInlineTitle, .cairn-PageBarMeta, .cairn-PageBarActions),
+    &[data-title-display="inline"] > :is(.cairn-PageBarTitle, .cairn-PageBarTitleRow, .cairn-PageBarSubtitle) {
       display: none;
     }
 
     &[data-title-display="inline"] > .cairn-PageBarSearch {
-      grid-area: 1 / 1 / span 2 / -1;
+      grid-row: 1 / span 2;
+      grid-column: 2 / -2;
     }
 
     &[data-title-display="large"] > .cairn-PageBarSearch {
-      grid-column: 1 / -1;
+      grid-column: 2 / -2;
     }
 
     & .cairn-PageBarSearchField {

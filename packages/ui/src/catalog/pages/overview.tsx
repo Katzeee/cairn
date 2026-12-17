@@ -1,7 +1,7 @@
 import { themeNames, themes } from "@cairn/design-tokens";
 
 import { Icon } from "../../components/icon.js";
-import { HighlightedCode } from "../docs/highlighted-code.js";
+import { CodeBlock } from "../../components/typography.js";
 import { catalogSections, componentIds } from "../registry.js";
 
 const setup = `import "@cairn/ui/styles.css";
@@ -48,9 +48,9 @@ export function OverviewPage() {
         <p className="cairn-CatalogSectionDescription">
           Import the shared styles and exactly one theme at the application entry, then compose with components.
         </p>
-        <pre className="cairn-CatalogCode cairn-CatalogCodeBlock" tabIndex={0}>
-          <HighlightedCode source={setup} />
-        </pre>
+        <CodeBlock aria-label="Setup" language="tsx">
+          {setup}
+        </CodeBlock>
       </section>
 
       <section className="cairn-CatalogSection">

@@ -25,6 +25,8 @@ const InSection = createContext(false);
 
 export type ListSectionProps = Readonly<{
   title?: ReactNode;
+  // Controls aligned at the trailing edge of the section header, such as a filter or add action.
+  actions?: ReactNode;
   // Explains the group or the consequence of its actions, below the rows.
   description?: ReactNode;
   children?: ReactNode;
@@ -32,14 +34,23 @@ export type ListSectionProps = Readonly<{
 
 // A titled group of rows on one surface, like a settings group or the properties of a record. Sections
 // stack in their parent's gap.
-function Section({ title, description, children }: ListSectionProps) {
+function Section({ title, actions, description, children }: ListSectionProps) {
   const titleId = useId();
+  const heading =
+    title == null ? null : (
+      <h2 className="cairn-ListSectionTitle" id={titleId}>
+        {title}
+      </h2>
+    );
   return (
     <section aria-labelledby={title == null ? undefined : titleId} className="cairn-ListSection">
-      {title == null ? null : (
-        <h2 className="cairn-ListSectionTitle" id={titleId}>
-          {title}
-        </h2>
+      {actions == null ? (
+        heading
+      ) : (
+        <div className="cairn-ListSectionHeader">
+          {heading ?? <span />}
+          <div className="cairn-ListSectionActions">{actions}</div>
+        </div>
       )}
       <InSection.Provider value>
         <ul className="cairn-ListSectionRows" role="list">
@@ -60,6 +71,8 @@ export type ListItemProps = ElementProps<"button", "type" | "children"> &
     trailing?: ReactNode;
     // A control the row labels, such as a select or a switch; the title and description describe it.
     control?: ReactNode;
+    // Leading visual element, such as a Status dot or Spinner, aligned on the row's icon column.
+    leading?: ReactNode;
     icon?: IconGlyph;
     // Leads to another page; the row shows that it goes onward.
     href?: string;
@@ -70,12 +83,28 @@ export type ListItemProps = ElementProps<"button", "type" | "children"> &
 // A row that acts has onClick or href; otherwise it states something, or labels its control. In a
 // list-detail list, choosing an item opens its detail. Beside the detail the selected item is marked;
 // where the detail replaces the list, items lead onward with a chevron instead, as links always do.
-function Item({ children, description, trailing, control, icon, href, selected = false, onClick, ...props }: ListItemProps) {
+function Item({
+  children,
+  description,
+  trailing,
+  control,
+  leading: leadingSlot,
+  icon,
+  href,
+  selected = false,
+  onClick,
+  ...props
+}: ListItemProps) {
   const pane = useContext(ListPane);
   const grouped = useContext(InSection);
   const onward = href !== undefined || pane?.layout === "stack";
   const marked = selected && !onward;
-  const leading = icon === undefined ? null : <Icon glyph={icon} size="sm" />;
+  const leading =
+    leadingSlot != null ? (
+      <span className="cairn-ListItemLeading">{leadingSlot}</span>
+    ) : icon === undefined ? null : (
+      <Icon glyph={icon} size="sm" />
+    );
   const end = trailing == null ? null : <span className="cairn-ListItemTrailing">{trailing}</span>;
 
   if (control !== undefined) {

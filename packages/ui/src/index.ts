@@ -34,7 +34,9 @@ export {
   Page,
   type PageContentProps,
   type PageContentSpacing,
+  type PageLayout,
   type PageRootProps,
+  type PageViewportProps,
   type PageWidth,
 } from "./components/page.js";
 export {
@@ -82,7 +84,19 @@ export {
 } from "./components/table.js";
 export { TitleBar } from "./components/title-bar.js";
 
-export { Code, Heading, Kbd, Text, type CodeProps, type HeadingProps, type KbdProps, type TextProps } from "./components/typography.js";
+export {
+  Code,
+  CodeBlock,
+  Heading,
+  Kbd,
+  Text,
+  type CodeBlockProps,
+  type CodeLanguage,
+  type CodeProps,
+  type HeadingProps,
+  type KbdProps,
+  type TextProps,
+} from "./components/typography.js";
 export { Link, type LinkProps } from "./components/link.js";
 
 export { Badge, type BadgeProps } from "./components/badge.js";
